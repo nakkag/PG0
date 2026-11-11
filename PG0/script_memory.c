@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * script_memory.c
@@ -21,7 +21,7 @@
 /* Global Variables */
 #ifdef _DEBUG
 static SIZE_T all_alloc_size = 0;
-// ƒ‰ƒCƒuƒ‰ƒŠ‚ÌƒXƒŒƒbƒh (’ÊM‚È‚Ç) ‚àŠm•Û‚·‚é‚Ì‚ÅA‡Œv‚ÍƒAƒgƒ~ƒbƒN‚ÉXV‚·‚é
+// ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®ã‚¹ãƒ¬ãƒƒãƒ‰ (é€šä¿¡ãªã©) ã‚‚ç¢ºä¿ã™ã‚‹ã®ã§ã€åˆè¨ˆã¯ã‚¢ãƒˆãƒŸãƒƒã‚¯ã«æ›´æ–°ã™ã‚‹
 #define ADD_ALLOC_SIZE(size)	InterlockedExchangeAddSizeT(&all_alloc_size, (SIZE_T)(size))
 #define SUB_ALLOC_SIZE(size)	InterlockedExchangeAddSizeT(&all_alloc_size, (SIZE_T)0 - (SIZE_T)(size))
 
@@ -72,7 +72,7 @@ static void host_init(void)
 #endif	//PG0_LIB
 
 /*
- * mem_alloc - ƒoƒbƒtƒ@‚ðŠm•Û
+ * mem_alloc - ãƒãƒƒãƒ•ã‚¡ã‚’ç¢ºä¿
  */
 MEM_EXPORT void *mem_alloc(const int size)
 {
@@ -107,7 +107,7 @@ MEM_EXPORT void *mem_alloc(const int size)
 }
 
 /*
- * mem_calloc - ‰Šú‰»‚µ‚½ƒoƒbƒtƒ@‚ðŠm•Û
+ * mem_calloc - åˆæœŸåŒ–ã—ãŸãƒãƒƒãƒ•ã‚¡ã‚’ç¢ºä¿
  */
 MEM_EXPORT void *mem_calloc(const int size)
 {
@@ -142,7 +142,7 @@ MEM_EXPORT void *mem_calloc(const int size)
 }
 
 /*
- * mem_realloc - ƒoƒbƒtƒ@‚ðÄŠm•Û
+ * mem_realloc - ãƒãƒƒãƒ•ã‚¡ã‚’å†ç¢ºä¿
  */
 MEM_EXPORT void *mem_realloc(void *mem, const int size)
 {
@@ -173,7 +173,7 @@ MEM_EXPORT void *mem_realloc(void *mem, const int size)
 }
 
 /*
- * mem_free - ƒoƒbƒtƒ@‚ð‰ð•ú
+ * mem_free - ãƒãƒƒãƒ•ã‚¡ã‚’è§£æ”¾
  */
 MEM_EXPORT void mem_free(void **mem)
 {
@@ -205,7 +205,7 @@ MEM_EXPORT void mem_free(void **mem)
 }
 
 /*
- * mem_debug - ƒƒ‚ƒŠî•ñ‚Ì•\Ž¦
+ * mem_debug - ãƒ¡ãƒ¢ãƒªæƒ…å ±ã®è¡¨ç¤º
  */
 #ifdef _DEBUG
 void mem_debug(void)
@@ -233,7 +233,7 @@ void mem_debug(void)
 #endif	//_DEBUG
 
 /*
- * alloc_copy - ƒoƒbƒtƒ@‚ðŠm•Û‚µ‚Ä•¶Žš—ñ‚ðƒRƒs[‚·‚é
+ * alloc_copy - ãƒãƒƒãƒ•ã‚¡ã‚’ç¢ºä¿ã—ã¦æ–‡å­—åˆ—ã‚’ã‚³ãƒ”ãƒ¼ã™ã‚‹
  */
 TCHAR *alloc_copy(const TCHAR *buf)
 {
@@ -250,7 +250,7 @@ TCHAR *alloc_copy(const TCHAR *buf)
 }
 
 /*
- * alloc_copy_n - ƒoƒbƒtƒ@‚ðŠm•Û‚µ‚ÄŽw’è’·‚³•ª‚Ì•¶Žš—ñ‚ðƒRƒs[‚·‚é
+ * alloc_copy_n - ãƒãƒƒãƒ•ã‚¡ã‚’ç¢ºä¿ã—ã¦æŒ‡å®šé•·ã•åˆ†ã®æ–‡å­—åˆ—ã‚’ã‚³ãƒ”ãƒ¼ã™ã‚‹
  */
 TCHAR *alloc_copy_n(TCHAR *buf, const int size)
 {
@@ -267,7 +267,7 @@ TCHAR *alloc_copy_n(TCHAR *buf, const int size)
 }
 
 /*
- * alloc_join - ƒoƒbƒtƒ@‚ðŠm•Û‚µ‚Ä•¶Žš—ñ‚ð˜AŒ‹‚·‚é
+ * alloc_join - ãƒãƒƒãƒ•ã‚¡ã‚’ç¢ºä¿ã—ã¦æ–‡å­—åˆ—ã‚’é€£çµã™ã‚‹
  */
 TCHAR *alloc_join(const TCHAR *buf1, const TCHAR *buf2)
 {

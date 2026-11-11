@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * console_view.c
@@ -29,11 +29,11 @@
 #endif
 #define LOCOLOR(c)				(c & 0xF)
 
-/* ƒzƒC[ƒ‹ƒƒbƒZ[ƒW */
+/* ãƒ›ã‚¤ãƒ¼ãƒ«ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ */
 #ifndef WM_MOUSEWHEEL
 #define WM_MOUSEWHEEL			0x020A
 #endif
-// XPƒe[ƒ}•ÏX’Ê’m
+// XPãƒ†ãƒ¼ãƒå¤‰æ›´é€šçŸ¥
 #ifndef WM_THEMECHANGED
 #define WM_THEMECHANGED			0x031A
 #endif
@@ -80,7 +80,7 @@ static void GetCaretToken(VIEW_BUFFER *bf, TCHAR **st, TCHAR **en);
 static void RefreshLine(HWND hWnd, VIEW_BUFFER *bf, TCHAR *p, TCHAR *r);
 
 /*
- * TStrCpy - •¶š—ñ‚ğƒRƒs[‚µ‚ÄÅŒã‚Ì•¶š‚ÌƒAƒhƒŒƒX‚ğ•Ô‚·
+ * TStrCpy - æ–‡å­—åˆ—ã‚’ã‚³ãƒ”ãƒ¼ã—ã¦æœ€å¾Œã®æ–‡å­—ã®ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’è¿”ã™
  */
 static TCHAR *TStrCpy(TCHAR *ret, const TCHAR *buf)
 {
@@ -94,7 +94,7 @@ static TCHAR *TStrCpy(TCHAR *ret, const TCHAR *buf)
 }
 
 /*
- * CreateViewFont - ƒtƒHƒ“ƒg‚ğì¬‚·‚é
+ * CreateViewFont - ãƒ•ã‚©ãƒ³ãƒˆã‚’ä½œæˆã™ã‚‹
  */
 static HFONT CreateViewFont(const HDC hdc, const VIEW_BUFFER *bf,
 							const BOOL bold, const BOOL underline, const BOOL italic)
@@ -109,14 +109,14 @@ static HFONT CreateViewFont(const HDC hdc, const VIEW_BUFFER *bf,
 }
 
 /*
- * Text2Clipboard - •¶š—ñ‚ğƒNƒŠƒbƒvƒ{[ƒh‚Éİ’è
+ * Text2Clipboard - æ–‡å­—åˆ—ã‚’ã‚¯ãƒªãƒƒãƒ—ãƒœãƒ¼ãƒ‰ã«è¨­å®š
  */
 static BOOL Text2Clipboard(const HWND hWnd, const TCHAR *st, const TCHAR *en)
 {
 	HANDLE hMem;
 	TCHAR *buf;
 
-	//ƒNƒŠƒbƒvƒ{[ƒh‚ğŠJ‚­
+	//ã‚¯ãƒªãƒƒãƒ—ãƒœãƒ¼ãƒ‰ã‚’é–‹ã
 	if(OpenClipboard(hWnd) == FALSE){
 		return FALSE;
 	}
@@ -148,7 +148,7 @@ static BOOL Text2Clipboard(const HWND hWnd, const TCHAR *st, const TCHAR *en)
 }
 
 /*
- * SetScrollBar - ƒXƒNƒ[ƒ‹ƒo[‚Ìİ’è
+ * SetScrollBar - ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼ã®è¨­å®š
  */
 static void SetScrollBar(HWND hWnd, VIEW_BUFFER *bf, int bottom)
 {
@@ -173,7 +173,7 @@ static void SetScrollBar(HWND hWnd, VIEW_BUFFER *bf, int bottom)
 }
 
 /*
- * GetColor - F‚Ìæ“¾
+ * GetColor - è‰²ã®å–å¾—
  */
 static COLORREF GetColor(char c, COLORREF def)
 {
@@ -200,7 +200,7 @@ static COLORREF GetColor(char c, COLORREF def)
 }
 
 /*
- * SetColor - F‚Ìİ’è
+ * SetColor - è‰²ã®è¨­å®š
  */
 static TCHAR *SetColor(TCHAR *p, char *ret, char *style)
 {
@@ -242,7 +242,7 @@ static TCHAR *SetColor(TCHAR *p, char *ret, char *style)
 }
 
 /*
- * AllocLine - sî•ñ‚ÌŠm•Û
+ * AllocLine - è¡Œæƒ…å ±ã®ç¢ºä¿
  */
 static BOOL AllocLine(VIEW_BUFFER *bf)
 {
@@ -264,7 +264,7 @@ static BOOL AllocLine(VIEW_BUFFER *bf)
 }
 
 /*
- * CountLine - sî•ñ‚Ìİ’è
+ * CountLine - è¡Œæƒ…å ±ã®è¨­å®š
  */
 static BOOL CountLine(HWND hWnd, VIEW_BUFFER *bf, TCHAR *st)
 {
@@ -368,7 +368,7 @@ static BOOL CountLine(HWND hWnd, VIEW_BUFFER *bf, TCHAR *st)
 }
 
 /*
- * ReCountLine - sî•ñ‚ÌÄİ’è
+ * ReCountLine - è¡Œæƒ…å ±ã®å†è¨­å®š
  */
 static void ReCountLine(VIEW_BUFFER *bf, int ln)
 {
@@ -386,7 +386,7 @@ static void ReCountLine(VIEW_BUFFER *bf, int ln)
 }
 
 /*
- * AddString - •¶š—ñ‚Ì’Ç‰Á
+ * AddString - æ–‡å­—åˆ—ã®è¿½åŠ 
  */
 static BOOL AddString(HWND hWnd, VIEW_BUFFER *bf, TCHAR *str)
 {
@@ -409,7 +409,7 @@ static BOOL AddString(HWND hWnd, VIEW_BUFFER *bf, TCHAR *str)
 	p = str;
 
 	if(bf->LineLimit > 0){
-		//s”§ŒÀ‚Ìƒ`ƒFƒbƒN
+		//è¡Œæ•°åˆ¶é™ã®ãƒã‚§ãƒƒã‚¯
 		for(ln = 0, r = str; *r != TEXT('\0'); r++){
 			if(*r == TEXT('\n')){
 				ln++;
@@ -485,7 +485,7 @@ static BOOL AddString(HWND hWnd, VIEW_BUFFER *bf, TCHAR *str)
 
 			bf->logic_line = bf->LineLimit;
 			
-			//ƒXƒNƒ[ƒ‹İ’è
+			//ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«è¨­å®š
 			if(bf->sc_lock != 0){
 				bf->pos -= j;
 				if(bf->pos < 0) bf->pos = 0;
@@ -522,7 +522,7 @@ static BOOL AddString(HWND hWnd, VIEW_BUFFER *bf, TCHAR *str)
 		}
 
 	}else if(bf->Limit > 0 && len + len2 >= bf->Limit){
-		//•¶š”§ŒÀ
+		//æ–‡å­—æ•°åˆ¶é™
 		redraw = TRUE;
 		if(len2 >= bf->Limit){
 			scroll = TRUE;
@@ -558,7 +558,7 @@ static BOOL AddString(HWND hWnd, VIEW_BUFFER *bf, TCHAR *str)
 			bf->len -= (r - bf->buf);
 			r = TStrCpy(bf->buf, r);
 
-			//ƒXƒNƒ[ƒ‹İ’è
+			//ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«è¨­å®š
 			if(bf->sc_lock != 0){
 				bf->pos -= j;
 				if(bf->pos < 0) bf->pos = 0;
@@ -627,7 +627,7 @@ static BOOL AddString(HWND hWnd, VIEW_BUFFER *bf, TCHAR *str)
 
 	scroll_line = bf->max;
 	draw_line = bf->view_line;
-	//sî•ñ‚Ìİ’è
+	//è¡Œæƒ…å ±ã®è¨­å®š
 	if(CountLine(hWnd, bf, bf->buf + *(bf->line + bf->view_line - 1)) == FALSE){
 		return FALSE;
 	}
@@ -642,7 +642,7 @@ static BOOL AddString(HWND hWnd, VIEW_BUFFER *bf, TCHAR *str)
 		if(bf->sc_lock == 0){
 			GetClientRect(hWnd, &rect);
 			if(bf->max > 0){
-				//’Ç‰Á•ª‚ğƒXƒNƒ[ƒ‹
+				//è¿½åŠ åˆ†ã‚’ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 				ScrollWindow(hWnd, 0, scroll_line * bf->FontHeight, NULL, &rect);
 				rect.top = ((rect.bottom / bf->FontHeight) + draw_line) * bf->FontHeight - bf->FontHeight;
 				InvalidateRect(hWnd, &rect, FALSE);
@@ -664,7 +664,7 @@ static BOOL AddString(HWND hWnd, VIEW_BUFFER *bf, TCHAR *str)
 }
 
 /*
- * DrawLine - 1s•`‰æ
+ * DrawLine - 1è¡Œæç”»
  */
 static void DrawLine(HWND hWnd, HDC mdc, VIEW_BUFFER *bf, int i, PUTINFO *pi)
 {
@@ -887,7 +887,7 @@ static void DrawLine(HWND hWnd, HDC mdc, VIEW_BUFFER *bf, int i, PUTINFO *pi)
 	ExtTextOut(mdc, offset, height, ETO_OPAQUE, &drect, s, p - s, NULL);
 
 	if(*p == TEXT('\r') || *p == TEXT('\n')){
-		//‰Šú‰»
+		//åˆæœŸåŒ–
 		pi->txtColor = bf->TextColor;
 		pi->backColor = bf->BackClolor;
 		SetTextColor(mdc, pi->txtColor);
@@ -905,7 +905,7 @@ static void DrawLine(HWND hWnd, HDC mdc, VIEW_BUFFER *bf, int i, PUTINFO *pi)
 }
 
 /*
- * Char2Caret - •¶šˆÊ’u‚©‚çƒLƒƒƒŒƒbƒg‚ÌˆÊ’uæ“¾
+ * Char2Caret - æ–‡å­—ä½ç½®ã‹ã‚‰ã‚­ãƒ£ãƒ¬ãƒƒãƒˆã®ä½ç½®å–å¾—
  */
 static int Char2Caret(HWND hWnd, HDC mdc, VIEW_BUFFER *bf, int i, PUTINFO *pi, TCHAR *cp)
 {
@@ -995,7 +995,7 @@ static int Char2Caret(HWND hWnd, HDC mdc, VIEW_BUFFER *bf, int i, PUTINFO *pi, T
 }
 
 /*
- * Point2Caret - À•W‚©‚çƒLƒƒƒŒƒbƒg‚ÌˆÊ’uæ“¾
+ * Point2Caret - åº§æ¨™ã‹ã‚‰ã‚­ãƒ£ãƒ¬ãƒƒãƒˆã®ä½ç½®å–å¾—
  */
 static TCHAR *Point2Caret(HWND hWnd, VIEW_BUFFER *bf, int x, int y)
 {
@@ -1023,7 +1023,7 @@ static TCHAR *Point2Caret(HWND hWnd, VIEW_BUFFER *bf, int x, int y)
 		return bf->buf + bf->len;
 	}
 	for(; i > 0; i--){
-		//˜_—s‚Ìæ“ª‚ÉˆÚ“®
+		//è«–ç†è¡Œã®å…ˆé ­ã«ç§»å‹•
 		p = *(bf->line + i) + bf->buf - 1;
 		if(*p == '\r' || *p == '\n'){
 			break;
@@ -1064,7 +1064,7 @@ static TCHAR *Point2Caret(HWND hWnd, VIEW_BUFFER *bf, int x, int y)
 }
 
 /*
- * GetCaretToken - ƒLƒƒƒŒƒbƒgˆÊ’u‚Ìƒg[ƒNƒ“‚ğæ“¾
+ * GetCaretToken - ã‚­ãƒ£ãƒ¬ãƒƒãƒˆä½ç½®ã®ãƒˆãƒ¼ã‚¯ãƒ³ã‚’å–å¾—
  */
 static void GetCaretToken(VIEW_BUFFER *bf, TCHAR **st, TCHAR **en)
 {
@@ -1073,7 +1073,7 @@ static void GetCaretToken(VIEW_BUFFER *bf, TCHAR **st, TCHAR **en)
 
 	for(i = 0; i < bf->view_line - 1 && *(bf->line + i + 1) + bf->buf <= bf->cp; i++);
 	for(; i > 0; i--){
-		//˜_—s‚Ìæ“ª‚ÉˆÚ“®
+		//è«–ç†è¡Œã®å…ˆé ­ã«ç§»å‹•
 		p = *(bf->line + i) + bf->buf - 1;
 		if(*p == '\r' || *p == '\n'){
 			break;
@@ -1122,7 +1122,7 @@ static void GetCaretToken(VIEW_BUFFER *bf, TCHAR **st, TCHAR **en)
 }
 
 /*
- * RefreshLine - w’è”ÍˆÍ•¶š—ñ‚Ì‚ ‚és‚ğÄ•`‰æ‘ÎÛ‚É‚·‚é
+ * RefreshLine - æŒ‡å®šç¯„å›²æ–‡å­—åˆ—ã®ã‚ã‚‹è¡Œã‚’å†æç”»å¯¾è±¡ã«ã™ã‚‹
  */
 static void RefreshLine(HWND hWnd, VIEW_BUFFER *bf, TCHAR *p, TCHAR *r)
 {
@@ -1148,7 +1148,7 @@ static void RefreshLine(HWND hWnd, VIEW_BUFFER *bf, TCHAR *p, TCHAR *r)
 }
 
 /*
- * SetInputBuf - “ü—Íƒoƒbƒtƒ@‚Ìİ’è
+ * SetInputBuf - å…¥åŠ›ãƒãƒƒãƒ•ã‚¡ã®è¨­å®š
  */
 static void SetInputBuf(HWND hWnd, VIEW_BUFFER *bf, TCHAR *input_str)
 {
@@ -1175,7 +1175,7 @@ static void SetInputBuf(HWND hWnd, VIEW_BUFFER *bf, TCHAR *input_str)
 }
 
 /*
- * ConsoleProc - ƒEƒBƒ“ƒhƒEƒvƒƒV[ƒWƒƒ
+ * ConsoleProc - ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒ—ãƒ­ã‚·ãƒ¼ã‚¸ãƒ£
  */
 static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -1417,7 +1417,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 		{
 		case TEXT('A'):
 			if(GetKeyState(VK_CONTROL) < 0){
-				//‘S‚Ä‘I‘ğ
+				//å…¨ã¦é¸æŠ
 				bf->sp = bf->buf;
 				bf->cp = bf->buf + bf->len;
 				bf->pos = bf->max;
@@ -1429,7 +1429,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 
 		case TEXT('C'):
 			if(GetKeyState(VK_CONTROL) < 0){
-				//ƒRƒs[
+				//ã‚³ãƒ”ãƒ¼
 				SendMessage(hWnd, WM_COPY, 0, 0);
 			}
 			break;
@@ -1440,14 +1440,14 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 
 		case VK_HOME:
 			if(GetKeyState(VK_CONTROL) < 0){
-				//‘S‘Ì‚Ìæ“ª
+				//å…¨ä½“ã®å…ˆé ­
 				bf->cp = bf->buf;
 				if(GetKeyState(VK_SHIFT) >= 0) bf->sp = bf->cp;
 				bf->pos = 0;
 				SetScrollPos(hWnd, SB_VERT, bf->pos, TRUE);
 				InvalidateRect(hWnd, NULL, FALSE);
 			}else{
-				//˜_—s“ª
+				//è«–ç†è¡Œé ­
 				for(; *bf->cp == TEXT('\r') || *bf->cp == TEXT('\n'); bf->cp--);
 				for(; bf->cp > bf->buf && *bf->cp != TEXT('\r') && *bf->cp != TEXT('\n'); bf->cp--);
 				if(bf->cp > bf->buf) bf->cp++;
@@ -1459,14 +1459,14 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 
 		case VK_END:
 			if(GetKeyState(VK_CONTROL) < 0){
-				//‘S‘Ì‚Ì––”ö
+				//å…¨ä½“ã®æœ«å°¾
 				bf->cp = (bf->buf + bf->len);
 				if(GetKeyState(VK_SHIFT) >= 0) bf->sp = bf->cp;
 				bf->pos = bf->max;
 				SetScrollPos(hWnd, SB_VERT, bf->pos, TRUE);
 				InvalidateRect(hWnd, NULL, FALSE);
 			}else{
-				//˜_—s––
+				//è«–ç†è¡Œæœ«
 				for(; *bf->cp != TEXT('\0') && *bf->cp != TEXT('\r') && *bf->cp != TEXT('\n'); bf->cp++);
 				if(GetKeyState(VK_SHIFT) >= 0) bf->sp = bf->cp;
 				InvalidateRect(hWnd, NULL, FALSE);
@@ -1502,7 +1502,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 			}
 			if(GetCaretPos(&pt) == FALSE) break;
 			if(bf->cpx == 0){
-				//ƒLƒƒƒŒƒbƒgˆÊ’u‚Ì‘Ş”ğ
+				//ã‚­ãƒ£ãƒ¬ãƒƒãƒˆä½ç½®ã®é€€é¿
 				bf->cpx = pt.x;
 			}
 			bf->cp = Point2Caret(hWnd, bf, bf->cpx, pt.y - bf->FontHeight);
@@ -1517,7 +1517,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 			}
 			if(GetCaretPos(&pt) == FALSE) break;
 			if(bf->cpx == 0){
-				//ƒLƒƒƒŒƒbƒgˆÊ’u‚Ì‘Ş”ğ
+				//ã‚­ãƒ£ãƒ¬ãƒƒãƒˆä½ç½®ã®é€€é¿
 				bf->cpx = pt.x;
 			}
 			bf->cp = Point2Caret(hWnd, bf, bf->cpx, pt.y + bf->FontHeight);
@@ -1527,7 +1527,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 		case VK_LEFT:
 			bf->cpx = 0;
 			if(bf->cp != bf->sp && GetKeyState(VK_SHIFT) >= 0){
-				//‘I‘ğ‰ğœ
+				//é¸æŠè§£é™¤
 				p = (bf->cp > bf->sp) ? bf->sp : bf->cp;
 				bf->cp = bf->sp = p;
 				for(i = 0; i < bf->view_line - 1 && *(bf->line + i + 1) + bf->buf <= bf->cp; i++);
@@ -1556,7 +1556,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 		case VK_RIGHT:
 			bf->cpx = 0;
 			if(bf->cp != bf->sp && GetKeyState(VK_SHIFT) >= 0){
-				//‘I‘ğ‰ğœ
+				//é¸æŠè§£é™¤
 				p = (bf->cp < bf->sp) ? bf->sp : bf->cp;
 				bf->cp = bf->sp = p;
 				for(i = 0; i < bf->view_line - 1 && *(bf->line + i + 1) + bf->buf <= bf->cp; i++);
@@ -1627,7 +1627,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 		}
 		switch (wParam) {
 		case VK_RETURN:
-			// ‰üs
+			// æ”¹è¡Œ
 			AddString(hWnd, bf, TEXT("\r\n"));
 			bf->input_mode = FALSE;
 			break;
@@ -1690,7 +1690,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 
 			hIMC = ImmGetContext(hWnd);
 			ImmSetCompositionFont(hIMC, &bf->lf);
-			// ˆÊ’u‚Ìİ’è
+			// ä½ç½®ã®è¨­å®š
 			GetCaretPos(&pt);
 			cf.dwStyle = CFS_POINT | CFS_RECT;
 			cf.ptCurrentPos.x = pt.x;
@@ -1708,7 +1708,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 			bf->input_mode == TRUE && (lParam & GCS_RESULTSTR)) {
 			TCHAR *buf;
 
-			// Šm’è•¶š—ñ‚ğƒoƒbƒtƒ@‚É’Ç‰Á
+			// ç¢ºå®šæ–‡å­—åˆ—ã‚’ãƒãƒƒãƒ•ã‚¡ã«è¿½åŠ 
 			hIMC = ImmGetContext(hWnd);
 			len = ImmGetCompositionString(hIMC, GCS_RESULTSTR, NULL, 0);
 			buf = mem_calloc(len + sizeof(TCHAR));
@@ -1721,7 +1721,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 				UpdateWindow(hWnd);
 				mem_free(&buf);
 			}
-			// ˆÊ’u‚Ìİ’è
+			// ä½ç½®ã®è¨­å®š
 			GetCaretPos(&pt);
 			cf.dwStyle = CFS_POINT | CFS_RECT;
 			cf.ptCurrentPos.x = pt.x;
@@ -1848,7 +1848,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 			i = bf->pos + (ps.rcPaint.top / bf->FontHeight);
 			if(i >= bf->view_line) i = bf->view_line - 1;
 			for(; i > 0; i--){
-				//˜_—s‚Ìæ“ª‚ÉˆÚ“®
+				//è«–ç†è¡Œã®å…ˆé ­ã«ç§»å‹•
 				p = *(bf->line + i) + bf->buf - 1;
 				if(*p == '\r' || *p == '\n'){
 					break;
@@ -1889,14 +1889,14 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 			if ((bf = (VIEW_BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->hTheme == NULL) {
 				return DefWindowProc(hWnd, message, wParam, lParam);
 			}
-			// XP—p‚Ì”wŒi•`‰æ
+			// XPç”¨ã®èƒŒæ™¯æç”»
 			if (_DrawThemeBackground == NULL) {
 				_DrawThemeBackground = GetProcAddress(bf->hModThemes, "DrawThemeBackground");
 			}
 			if (_DrawThemeBackground == NULL) {
 				return DefWindowProc(hWnd, message, wParam, lParam);
 			}
-			// ó‘Ô‚Ìİ’è
+			// çŠ¶æ…‹ã®è¨­å®š
 			if (IsWindowEnabled(hWnd) == 0) {
 				stats = ETS_DISABLED;
 			} else if (GetFocus() == hWnd) {
@@ -1904,7 +1904,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 			} else {
 				stats = ETS_NORMAL;
 			}
-			// ƒEƒBƒ“ƒhƒE˜g‚Ì•`‰æ
+			// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦æ ã®æç”»
 			hDC = GetDCEx(hWnd, (HRGN)wParam, DCX_WINDOW | DCX_INTERSECTRGN);
 			if (hDC == NULL) {
 				hDC = GetWindowDC(hWnd);
@@ -1917,7 +1917,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 			_DrawThemeBackground(bf->hTheme, hDC, EP_EDITTEXT, stats, &rect, &clip_rect);
 			ReleaseDC(hWnd, hDC);
 
-			// ƒXƒNƒ[ƒ‹ƒo[‚Ì•`‰æ
+			// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼ã®æç”»
 			GetWindowRect(hWnd, (LPRECT)&rect);
 			hrgn = CreateRectRgn(rect.left + GetSystemMetrics(SM_CXEDGE), rect.top + GetSystemMetrics(SM_CYEDGE),
 				rect.right - GetSystemMetrics(SM_CXEDGE), rect.bottom - GetSystemMetrics(SM_CYEDGE));
@@ -1931,7 +1931,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 		if ((bf = (VIEW_BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->hModThemes == NULL) {
 			break;
 		}
-		// XPƒe[ƒ}‚Ì•ÏX
+		// XPãƒ†ãƒ¼ãƒã®å¤‰æ›´
 		if (bf->hTheme != NULL) {
 			if (_CloseThemeData == NULL) {
 				_CloseThemeData = GetProcAddress(bf->hModThemes, "CloseThemeData");
@@ -1996,7 +1996,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 
 		InvalidateRect(hWnd, NULL, FALSE);
 
-		// IME‚Ìİ’è
+		// IMEã®è¨­å®š
 		hIMC = ImmGetContext(hWnd);
 		GetCaretPos(&pt);
 		cf.dwStyle = CFS_POINT | CFS_RECT;
@@ -2137,7 +2137,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 		break;
 
 	case WM_PASTE:
-		// “\‚è•t‚¯
+		// è²¼ã‚Šä»˜ã‘
 		if ((bf = (VIEW_BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->input_mode == FALSE) {
 			break;
 		}
@@ -2435,21 +2435,21 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 			SendMessage(hWnd, EM_GETSEL, (WPARAM)&st, (LPARAM)&en);
 			lang = PRIMARYLANGID(LANGIDFROMLCID(GetThreadLocale()));
 
-			// ƒƒjƒ…[‚Ìì¬
+			// ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã®ä½œæˆ
 			hMenu = CreatePopupMenu();
 			AppendMenu(hMenu, MF_STRING | ((st != en) ? 0 : MF_GRAYED), WM_COPY,
-				(lang != LANG_JAPANESE) ? TEXT("&Copy") : TEXT("ƒRƒs[(&C)"));
+				(lang != LANG_JAPANESE) ? TEXT("&Copy") : TEXT("ã‚³ãƒ”ãƒ¼(&C)"));
 			if (bf->input_mode == TRUE) {
 				AppendMenu(hMenu, MF_STRING, WM_PASTE,
-					(lang != LANG_JAPANESE) ? TEXT("&Paste") : TEXT("“\‚è•t‚¯(&P)"));
+					(lang != LANG_JAPANESE) ? TEXT("&Paste") : TEXT("è²¼ã‚Šä»˜ã‘(&P)"));
 			}
 			AppendMenu(hMenu, MF_SEPARATOR, 0, NULL);
 			AppendMenu(hMenu, MF_STRING, 1,
-				(lang != LANG_JAPANESE) ? TEXT("Select &All") : TEXT("‚·‚×‚Ä‘I‘ğ(&A)"));
+				(lang != LANG_JAPANESE) ? TEXT("Select &All") : TEXT("ã™ã¹ã¦é¸æŠ(&A)"));
 			AppendMenu(hMenu, MF_STRING, 2,
-				(lang != LANG_JAPANESE) ? TEXT("C&lear console") : TEXT("ÀsŒ‹‰Ê‚ÌƒNƒŠƒA(&L)"));
+				(lang != LANG_JAPANESE) ? TEXT("C&lear console") : TEXT("å®Ÿè¡Œçµæœã®ã‚¯ãƒªã‚¢(&L)"));
 
-			// ƒƒjƒ…[‚Ì•\¦
+			// ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã®è¡¨ç¤º
 			GetCursorPos((LPPOINT)&apos);
 			i = TrackPopupMenu(hMenu, TPM_TOPALIGN | TPM_RETURNCMD, apos.x, apos.y, 0, hWnd, NULL);
 			DestroyMenu(hMenu);
@@ -2476,7 +2476,7 @@ static LRESULT CALLBACK ConsoleProc(HWND hWnd, UINT message, WPARAM wParam, LPAR
 }
 
 /*
- * RegisterConsoleWindow - ƒNƒ‰ƒX‚Ì“o˜^
+ * RegisterConsoleWindow - ã‚¯ãƒ©ã‚¹ã®ç™»éŒ²
  */
 BOOL RegisterConsoleWindow(HINSTANCE hInstance)
 {

@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0gen
  *
  * main.c
@@ -7,8 +7,8 @@
  *		https://www.nakka.com/
  *		nakka@nakka.com
  *
- * ƒXƒNƒŠƒvƒg‚ğ‰ğÍ‚µ‚ÄA‰ğÍ–Ø‚ğƒeƒ“ƒvƒŒ[ƒg (pg0app.exe / pg0appw.exe) ‚Ì
- * ƒŠƒ\[ƒX‚É–„‚ß‚ñ‚¾Àsƒtƒ@ƒCƒ‹‚ğì¬‚·‚é
+ * ã‚¹ã‚¯ãƒªãƒ—ãƒˆã‚’è§£æã—ã¦ã€è§£ææœ¨ã‚’ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆ (pg0app.exe / pg0appw.exe) ã®
+ * ãƒªã‚½ãƒ¼ã‚¹ã«åŸ‹ã‚è¾¼ã‚“ã å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã‚’ä½œæˆã™ã‚‹
  */
 
 /* Include Files */
@@ -41,7 +41,7 @@ TCHAR AppDir[MAX_PATH + 1];
 static const TCHAR *msg_text(const TCHAR *jp, const TCHAR *en);
 
 /*
- * msg_text - Œ¾Œê‚É‰‚¶‚½ƒƒbƒZ[ƒW
+ * msg_text - è¨€èªã«å¿œã˜ãŸãƒ¡ãƒƒã‚»ãƒ¼ã‚¸
  */
 static const TCHAR *msg_text(const TCHAR *jp, const TCHAR *en)
 {
@@ -50,7 +50,7 @@ static const TCHAR *msg_text(const TCHAR *jp, const TCHAR *en)
 }
 
 /*
- * _lib_func_error - ƒGƒ‰[o—Í
+ * _lib_func_error - ã‚¨ãƒ©ãƒ¼å‡ºåŠ›
  */
 int SFUNC _lib_func_error(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -74,7 +74,7 @@ int SFUNC _lib_func_error(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * _lib_func_print - •W€o—Í
+ * _lib_func_print - æ¨™æº–å‡ºåŠ›
  */
 int SFUNC _lib_func_print(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -90,7 +90,7 @@ int SFUNC _lib_func_print(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * _lib_func_input - •W€“ü—Í
+ * _lib_func_input - æ¨™æº–å…¥åŠ›
  */
 int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -100,11 +100,11 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 	DWORD size = 0;
 	int len = 1024;
 
-	//•W€“ü—Í‚©‚ç•¶š—ñ‚ğ“Ç‚İæ‚é
+	//æ¨™æº–å…¥åŠ›ã‹ã‚‰æ–‡å­—åˆ—ã‚’èª­ã¿å–ã‚‹
 	ih = GetStdHandle(STD_INPUT_HANDLE);
 	GetConsoleMode(ih, &mode);
 	rmode = mode;
-	//s“ü—Íƒ‚[ƒh‚Éİ’è
+	//è¡Œå…¥åŠ›ãƒ¢ãƒ¼ãƒ‰ã«è¨­å®š
 	mode |= ENABLE_LINE_INPUT;
 	SetConsoleMode(ih, mode);
 	buf = mem_alloc(sizeof(TCHAR) * (len + 1));
@@ -121,7 +121,7 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * get_module_dir - Àsƒtƒ@ƒCƒ‹‚ÌƒtƒHƒ‹ƒ_ (––”ö‚É \)
+ * get_module_dir - å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã®ãƒ•ã‚©ãƒ«ãƒ€ (æœ«å°¾ã« \)
  */
 static void get_module_dir(TCHAR *dir)
 {
@@ -141,7 +141,7 @@ static void get_module_dir(TCHAR *dir)
 }
 
 /*
- * file_name_of - ƒpƒX‚Ìƒtƒ@ƒCƒ‹–¼•”•ª
+ * file_name_of - ãƒ‘ã‚¹ã®ãƒ•ã‚¡ã‚¤ãƒ«åéƒ¨åˆ†
  */
 static const TCHAR *file_name_of(const TCHAR *path)
 {
@@ -156,7 +156,7 @@ static const TCHAR *file_name_of(const TCHAR *path)
 }
 
 /*
- * is_builtin_library - Àsƒtƒ@ƒCƒ‹‚É‘g‚İ‚Ü‚ê‚Ä‚¢‚éƒ‰ƒCƒuƒ‰ƒŠ (DLL ‚ÌƒRƒs[‚ª•s—v)
+ * is_builtin_library - å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã«çµ„ã¿è¾¼ã¾ã‚Œã¦ã„ã‚‹ãƒ©ã‚¤ãƒ–ãƒ©ãƒª (DLL ã®ã‚³ãƒ”ãƒ¼ãŒä¸è¦)
  */
 static BOOL is_builtin_library(const TCHAR *name)
 {
@@ -174,7 +174,7 @@ static BOOL is_builtin_library(const TCHAR *name)
 }
 
 /*
- * uses_library - ƒ‰ƒCƒuƒ‰ƒŠ‚ğg‚Á‚Ä‚¢‚é (screen ‚È‚çƒEƒBƒ“ƒhƒEƒAƒvƒŠƒP[ƒVƒ‡ƒ“‚É‚·‚é)
+ * uses_library - ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã‚’ä½¿ã£ã¦ã„ã‚‹ (screen ãªã‚‰ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³ã«ã™ã‚‹)
  */
 static BOOL uses_library(SCRIPTINFO *sci, const TCHAR *name)
 {
@@ -191,8 +191,8 @@ static BOOL uses_library(SCRIPTINFO *sci, const TCHAR *name)
 }
 
 /*
- * online_text - ’ÊMƒ‰ƒCƒuƒ‰ƒŠ—p‚É–„‚ß‚Ş cid ‚ÆƒT[ƒo[ ("<cid>\n<server>"Acid ‚ª–³‚¢ê‡‚Í NULL)
- * pg0.exe ‚ÍƒIƒ“ƒ‰ƒCƒ“‚ÌƒXƒNƒŠƒvƒg‚©‚çì¬‚·‚é‚Æ‚«‚É cid ‚ğŠÂ‹«•Ï”‚Å“n‚·
+ * online_text - é€šä¿¡ãƒ©ã‚¤ãƒ–ãƒ©ãƒªç”¨ã«åŸ‹ã‚è¾¼ã‚€ cid ã¨ã‚µãƒ¼ãƒãƒ¼ ("<cid>\n<server>"ã€cid ãŒç„¡ã„å ´åˆã¯ NULL)
+ * pg0.exe ã¯ã‚ªãƒ³ãƒ©ã‚¤ãƒ³ã®ã‚¹ã‚¯ãƒªãƒ—ãƒˆã‹ã‚‰ä½œæˆã™ã‚‹ã¨ãã« cid ã‚’ç’°å¢ƒå¤‰æ•°ã§æ¸¡ã™
  */
 static TCHAR *online_text(void)
 {
@@ -223,7 +223,7 @@ static TCHAR *online_text(void)
 }
 
 /*
- * default_output - o—Íƒtƒ@ƒCƒ‹–¼ (ƒXƒNƒŠƒvƒg‚Æ“¯‚¶ƒtƒHƒ‹ƒ_‚É .exe)
+ * default_output - å‡ºåŠ›ãƒ•ã‚¡ã‚¤ãƒ«å (ã‚¹ã‚¯ãƒªãƒ—ãƒˆã¨åŒã˜ãƒ•ã‚©ãƒ«ãƒ€ã« .exe)
  */
 static BOOL default_output(TCHAR *out, const TCHAR *dir, const TCHAR *fname)
 {
@@ -237,7 +237,7 @@ static BOOL default_output(TCHAR *out, const TCHAR *dir, const TCHAR *fname)
 		p = str_cpy(p, TEXT("\\"));
 	}
 	p = str_cpy(p, (TCHAR *)fname);
-	// Šg’£q‚ğ .exe ‚É‚·‚é
+	// æ‹¡å¼µå­ã‚’ .exe ã«ã™ã‚‹
 	for (r = NULL, p--; p >= out && *p != TEXT('\\'); p--) {
 		if (*p == TEXT('.')) {
 			r = p;
@@ -252,7 +252,7 @@ static BOOL default_output(TCHAR *out, const TCHAR *dir, const TCHAR *fname)
 }
 
 /*
- * copy_libraries - ‘g‚İ‚İˆÈŠO‚Ìƒ‰ƒCƒuƒ‰ƒŠ‚Ì DLL ‚ğo—Íæ‚ÉƒRƒs[‚·‚é
+ * copy_libraries - çµ„ã¿è¾¼ã¿ä»¥å¤–ã®ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã® DLL ã‚’å‡ºåŠ›å…ˆã«ã‚³ãƒ”ãƒ¼ã™ã‚‹
  */
 static BOOL copy_libraries(SCRIPTINFO *sci, const TCHAR *out)
 {
@@ -277,20 +277,20 @@ static BOOL copy_libraries(SCRIPTINFO *sci, const TCHAR *out)
 		str_cpy_n(dest, (TCHAR *)out, dir_len);
 		lstrcat(dest, name);
 		if (str_cmp_i(path, dest) == 0) {
-			// Šù‚Éo—Íæ‚É‚ ‚é
+			// æ—¢ã«å‡ºåŠ›å…ˆã«ã‚ã‚‹
 			continue;
 		}
 		if (CopyFile(path, dest, FALSE) == FALSE) {
-			_tprintf(msg_text(TEXT("ƒ‰ƒCƒuƒ‰ƒŠ‚ÌƒRƒs[‚É¸”s‚µ‚Ü‚µ‚½: %s\n"), TEXT("Failed to copy the library: %s\n")), dest);
+			_tprintf(msg_text(TEXT("ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®ã‚³ãƒ”ãƒ¼ã«å¤±æ•—ã—ã¾ã—ãŸ: %s\n"), TEXT("Failed to copy the library: %s\n")), dest);
 			return FALSE;
 		}
-		_tprintf(msg_text(TEXT("ƒ‰ƒCƒuƒ‰ƒŠ‚ğƒRƒs[‚µ‚Ü‚µ‚½: %s\n"), TEXT("Library copied: %s\n")), dest);
+		_tprintf(msg_text(TEXT("ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã‚’ã‚³ãƒ”ãƒ¼ã—ã¾ã—ãŸ: %s\n"), TEXT("Library copied: %s\n")), dest);
 	}
 	return TRUE;
 }
 
 /*
- * generate - ƒeƒ“ƒvƒŒ[ƒg‚ğƒRƒs[‚µ‚Ä‰ğÍ–Ø (‚Æ’ÊMƒ‰ƒCƒuƒ‰ƒŠ—p‚Ì cid ‚ÆƒT[ƒo[) ‚ğ–„‚ß‚Ş
+ * generate - ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆã‚’ã‚³ãƒ”ãƒ¼ã—ã¦è§£ææœ¨ (ã¨é€šä¿¡ãƒ©ã‚¤ãƒ–ãƒ©ãƒªç”¨ã® cid ã¨ã‚µãƒ¼ãƒãƒ¼) ã‚’åŸ‹ã‚è¾¼ã‚€
  */
 static BOOL generate(SCRIPTINFO *sci, const TCHAR *tmpl, const TCHAR *out, const TCHAR *online)
 {
@@ -300,11 +300,11 @@ static BOOL generate(SCRIPTINFO *sci, const TCHAR *tmpl, const TCHAR *out, const
 
 	image = ScriptToImage(sci, &size);
 	if (image == NULL) {
-		_tprintf(msg_text(TEXT("‰ğÍ–Ø‚Ìì¬‚É¸”s‚µ‚Ü‚µ‚½B\n"), TEXT("Failed to build the parse tree image.\n")));
+		_tprintf(msg_text(TEXT("è§£ææœ¨ã®ä½œæˆã«å¤±æ•—ã—ã¾ã—ãŸã€‚\n"), TEXT("Failed to build the parse tree image.\n")));
 		return FALSE;
 	}
 	if (CopyFile(tmpl, out, FALSE) == FALSE) {
-		_tprintf(msg_text(TEXT("Àsƒtƒ@ƒCƒ‹‚ğì¬‚Å‚«‚Ü‚¹‚ñ: %s\n"), TEXT("Cannot create the program: %s\n")), out);
+		_tprintf(msg_text(TEXT("å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã‚’ä½œæˆã§ãã¾ã›ã‚“: %s\n"), TEXT("Cannot create the program: %s\n")), out);
 		mem_free(&image);
 		return FALSE;
 	}
@@ -314,7 +314,7 @@ static BOOL generate(SCRIPTINFO *sci, const TCHAR *tmpl, const TCHAR *out, const
 		(online != NULL && UpdateResource(hUpdate, RT_RCDATA, IMAGE_ONLINE_RESOURCE_NAME, MAKELANGID(LANG_NEUTRAL, SUBLANG_NEUTRAL),
 			(LPVOID)online, sizeof(TCHAR) * lstrlen(online)) == FALSE) ||
 		EndUpdateResource(hUpdate, FALSE) == FALSE) {
-		_tprintf(msg_text(TEXT("‰ğÍ–Ø‚Ì–„‚ß‚İ‚É¸”s‚µ‚Ü‚µ‚½: %s\n"), TEXT("Failed to embed the parse tree: %s\n")), out);
+		_tprintf(msg_text(TEXT("è§£ææœ¨ã®åŸ‹ã‚è¾¼ã¿ã«å¤±æ•—ã—ã¾ã—ãŸ: %s\n"), TEXT("Failed to embed the parse tree: %s\n")), out);
 		DeleteFile(out);
 		mem_free(&image);
 		return FALSE;
@@ -324,7 +324,7 @@ static BOOL generate(SCRIPTINFO *sci, const TCHAR *tmpl, const TCHAR *out, const
 }
 
 /*
- * _tmain - ƒƒCƒ“
+ * _tmain - ãƒ¡ã‚¤ãƒ³
  */
 int _tmain(int argc, TCHAR **argv)
 {
@@ -351,14 +351,14 @@ int _tmain(int argc, TCHAR **argv)
 				_tprintf(TEXT("pg0gen [/pswcv] file.pg0 [out.exe]\n"));
 				_tprintf(TEXT("\n"));
 				_tprintf(TEXT("  p\t\tPG0 Mode\n"));
-				_tprintf(TEXT("  s\t\t•Ï”éŒ¾‚ğ‹­§\n"));
-				_tprintf(TEXT("  w\t\tƒEƒBƒ“ƒhƒEƒAƒvƒŠƒP[ƒVƒ‡ƒ“‚É‚·‚é\n"));
-				_tprintf(TEXT("  c\t\tƒRƒ“ƒ\[ƒ‹ƒAƒvƒŠƒP[ƒVƒ‡ƒ“‚É‚·‚é\n"));
-				_tprintf(TEXT("         \t(È—ª‚Í screen ƒ‰ƒCƒuƒ‰ƒŠ‚ğg‚Á‚Ä‚¢‚ê‚ÎƒEƒBƒ“ƒhƒE)\n"));
-				_tprintf(TEXT("  v\t\tƒo[ƒWƒ‡ƒ“•\¦\n"));
+				_tprintf(TEXT("  s\t\tå¤‰æ•°å®£è¨€ã‚’å¼·åˆ¶\n"));
+				_tprintf(TEXT("  w\t\tã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³ã«ã™ã‚‹\n"));
+				_tprintf(TEXT("  c\t\tã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³ã«ã™ã‚‹\n"));
+				_tprintf(TEXT("         \t(çœç•¥æ™‚ã¯ screen ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã‚’ä½¿ã£ã¦ã„ã‚Œã°ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦)\n"));
+				_tprintf(TEXT("  v\t\tãƒãƒ¼ã‚¸ãƒ§ãƒ³è¡¨ç¤º\n"));
 				_tprintf(TEXT("\n"));
-				_tprintf(TEXT("  file.pg0\tÀsƒtƒ@ƒCƒ‹‚É‚·‚éƒXƒNƒŠƒvƒgƒtƒ@ƒCƒ‹\n"));
-				_tprintf(TEXT("  out.exe\to—Í‚·‚éÀsƒtƒ@ƒCƒ‹ (È—ª‚ÍƒXƒNƒŠƒvƒg‚Æ“¯‚¶êŠ‚É .exe)\n"));
+				_tprintf(TEXT("  file.pg0\tå®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã«ã™ã‚‹ã‚¹ã‚¯ãƒªãƒ—ãƒˆãƒ•ã‚¡ã‚¤ãƒ«\n"));
+				_tprintf(TEXT("  out.exe\tå‡ºåŠ›ã™ã‚‹å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ« (çœç•¥æ™‚ã¯ã‚¹ã‚¯ãƒªãƒ—ãƒˆã¨åŒã˜å ´æ‰€ã« .exe)\n"));
 				_tprintf(TEXT("\n"));
 			} else {
 				_tprintf(TEXT("pg0gen [/pswcv] file.pg0 [out.exe]\n"));
@@ -425,7 +425,7 @@ int _tmain(int argc, TCHAR **argv)
 		i++;
 	}
 	if (argc <= i) {
-		_tprintf(msg_text(TEXT("ƒXƒNƒŠƒvƒgƒtƒ@ƒCƒ‹‚ğw’è‚µ‚Ä‚­‚¾‚³‚¢B(pg0gen /? ‚Åƒwƒ‹ƒv)\n"),
+		_tprintf(msg_text(TEXT("ã‚¹ã‚¯ãƒªãƒ—ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ã‚’æŒ‡å®šã—ã¦ãã ã•ã„ã€‚(pg0gen /? ã§ãƒ˜ãƒ«ãƒ—)\n"),
 			TEXT("Specify a script file. (pg0gen /? for help)\n")));
 		return -1;
 	}
@@ -433,7 +433,7 @@ int _tmain(int argc, TCHAR **argv)
 	GetFilePathName(argv[i], AppDir, fname);
 	i++;
 
-	//o—Íƒtƒ@ƒCƒ‹
+	//å‡ºåŠ›ãƒ•ã‚¡ã‚¤ãƒ«
 	if (argc > i) {
 		if (lstrlen(argv[i]) >= MAX_PATH) {
 			return -1;
@@ -443,10 +443,10 @@ int _tmain(int argc, TCHAR **argv)
 		return -1;
 	}
 
-	//‰Šú‰»
+	//åˆæœŸåŒ–
 	InitializeScript();
 
-	//“Ç‚İ‚İ (‰ğÍ)
+	//èª­ã¿è¾¼ã¿ (è§£æ)
 	ScriptInfo = mem_calloc(sizeof(SCRIPTINFO));
 	if (ScriptInfo == NULL) {
 		return -1;
@@ -463,14 +463,14 @@ int _tmain(int argc, TCHAR **argv)
 		return -1;
 	}
 
-	//ƒeƒ“ƒvƒŒ[ƒg (pg0gen.exe ‚Æ“¯‚¶ƒtƒHƒ‹ƒ_)
+	//ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆ (pg0gen.exe ã¨åŒã˜ãƒ•ã‚©ãƒ«ãƒ€)
 	if (window < 0) {
 		window = uses_library(ScriptInfo, IMAGE_LIB_SCREEN);
 	}
 
 	// short names for the variables and the functions: a smaller image that reads like nothing
 	if (MinifyScript(ScriptInfo) == FALSE) {
-		_tprintf(msg_text(TEXT("–¼‘O‚Ì’Zk‚É¸”s‚µ‚Ü‚µ‚½B\n"), TEXT("Failed to shorten the names.\n")));
+		_tprintf(msg_text(TEXT("åå‰ã®çŸ­ç¸®ã«å¤±æ•—ã—ã¾ã—ãŸã€‚\n"), TEXT("Failed to shorten the names.\n")));
 		FreeScriptInfo(ScriptInfo);
 		EndScript();
 		return -1;
@@ -483,24 +483,24 @@ int _tmain(int argc, TCHAR **argv)
 	}
 	lstrcat(tmpl, (window == 1) ? TEMPLATE_WINDOW : TEMPLATE_CONSOLE);
 	if (GetFileAttributes(tmpl) == INVALID_FILE_ATTRIBUTES) {
-		_tprintf(msg_text(TEXT("ƒeƒ“ƒvƒŒ[ƒg‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ: %s\n"), TEXT("The template was not found: %s\n")), tmpl);
+		_tprintf(msg_text(TEXT("ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“: %s\n"), TEXT("The template was not found: %s\n")), tmpl);
 		FreeScriptInfo(ScriptInfo);
 		EndScript();
 		return -1;
 	}
 
-	//’ÊMƒ‰ƒCƒuƒ‰ƒŠ‚ÍƒIƒ“ƒ‰ƒCƒ“‚ÌƒXƒNƒŠƒvƒg‚Ì cid ‚Å“¯‚¶ƒXƒNƒŠƒvƒg“¯m‚ğ‚Â‚È‚®
+	//é€šä¿¡ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã¯ã‚ªãƒ³ãƒ©ã‚¤ãƒ³ã®ã‚¹ã‚¯ãƒªãƒ—ãƒˆã® cid ã§åŒã˜ã‚¹ã‚¯ãƒªãƒ—ãƒˆåŒå£«ã‚’ã¤ãªã
 	if (uses_library(ScriptInfo, IMAGE_LIB_NET) == TRUE) {
 		online = online_text();
 	}
 
-	//¶¬
+	//ç”Ÿæˆ
 	if (generate(ScriptInfo, tmpl, out, online) == TRUE && copy_libraries(ScriptInfo, out) == TRUE) {
-		_tprintf(msg_text(TEXT("%s ‚ğì¬‚µ‚Ü‚µ‚½B(%s)\n"), TEXT("%s created. (%s)\n")), out,
-			(window == 1) ? msg_text(TEXT("ƒEƒBƒ“ƒhƒEƒAƒvƒŠƒP[ƒVƒ‡ƒ“"), TEXT("window application")) :
-			msg_text(TEXT("ƒRƒ“ƒ\[ƒ‹ƒAƒvƒŠƒP[ƒVƒ‡ƒ“"), TEXT("console application")));
+		_tprintf(msg_text(TEXT("%s ã‚’ä½œæˆã—ã¾ã—ãŸã€‚(%s)\n"), TEXT("%s created. (%s)\n")), out,
+			(window == 1) ? msg_text(TEXT("ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³"), TEXT("window application")) :
+			msg_text(TEXT("ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³"), TEXT("console application")));
 		if (uses_library(ScriptInfo, IMAGE_LIB_NET) == TRUE && online == NULL) {
-			_tprintf(msg_text(TEXT("ƒIƒ“ƒ‰ƒCƒ“‚É•Û‘¶‚µ‚½ƒXƒNƒŠƒvƒg‚Å‚Í‚È‚¢‚½‚ßA’ÊMƒ‰ƒCƒuƒ‰ƒŠ (net.pg0) ‚Í‚Â‚È‚ª‚è‚Ü‚¹‚ñB(netJoin() ‚Í 0 ‚ğ•Ô‚µ‚Ü‚·)\n"),
+			_tprintf(msg_text(TEXT("ã‚ªãƒ³ãƒ©ã‚¤ãƒ³ã«ä¿å­˜ã—ãŸã‚¹ã‚¯ãƒªãƒ—ãƒˆã§ã¯ãªã„ãŸã‚ã€é€šä¿¡ãƒ©ã‚¤ãƒ–ãƒ©ãƒª (net.pg0) ã¯ã¤ãªãŒã‚Šã¾ã›ã‚“ã€‚(netJoin() ã¯ 0 ã‚’è¿”ã—ã¾ã™)\n"),
 				TEXT("The script is not stored online, so the network library (net.pg0) does not connect. (netJoin() returns 0)\n")));
 		}
 		ret = 0;

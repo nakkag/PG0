@@ -1,4 +1,4 @@
-/*
+﻿/*
  * PG0
  *
  * console_view.h
@@ -28,7 +28,7 @@
 #define CONSOLE_WND_CLASS		TEXT("ConsoleViewClass")
 #endif
 
-//�m�ۂ���T�C�Y
+//確保するサイズ
 #ifndef DEF_RESERVE
 #define DEF_RESERVE
 #define RESERVE_SZIE			4096
@@ -44,30 +44,30 @@
 #define MSG_NOTIFY_OFFSET		WM_APP + 500
 #endif
 
-//������̒ǉ�
+//文字列の追加
 #define WM_VIEW_ADDTEXT			(MSG_OFFSET + 0)
-//struct _BUFFER �̎擾
+//struct _BUFFER の取得
 #define WM_VIEW_GETBUFFERINFO	(MSG_OFFSET + 1)
-//�e�L�X�g�F�Ɣw�i�F�̐ݒ� (wParam - TextColor, lParam - BackColor)
+//テキスト色と背景色の設定 (wParam - TextColor, lParam - BackColor)
 #define WM_VIEW_SETCOLOR		(MSG_OFFSET + 2)
-//�s�Ԃ̐ݒ� (wParam - �s�Ԃ̃h�b�g��)
+//行間の設定 (wParam - 行間のドット数)
 #define WM_VIEW_SETSPACING		(MSG_OFFSET + 4)
-//�_���s�������̐ݒ�
+//論理行数制限の設定
 #define WM_VIEW_SETLINELIMIT	(MSG_OFFSET + 5)
-//�t�H���g��s�ԕύX�̔��f
+//フォントや行間変更の反映
 #define WM_VIEW_REFLECT			(MSG_OFFSET + 6)
-//�X�N���[���̃��b�N (wPrama - 0�ŃX�N���[���ʒu�Œ�A1�ŕ\���ʒu�Œ�)
+//スクロールのロック (wPrama - 0でスクロール位置固定、1で表示位置固定)
 #define WM_VIEW_SETSCROLLLOCK	(MSG_OFFSET + 8)
-//���̓��[�h������
+//入力モード初期化
 #define WM_VIEW_INITINPUTMODE	(MSG_OFFSET + 9)
-//���̓��[�h�ݒ�
+//入力モード設定
 #define WM_VIEW_SETINPUTMODE	(MSG_OFFSET + 10)
-//���̓��[�h�擾
+//入力モード取得
 #define WM_VIEW_GETINPUTMODE	(MSG_OFFSET + 11)
-//���͕�����擾
+//入力文字列取得
 #define WM_VIEW_GETINPUTSTRING	(MSG_OFFSET + 12)
 
-//���������R�[�h
+//文字装飾コード
 #ifndef DEF_ORN
 #define DEF_ORN
 #define ORN_COLOR				0x03
@@ -77,7 +77,7 @@
 #define ORN_ITALIC				0x14
 #endif
 
-//�X�^�C���}�X�N
+//スタイルマスク
 #ifndef DEF_STYLE
 #define DEF_STYLE
 #define STYLE_TEXTCOLOR			1
@@ -93,82 +93,82 @@
 #ifndef DECL_CONSOLE_BUFFER
 #define DECL_CONSOLE_BUFFER
 typedef struct _VIEW_BUFFER {
-	//�ێ����Ă�����e
+	//保持している内容
 	TCHAR *buf;
-	//�X�^�C����� (buf �̕����ʒu�ƑΉ�)
+	//スタイル情報 (buf の文字位置と対応)
 	char *style;
-	//�F��� (buf �̕����ʒu�ƑΉ�)
+	//色情報 (buf の文字位置と対応)
 	char *color;
-	//buf �̊m�ۂ��Ă���T�C�Y
+	//buf の確保しているサイズ
 	int size;
-	//buf ��'\0'�܂ł̒���
+	//buf の'\0'までの長さ
 	int len;
 
-	//�L�����b�g�̈ʒu (buf)
+	//キャレットの位置 (buf)
 	TCHAR *cp;
-	//�I���J�n�ʒu (buf)
+	//選択開始位置 (buf)
 	TCHAR *sp;
-	//�㉺�ړ����̃L�����b�g��X���W
+	//上下移動時のキャレットのX座標
 	int cpx;
 
-	//�\���s���̃I�t�Z�b�g (buf + line[3] ��4�s�ڂ̈ʒu)
+	//表示行頭のオフセット (buf + line[3] で4行目の位置)
 	int *line;
-	//�\���s�̒���
+	//表示行の長さ
 	int *linelen;
-	//line �̊m�ۂ��Ă���T�C�Y
+	//line の確保しているサイズ
 	int linesize;
-	//�s�� (�\���s)
+	//行数 (表示行)
 	int view_line;
-	//�s�� (�_���s)
+	//行数 (論理行)
 	int logic_line;
-	//�E�B���h�E�̕�
+	//ウィンドウの幅
 	int width;
 
-	//�X�N���[�� �o�[�̂܂݂̌��݂̈ʒu
+	//スクロール バーのつまみの現在の位置
 	int pos;
-	//�X�N���[�� �o�[�̌��݂̂܂݂̈ʒu�̍ő�l
+	//スクロール バーの現在のつまみの位置の最大値
 	int max;
-	//�X�N���[���̃��b�N (0-�X�N���[���o�[�̈ʒu�ŌŒ�A1-�\���ʒu�ŌŒ�)
+	//スクロールのロック (0-スクロールバーの位置で固定、1-表示位置で固定)
 	int sc_lock;
 
-	//�ő啶����
+	//最大文字数
 	int Limit;
-	//�ő�s��
+	//最大行数
 	int LineLimit;
-	//�^�u�X�g�b�v
+	//タブストップ
 	int TabStop;
-	//���}�[�W��
+	//左マージン
 	int LeftMargin;
-	//�E�}�[�W��
+	//右マージン
 	int RightMargin;
-	//�s��
+	//行間
 	int Spacing;
 
-	//�`��p���
+	//描画用情報
 	HDC mdc;
 	HBITMAP hBmp;
 	HBITMAP hRetBmp;
 
-	//�t�H���g���
+	//フォント情報
 	LOGFONT lf;
-	//�t�H���g�̍���
+	//フォントの高さ
 	int FontHeight;
-	//1�����̃t�H���g�̕�
+	//1文字のフォントの幅
 	int CharWidth;
-	//�Œ�s�b�` - TRUE, �σs�b�` - FALSE
+	//固定ピッチ - TRUE, 可変ピッチ - FALSE
 	BOOL Fixed;
 
-	//�e�L�X�g�̐F
+	//テキストの色
 	COLORREF TextColor;
-	//�w�i�F
+	//背景色
 	COLORREF BackClolor;
-	//�w�i�F�̃u���V
+	//背景色のブラシ
 	HBRUSH hBkBrush;
 
-	//�}�E�X���t���O
+	//マウス情報フラグ
 	BOOL mousedown;
 
-	// ���̓��[�h
+	// 入力モード
 	BOOL input_mode;
 	TCHAR input_string[INPUT_SIZE + 1];
 	TCHAR input_buf[INPUT_SIZE + 1];
@@ -179,7 +179,7 @@ typedef struct _VIEW_BUFFER {
 	HTHEME hTheme;
 #endif	// OP_XP_STYLE
 
-	//���[�U���
+	//ユーザ情報
 	long param1;
 	long param2;
 } VIEW_BUFFER;

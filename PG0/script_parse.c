@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * script_parse.c
@@ -18,13 +18,13 @@
 /* Define */
 #define IS_SPACE(c)				(c == TEXT(' ') || c == TEXT('\t') || c == TEXT('\r'))
 
-#define BRACKET_UNIT			32		/* ŠJ‚«Š‡ŒÊ‚ÌƒXƒ^ƒbƒN‚ğ‘‚â‚·’PˆÊ */
+#define BRACKET_UNIT			32		/* é–‹ãæ‹¬å¼§ã®ã‚¹ã‚¿ãƒƒã‚¯ã‚’å¢—ã‚„ã™å˜ä½ */
 
 /* Global Variables */
-/* •Â‚¶‚Ä‚¢‚È‚¢ŠJ‚«Š‡ŒÊ */
+/* é–‰ã˜ã¦ã„ãªã„é–‹ãæ‹¬å¼§ */
 typedef struct _BRACKETINFO {
-	SYM_TYPE type;			/* ŠJ‚«Š‡ŒÊ‚Ìí—Ş */
-	TCHAR *p;				/* ŠJ‚«Š‡ŒÊ‚ÌˆÊ’u(•Â‚¶‚ç‚ê‚È‚¢ê‡‚ÌƒGƒ‰[‚ÌˆÊ’u‚Ég‚¤) */
+	SYM_TYPE type;			/* é–‹ãæ‹¬å¼§ã®ç¨®é¡ */
+	TCHAR *p;				/* é–‹ãæ‹¬å¼§ã®ä½ç½®(é–‰ã˜ã‚‰ã‚Œãªã„å ´åˆã®ã‚¨ãƒ©ãƒ¼ã®ä½ç½®ã«ä½¿ã†) */
 } BRACKETINFO;
 
 typedef struct _PARSEINFO {
@@ -39,7 +39,7 @@ typedef struct _PARSEINFO {
 	BOOL case_end;
 	BOOL condition;
 	BOOL extension;
-	BRACKETINFO *brackets;	/* Š‡ŒÊ‚Ì’†‚©‚Ç‚¤‚©‚ğŒ©‚é‚½‚ß‚ÌƒXƒ^ƒbƒN */
+	BRACKETINFO *brackets;	/* æ‹¬å¼§ã®ä¸­ã‹ã©ã†ã‹ã‚’è¦‹ã‚‹ãŸã‚ã®ã‚¹ã‚¿ãƒƒã‚¯ */
 	int bracket_cnt;
 	int bracket_size;
 	int level;
@@ -57,7 +57,7 @@ static BOOL IsIdentChar(TCHAR c);
 static BOOL GetToken(PARSEINFO *pi);
 static TOKEN *CreateToken(int type, TCHAR *p, int line);
 
-//®
+//å¼
 static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *Array(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *UnaryOperator(PARSEINFO *pi, TOKEN *cu_tk);
@@ -77,7 +77,7 @@ static TOKEN *Assignment(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *Expression(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *ExpressionStatement(PARSEINFO *pi, TOKEN *cu_tk);
 
-//§Œä
+//åˆ¶å¾¡
 static TOKEN *Condition(PARSEINFO *pi, TOKEN *cu_tk, BOOL isDo);
 static TOKEN *IfStatement(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *SwitchStatement(PARSEINFO *pi, TOKEN *cu_tk);
@@ -88,20 +88,20 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *JumpStatement(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *CaseStatement(PARSEINFO *pi, TOKEN *cu_tk);
 
-//’è‹`
+//å®šç¾©
 static TOKEN *VarDeclList(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *VarDecl(PARSEINFO *pi, TOKEN *cu_tk);
 
-//\•¶
+//æ§‹æ–‡
 static TOKEN *CompoundStatement(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *StatementList(PARSEINFO *pi, TOKEN *cu_tk);
 
 /*
- * PushBracket - ŠJ‚«Š‡ŒÊ‚ğÏ‚Ş
+ * PushBracket - é–‹ãæ‹¬å¼§ã‚’ç©ã‚€
  *
- * Ï‚ñ‚Å‚¢‚éŠÔ‚Í‰üs‚Å•¶‚ğI‚í‚ç‚¹‚¸‚ÉŸ‚Ìs‚Ö‘±‚¯‚éB
- * Python‚âJavaScript‚ÌˆÃ–Ù‚ÌsŒp‘±‚Æ“¯‚¶l‚¦•û‚ÅA
- * Š‡ŒÊ‚Ì’†‚Å‚Ís––‚ª’l‚â•Â‚¶Š‡ŒÊ‚Å‚à•¶‚Ì“r’†‚Æ‚µ‚Äˆµ‚¤B
+ * ç©ã‚“ã§ã„ã‚‹é–“ã¯æ”¹è¡Œã§æ–‡ã‚’çµ‚ã‚ã‚‰ã›ãšã«æ¬¡ã®è¡Œã¸ç¶šã‘ã‚‹ã€‚
+ * Pythonã‚„JavaScriptã®æš—é»™ã®è¡Œç¶™ç¶šã¨åŒã˜è€ƒãˆæ–¹ã§ã€
+ * æ‹¬å¼§ã®ä¸­ã§ã¯è¡Œæœ«ãŒå€¤ã‚„é–‰ã˜æ‹¬å¼§ã§ã‚‚æ–‡ã®é€”ä¸­ã¨ã—ã¦æ‰±ã†ã€‚
  */
 static BOOL PushBracket(PARSEINFO *pi, const SYM_TYPE type)
 {
@@ -125,10 +125,10 @@ static BOOL PushBracket(PARSEINFO *pi, const SYM_TYPE type)
 }
 
 /*
- * PopBracket - •Â‚¶Š‡ŒÊ‚É‘Î‰‚·‚éŠJ‚«Š‡ŒÊ‚ğ~‚ë‚·
+ * PopBracket - é–‰ã˜æ‹¬å¼§ã«å¯¾å¿œã™ã‚‹é–‹ãæ‹¬å¼§ã‚’é™ã‚ã™
  *
- * í—Ş‚ªH‚¢ˆá‚¤ê‡‚Í~‚ë‚³‚È‚¢BŠ‡ŒÊ‚Ì‘Î‰‚Íget_pair_brace‚ÅŠm‚©‚ß‚Ä‚¢‚é‚½‚ßA
- * H‚¢ˆá‚¤‚Ì‚Í\•¶‚ª‰ó‚ê‚Ä‚¢‚éê‡‚ÅA‚±‚ê‚Ü‚Å‚Ç‚¨‚è\•¶‰ğÍ‘¤‚ÌƒGƒ‰[‚É‚·‚éB
+ * ç¨®é¡ãŒé£Ÿã„é•ã†å ´åˆã¯é™ã‚ã•ãªã„ã€‚æ‹¬å¼§ã®å¯¾å¿œã¯get_pair_braceã§ç¢ºã‹ã‚ã¦ã„ã‚‹ãŸã‚ã€
+ * é£Ÿã„é•ã†ã®ã¯æ§‹æ–‡ãŒå£Šã‚Œã¦ã„ã‚‹å ´åˆã§ã€ã“ã‚Œã¾ã§ã©ãŠã‚Šæ§‹æ–‡è§£æå´ã®ã‚¨ãƒ©ãƒ¼ã«ã™ã‚‹ã€‚
  */
 static void PopBracket(PARSEINFO *pi, const SYM_TYPE type)
 {
@@ -138,7 +138,7 @@ static void PopBracket(PARSEINFO *pi, const SYM_TYPE type)
 }
 
 /*
- * FreeBracket - ŠJ‚«Š‡ŒÊ‚ÌƒXƒ^ƒbƒN‚ğ‰ğ•ú
+ * FreeBracket - é–‹ãæ‹¬å¼§ã®ã‚¹ã‚¿ãƒƒã‚¯ã‚’è§£æ”¾
  */
 static void FreeBracket(PARSEINFO *pi)
 {
@@ -148,7 +148,7 @@ static void FreeBracket(PARSEINFO *pi)
 }
 
 /*
- * GetExtensionToken - š‹å‰ğÍ(Šg’£)
+ * GetExtensionToken - å­—å¥è§£æ(æ‹¡å¼µ)
  */
 static BOOL GetExtensionToken(PARSEINFO *pi)
 {
@@ -366,11 +366,11 @@ static BOOL GetExtensionToken(PARSEINFO *pi)
 }
 
 /*
- * GetExtensionKeyword - —\–ñŒê(Šg’£)
+ * GetExtensionKeyword - äºˆç´„èª(æ‹¡å¼µ)
  */
 static void GetExtensionKeyword(PARSEINFO *pi, TCHAR *s)
 {
-	//—\–ñŒê
+	//äºˆç´„èª
 	if (str_cmp_i(s, TEXT("for")) == 0) {
 		pi->type = SYM_FOR;
 	} else if (str_cmp_i(s, TEXT("do")) == 0) {
@@ -402,7 +402,7 @@ static BOOL IsIdentChar(TCHAR c)
 }
 
 /*
- * GetToken - š‹å‰ğÍ
+ * GetToken - å­—å¥è§£æ
  */
 static BOOL GetToken(PARSEINFO *pi)
 {
@@ -410,11 +410,11 @@ static BOOL GetToken(PARSEINFO *pi)
 	int prev_type = pi->type;
 
 #ifdef UNICODE
-	for (pi->p = pi->r; IS_SPACE(*pi->p) || *pi->p == TEXT('@'); pi->p++);
+	for (pi->p = pi->r; IS_SPACE(*pi->p) || *pi->p == TEXT('ã€€'); pi->p++);
 #else
 	for (pi->p = pi->r; IS_SPACE(*pi->p) || (*pi->p == (TCHAR)0x81 && *(pi->p + 1) == (TCHAR)0x40); pi->p++) {
 		if (*pi->p == (TCHAR)0x81 && *(pi->p + 1) == (TCHAR)0x40) {
-			// ‘SŠp‹ó”’
+			// å…¨è§’ç©ºç™½
 			pi->p++;
 		}
 	}
@@ -436,7 +436,7 @@ static BOOL GetToken(PARSEINFO *pi)
 	switch (*pi->p) {
 	case TEXT('\0'):
 		if (pi->bracket_cnt > 0) {
-			//•Â‚¶‚Ä‚¢‚È‚¢Š‡ŒÊ‚ªc‚Á‚½‚Ü‚ÜI‚í‚Á‚Ä‚¢‚é
+			//é–‰ã˜ã¦ã„ãªã„æ‹¬å¼§ãŒæ®‹ã£ãŸã¾ã¾çµ‚ã‚ã£ã¦ã„ã‚‹
 			Error(pi->ei, ERR_PARENTHESES, pi->brackets[pi->bracket_cnt - 1].p, NULL);
 			return FALSE;
 		}
@@ -451,7 +451,7 @@ static BOOL GetToken(PARSEINFO *pi)
 	case TEXT('\n'):
 		pi->line++;
 		if (pi->bracket_cnt > 0) {
-			//Š‡ŒÊ‚Ì’†‚Ís––‚ª’l‚Å‚à•¶‚Ì“r’†‚Æ‚µ‚Äˆµ‚¢A‰üs‚ğ“Ç‚İ”ò‚Î‚·
+			//æ‹¬å¼§ã®ä¸­ã¯è¡Œæœ«ãŒå€¤ã§ã‚‚æ–‡ã®é€”ä¸­ã¨ã—ã¦æ‰±ã„ã€æ”¹è¡Œã‚’èª­ã¿é£›ã°ã™
 			pi->p++;
 			pi->r = pi->p;
 			return GetToken(pi);
@@ -487,8 +487,8 @@ static BOOL GetToken(PARSEINFO *pi)
 			Error(pi->ei, ERR_PARENTHESES, pi->p, NULL);
 			return FALSE;
 		}
-		// { ‚Í•¶‚ÌW‚Ü‚è(ƒuƒƒbƒN)‚É‚àg‚¤‚½‚ßA‚±‚±‚Å‚ÍÏ‚Ü‚È‚¢B
-		// ’l‚Ì•À‚Ñ‚Ì { ‚¾‚¯‚ğPrimary‚ÅÏ‚Ş
+		// { ã¯æ–‡ã®é›†ã¾ã‚Š(ãƒ–ãƒ­ãƒƒã‚¯)ã«ã‚‚ä½¿ã†ãŸã‚ã€ã“ã“ã§ã¯ç©ã¾ãªã„ã€‚
+		// å€¤ã®ä¸¦ã³ã® { ã ã‘ã‚’Primaryã§ç©ã‚€
 		pi->type = SYM_BOPEN;
 		pi->concat = TRUE;
 		break;
@@ -515,7 +515,7 @@ static BOOL GetToken(PARSEINFO *pi)
 		break;
 
 	case TEXT(')'):
-		//•Â‚¶Š‡ŒÊ‚ÌŸ‚Ì‰üs‚ÍŠ‡ŒÊ‚ÌŠO‚Æ‚µ‚Ä“Ç‚Ş‚½‚ßA‚±‚±‚Å~‚ë‚·
+		//é–‰ã˜æ‹¬å¼§ã®æ¬¡ã®æ”¹è¡Œã¯æ‹¬å¼§ã®å¤–ã¨ã—ã¦èª­ã‚€ãŸã‚ã€ã“ã“ã§é™ã‚ã™
 		PopBracket(pi, SYM_OPEN);
 		pi->type = SYM_CLOSE;
 		pi->concat = FALSE;
@@ -648,7 +648,7 @@ static BOOL GetToken(PARSEINFO *pi)
 
 	case TEXT('/'):
 		if (*(pi->p + 1) == TEXT('/')) {
-			//ƒRƒƒ“ƒg
+			//ã‚³ãƒ¡ãƒ³ãƒˆ
 			for (; *pi->r != TEXT('\0') && *pi->r != TEXT('\r') && *pi->r != TEXT('\n'); pi->r++);
 			return GetToken(pi);
 		}
@@ -710,7 +710,7 @@ static BOOL GetToken(PARSEINFO *pi)
 
 	if ((*pi->p >= TEXT('0') && *pi->p <= TEXT('9')) ||
 		(*pi->p == TEXT('.') && *(pi->p + 1) >= TEXT('0') && *(pi->p + 1) <= TEXT('9'))) {
-		//’è”
+		//å®šæ•°
 		pi->type = SYM_CONST_INT;
 		if (pi->extension == TRUE && *pi->p == TEXT('0') && (*(pi->p + 1) == TEXT('x') || *(pi->p + 1) == TEXT('X'))) {
 			for (pi->r += 2; (*pi->r >= TEXT('0') && *pi->r <= TEXT('9')) ||
@@ -751,7 +751,7 @@ static BOOL GetToken(PARSEINFO *pi)
 		return FALSE;
 	}
 
-	//—\–ñŒê
+	//äºˆç´„èª
 	if (str_cmp_i(s, TEXT("var")) == 0) {
 		pi->type = SYM_VAR;
 	} else if (str_cmp_i(s, TEXT("exit")) == 0) {
@@ -774,28 +774,28 @@ static BOOL GetToken(PARSEINFO *pi)
 	}
 
 #ifdef UNICODE
-	for (r = pi->r; *r == TEXT(' ') || *r == TEXT('\t') || *r == TEXT('@'); r++);
+	for (r = pi->r; *r == TEXT(' ') || *r == TEXT('\t') || *r == TEXT('ã€€'); r++);
 #else
 	for (r = pi->r; *r == TEXT(' ') || *r == TEXT('\t') || (*r == (TCHAR)0x81 && *(r + 1) == (TCHAR)0x40); r++) {
 		if (*r == (TCHAR)0x81 && *(r + 1) == (TCHAR)0x40) {
-			// ‘SŠp‹ó”’
+			// å…¨è§’ç©ºç™½
 			r++;
 		}
 	}
 #endif
 	if (pi->extension == TRUE && *r == '(') {
-		// ŠÖ”
+		// é–¢æ•°
 		pi->type = SYM_FUNC;
 		pi->concat = TRUE;
 	} else {
-		// •Ï”
+		// å¤‰æ•°
 		pi->type = SYM_VARIABLE;
 	}
 	return TRUE;
 }
 
 /*
- * CreateToken - ƒg[ƒNƒ“‚Ìì¬
+ * CreateToken - ãƒˆãƒ¼ã‚¯ãƒ³ã®ä½œæˆ
  */
 static TOKEN *CreateToken(int type, TCHAR *p, int line)
 {
@@ -812,7 +812,7 @@ static TOKEN *CreateToken(int type, TCHAR *p, int line)
 }
 
 /*
- * Primary - —v‘f
+ * Primary - è¦ç´ 
  */
 static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -829,7 +829,7 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 #ifdef DEBUG_SET
 		cu_tk->buf = alloc_copy_n(pi->p, pi->r - pi->p);
 #endif
-		//’l‚Ì•À‚Ñ‚Ì { ‚ÍƒuƒƒbƒN‚Æˆá‚¢A’†‚Ì‰üs‚Å‹æØ‚ç‚È‚¢
+		//å€¤ã®ä¸¦ã³ã® { ã¯ãƒ–ãƒ­ãƒƒã‚¯ã¨é•ã„ã€ä¸­ã®æ”¹è¡Œã§åŒºåˆ‡ã‚‰ãªã„
 		if (PushBracket(pi, SYM_BOPEN) == FALSE) {
 			return NULL;
 		}
@@ -872,7 +872,7 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 			Error(pi->ei, ERR_SENTENCE, pi->p, NULL);
 			return NULL;
 		}
-		//ˆø”‚ÌŠJnˆÊ’u‚ğİ’è
+		//å¼•æ•°ã®é–‹å§‹ä½ç½®ã‚’è¨­å®š
 		cu_tk = cu_tk->next = CreateToken(SYM_ARGSTART, pi->p, -1);
 		if (cu_tk == NULL) {
 			Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -881,7 +881,7 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 #ifdef DEBUG_SET
 		cu_tk->buf = alloc_copy(TEXT("(argument start)"));
 #endif
-		//ŠÖ”–¼
+		//é–¢æ•°å
 		tk = CreateToken(pi->type, pi->p, pi->line);
 		if (tk == NULL) {
 			Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -910,7 +910,7 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 			return NULL;
 		}
 
-		//ˆø”
+		//å¼•æ•°
 		cu_tk = Expression(pi, cu_tk);
 		if (cu_tk == NULL) {
 			FreeToken(tk);
@@ -928,14 +928,14 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 			return NULL;
 		}
 
-		//ŠÖ”–¼‚ğ’Ç‰Á
+		//é–¢æ•°åã‚’è¿½åŠ 
 		cu_tk = cu_tk->next = tk;
 		break;
 
 	case SYM_VARIABLE:
-		//•Ï”
+		//å¤‰æ•°
 		if (pi->decl == TRUE || pi->ei->decl == TRUE) {
-			//•Ï”éŒ¾
+			//å¤‰æ•°å®£è¨€
 			cu_tk = cu_tk->next = CreateToken(SYM_DECLVARIABLE, pi->p, pi->line);
 		} else {
 			cu_tk = cu_tk->next = CreateToken(pi->type, pi->p, pi->line);
@@ -955,7 +955,7 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 		break;
 
 	case SYM_CONST_INT:
-		//’è”(®”)
+		//å®šæ•°(æ•´æ•°)
 		cu_tk = cu_tk->next = CreateToken(pi->type, pi->p, pi->line);
 		if (cu_tk == NULL) {
 			Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -968,14 +968,14 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 		}
 
 		if (*s != TEXT('0') || *(s + 1) == TEXT('\0')) {
-			//10i”
+			//10é€²æ•°
 			cu_tk->i = _ttoi(s);
 
 		} else if (*(s + 1) == TEXT('x') || *(s + 1) == TEXT('X')) {
-			//16i”
+			//16é€²æ•°
 			cu_tk->i = x2d(s + 2);
 		} else {
-			//8i”
+			//8é€²æ•°
 			cu_tk->i = o2d(s + 1);
 		}
 		mem_free(&s);
@@ -990,7 +990,7 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 		break;
 
 	case SYM_CONST_FLOAT:
-		//’è”(À”)
+		//å®šæ•°(å®Ÿæ•°)
 		cu_tk = cu_tk->next = CreateToken(pi->type, pi->p, pi->line);
 		if (cu_tk == NULL) {
 			Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1014,7 +1014,7 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 		break;
 
 	case SYM_CONST_STRING:
-		//•¶š—ñ’è”
+		//æ–‡å­—åˆ—å®šæ•°
 		cu_tk = cu_tk->next = CreateToken(pi->type, pi->p, pi->line);
 		if (cu_tk == NULL) {
 			Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1038,7 +1038,7 @@ static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * Array - ”z—ñ
+ * Array - é…åˆ—
  */
 static TOKEN *Array(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1051,7 +1051,7 @@ static TOKEN *Array(PARSEINFO *pi, TOKEN *cu_tk)
 			return NULL;
 		}
 		if (pi->type != SYM_ARRAYCLOSE) {
-			//—v‘f
+			//è¦ç´ 
 			cu_tk = LogicalOR(pi, cu_tk);
 			if (cu_tk == NULL) {
 				return NULL;
@@ -1060,7 +1060,7 @@ static TOKEN *Array(PARSEINFO *pi, TOKEN *cu_tk)
 				Error(pi->ei, ERR_SENTENCE, pi->p, NULL);
 				return NULL;
 			}
-			//”z—ñ¯•Êq‚Ì’Ç‰Á
+			//é…åˆ—è­˜åˆ¥å­ã®è¿½åŠ 
 			cu_tk = cu_tk->next = CreateToken(SYM_ARRAY, pi->p, pi->line);
 			if (cu_tk == NULL) {
 				Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1082,7 +1082,7 @@ static TOKEN *Array(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * UnaryOperator - ’P€‰‰Zq
+ * UnaryOperator - å˜é …æ¼”ç®—å­
  */
 static TOKEN *UnaryOperator(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1109,7 +1109,7 @@ static TOKEN *UnaryOperator(PARSEINFO *pi, TOKEN *cu_tk)
 		tmp = alloc_copy_n(pi->p, pi->r - pi->p);
 #endif
 		if (pi->type == SYM_BINC || pi->type == SYM_BDEC) {
-			//Œã’u
+			//å¾Œç½®
 #ifdef DEBUG_SET
 			tk->buf = alloc_join(tmp, TEXT("(Postfix)"));
 			mem_free(&tmp);
@@ -1124,7 +1124,7 @@ static TOKEN *UnaryOperator(PARSEINFO *pi, TOKEN *cu_tk)
 				return NULL;
 			}
 		} else {
-			//‘O’u
+			//å‰ç½®
 #ifdef DEBUG_SET
 			tk->buf = tmp;
 #endif
@@ -1144,7 +1144,7 @@ static TOKEN *UnaryOperator(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * Multiplicative - æZAŠ„ZAè—]
+ * Multiplicative - ä¹—ç®—ã€å‰²ç®—ã€å‰°ä½™
  */
 static TOKEN *Multiplicative(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1178,7 +1178,7 @@ static TOKEN *Multiplicative(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * Additive - ‰ÁZAŒ¸Z
+ * Additive - åŠ ç®—ã€æ¸›ç®—
  */
 static TOKEN *Additive(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1212,7 +1212,7 @@ static TOKEN *Additive(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * Shift - ƒrƒbƒgƒVƒtƒg
+ * Shift - ãƒ“ãƒƒãƒˆã‚·ãƒ•ãƒˆ
  */
 static TOKEN *Shift(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1247,7 +1247,7 @@ static TOKEN *Shift(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * Relational - ”äŠr (<, >, <=, >=)
+ * Relational - æ¯”è¼ƒ (<, >, <=, >=)
  */
 static TOKEN *Relational(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1282,7 +1282,7 @@ static TOKEN *Relational(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * Equality - ”äŠr (==, !=)
+ * Equality - æ¯”è¼ƒ (==, !=)
  */
 static TOKEN *Equality(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1316,7 +1316,7 @@ static TOKEN *Equality(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * AND - ˜_—Ï
+ * AND - è«–ç†ç©
  */
 static TOKEN *AND(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1350,7 +1350,7 @@ static TOKEN *AND(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * ExclusiveOR - ”r‘¼“I˜_—˜a
+ * ExclusiveOR - æ’ä»–çš„è«–ç†å’Œ
  */
 static TOKEN *ExclusiveOR(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1384,7 +1384,7 @@ static TOKEN *ExclusiveOR(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * OR - ˜_—˜a
+ * OR - è«–ç†å’Œ
  */
 static TOKEN *OR(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1418,7 +1418,7 @@ static TOKEN *OR(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * LogicalAND - ˜_—Ï
+ * LogicalAND - è«–ç†ç©
  */
 static TOKEN *LogicalAND(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1429,7 +1429,7 @@ static TOKEN *LogicalAND(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 	while (pi->type == SYM_CPAND) {
-		//‘O‚Ì®‚ª0‚Ìê‡‚ÍAND‚ÌI‚í‚è‚ÉˆÚ“®
+		//å‰ã®å¼ãŒ0ã®å ´åˆã¯ANDã®çµ‚ã‚ã‚Šã«ç§»å‹•
 		jmp_tk = cu_tk = cu_tk->next = CreateToken(SYM_JZE, pi->p, -1);
 		if (cu_tk == NULL) {
 			Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1471,7 +1471,7 @@ static TOKEN *LogicalAND(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * LogicalOR - ˜_—˜a
+ * LogicalOR - è«–ç†å’Œ
  */
 static TOKEN *LogicalOR(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1482,7 +1482,7 @@ static TOKEN *LogicalOR(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 	while (pi->type == SYM_CPOR) {
-		//‘O‚Ì®‚ª0ˆÈŠO‚Ìê‡‚ÍOR‚ÌI‚í‚è‚ÉˆÚ“®
+		//å‰ã®å¼ãŒ0ä»¥å¤–ã®å ´åˆã¯ORã®çµ‚ã‚ã‚Šã«ç§»å‹•
 		jmp_tk = cu_tk = cu_tk->next = CreateToken(SYM_JNZ, pi->p, -1);
 		if (cu_tk == NULL) {
 			Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1524,7 +1524,7 @@ static TOKEN *LogicalOR(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
-* ArrayKey - ”z—ñ‚ÌƒL[
+* ArrayKey - é…åˆ—ã®ã‚­ãƒ¼
 */
 static TOKEN *ArrayKey(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1561,7 +1561,7 @@ static TOKEN *ArrayKey(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * CompoundAssignment - •¡‡‘ã“ü‰‰Z®
+ * CompoundAssignment - è¤‡åˆä»£å…¥æ¼”ç®—å¼
  */
 static TOKEN *CompoundAssignment(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1574,7 +1574,7 @@ static TOKEN *CompoundAssignment(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 	while (pi->type == SYM_COMP_EQ) {
-		// •¡‡‘ã“ü‰‰Zq
+		// è¤‡åˆä»£å…¥æ¼”ç®—å­
 		comp_eqtk = CreateToken(pi->type, pi->p, pi->line);
 		if (comp_eqtk == NULL) {
 			Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1583,7 +1583,7 @@ static TOKEN *CompoundAssignment(PARSEINFO *pi, TOKEN *cu_tk)
 #ifdef DEBUG_SET
 		comp_eqtk->buf = alloc_copy(TEXT("(=)"));
 #endif
-		// Zp‰‰Zq
+		// ç®—è¡“æ¼”ç®—å­
 		comptk = CreateToken(pi->compoundType, pi->p, pi->line);
 		if (comptk == NULL) {
 			FreeToken(comp_eqtk);
@@ -1593,7 +1593,7 @@ static TOKEN *CompoundAssignment(PARSEINFO *pi, TOKEN *cu_tk)
 #ifdef DEBUG_SET
 		comptk->buf = alloc_copy_n(pi->p, pi->r - pi->p - 1);
 #endif
-		// ‘ã“ü‰‰Zq
+		// ä»£å…¥æ¼”ç®—å­
 		eqtk = CreateToken(SYM_EQ, pi->p, pi->line);
 		if (eqtk == NULL) {
 			FreeToken(comp_eqtk);
@@ -1625,7 +1625,7 @@ static TOKEN *CompoundAssignment(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * Assignment - ‘ã“ü®
+ * Assignment - ä»£å…¥å¼
  */
 static TOKEN *Assignment(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1662,7 +1662,7 @@ static TOKEN *Assignment(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * Expression - ®1 , ®2
+ * Expression - å¼1 , å¼2
  */
 static TOKEN *Expression(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1691,7 +1691,7 @@ static TOKEN *Expression(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * ExpressionStatement - ®
+ * ExpressionStatement - å¼
  */
 static TOKEN *ExpressionStatement(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -1725,7 +1725,7 @@ static TOKEN *ExpressionStatement(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * Condition - ğŒ®
+ * Condition - æ¡ä»¶å¼
  */
 static TOKEN *Condition(PARSEINFO *pi, TOKEN *cu_tk, BOOL isDo)
 {
@@ -1745,7 +1745,7 @@ static TOKEN *Condition(PARSEINFO *pi, TOKEN *cu_tk, BOOL isDo)
 		Error(pi->ei, ERR_SENTENCE, pi->p, NULL);
 		return NULL;
 	}
-	//ğŒ®
+	//æ¡ä»¶å¼
 	pi->condition = TRUE;
 	cu_tk = ArrayKey(pi, cu_tk);
 	pi->condition = FALSE;
@@ -1770,14 +1770,14 @@ static TOKEN *Condition(PARSEINFO *pi, TOKEN *cu_tk, BOOL isDo)
 }
 
 /*
- * IfStatement - if•¶
+ * IfStatement - ifæ–‡
  */
 static TOKEN *IfStatement(PARSEINFO *pi, TOKEN *cu_tk)
 {
 	TOKEN *end_tk, *else_tk;
 	int line;
 
-	//CMPŠJnˆÊ’u
+	//CMPé–‹å§‹ä½ç½®
 	cu_tk = cu_tk->next = CreateToken(SYM_CMPSTART, pi->p, pi->line);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1787,13 +1787,13 @@ static TOKEN *IfStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("CMPSTART:"));
 #endif
 
-	//ğŒ®
+	//æ¡ä»¶å¼
 	line = pi->line;
 	cu_tk = Condition(pi, cu_tk, FALSE);
 	if (cu_tk == NULL) {
 		return NULL;
 	}
-	//CMP‚ğ’Ç‰Á
+	//CMPã‚’è¿½åŠ 
 	cu_tk = cu_tk->next = CreateToken(SYM_CMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1803,7 +1803,7 @@ static TOKEN *IfStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("CMP"));
 #endif
 
-	//ELSE‚ÉˆÚ“®
+	//ELSEã«ç§»å‹•
 	else_tk = cu_tk = cu_tk->next = CreateToken(SYM_JUMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1813,14 +1813,14 @@ static TOKEN *IfStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("jump ELSE"));
 #endif
 
-	//ˆ—‘ÎÛ
+	//å‡¦ç†å¯¾è±¡
 	cu_tk = StatementList(pi, cu_tk);
 	if (cu_tk == NULL) {
 		return NULL;
 	}
 	line = pi->line;
 
-	//”äŠrI—¹ˆÊ’u‚ÉˆÚ“®
+	//æ¯”è¼ƒçµ‚äº†ä½ç½®ã«ç§»å‹•
 	end_tk = cu_tk = cu_tk->next = CreateToken(SYM_JUMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1841,7 +1841,7 @@ static TOKEN *IfStatement(PARSEINFO *pi, TOKEN *cu_tk)
 #endif
 	if (pi->type == SYM_ELSE) {
 		TCHAR *r = pi->p;
-		//ˆ—‘ÎÛ
+		//å‡¦ç†å¯¾è±¡
 		pi->concat = TRUE;
 		if (GetToken(pi) == FALSE) {
 			return NULL;
@@ -1863,7 +1863,7 @@ static TOKEN *IfStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		}
 	}
 
-	//”äŠrI—¹ˆÊ’u
+	//æ¯”è¼ƒçµ‚äº†ä½ç½®
 	end_tk->link = cu_tk = cu_tk->next = CreateToken(SYM_CMPEND, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1876,17 +1876,17 @@ static TOKEN *IfStatement(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * SwitchStatement - switch•¶
+ * SwitchStatement - switchæ–‡
  */
 static TOKEN *SwitchStatement(PARSEINFO *pi, TOKEN *cu_tk)
 {
 	int line = pi->line;
-	//ğŒ®
+	//æ¡ä»¶å¼
 	cu_tk = Condition(pi, cu_tk, FALSE);
 	if (cu_tk == NULL) {
 		return NULL;
 	}
-	//switch‚Ì’Ç‰Á
+	//switchã®è¿½åŠ 
 	cu_tk = cu_tk->next = CreateToken(SYM_SWITCH, pi->p, line);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1896,7 +1896,7 @@ static TOKEN *SwitchStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("SWITCH"));
 #endif
 
-	//ˆ—‘ÎÛ
+	//å‡¦ç†å¯¾è±¡
 	if (pi->type != SYM_BOPEN) {
 		Error(pi->ei, ERR_SENTENCE, pi->p, NULL);
 		return NULL;
@@ -1906,13 +1906,13 @@ static TOKEN *SwitchStatement(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * WhileStatement - while•¶
+ * WhileStatement - whileæ–‡
  */
 static TOKEN *WhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 {
 	TOKEN *st_tk, *end_tk, ttk;
 
-	//ƒ‹[ƒvŠJnˆÊ’u
+	//ãƒ«ãƒ¼ãƒ—é–‹å§‹ä½ç½®
 	st_tk = cu_tk = cu_tk->next = CreateToken(SYM_LOOPSTART, pi->p, pi->line);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1922,12 +1922,12 @@ static TOKEN *WhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("LOOPSTART:"));
 #endif
 
-	//ğŒ®
+	//æ¡ä»¶å¼
 	cu_tk = Condition(pi, cu_tk, FALSE);
 	if (cu_tk == NULL) {
 		return NULL;
 	}
-	//LOOP‚ğ’Ç‰Á
+	//LOOPã‚’è¿½åŠ 
 	cu_tk = cu_tk->next = CreateToken(SYM_LOOP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1937,7 +1937,7 @@ static TOKEN *WhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("LOOP"));
 #endif
 
-	//ˆ—‘ÎÛ
+	//å‡¦ç†å¯¾è±¡
 	ttk.next = NULL;
 	if (StatementList(pi, &ttk) == NULL) {
 		FreeToken(ttk.next);
@@ -1945,7 +1945,7 @@ static TOKEN *WhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	}
 	cu_tk->target = ttk.next;
 
-	//ƒ‹[ƒvI—¹ˆÊ’u‚ÉˆÚ“®
+	//ãƒ«ãƒ¼ãƒ—çµ‚äº†ä½ç½®ã«ç§»å‹•
 	end_tk = cu_tk = cu_tk->next = CreateToken(SYM_JUMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1955,7 +1955,7 @@ static TOKEN *WhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("jump LOOPEND"));
 #endif
 
-	//ƒ‹[ƒvŠJnˆÊ’u‚ÉˆÚ“®
+	//ãƒ«ãƒ¼ãƒ—é–‹å§‹ä½ç½®ã«ç§»å‹•
 	cu_tk = cu_tk->next = CreateToken(SYM_JUMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1966,7 +1966,7 @@ static TOKEN *WhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 #endif
 	cu_tk->link = st_tk;
 
-	//ƒ‹[ƒvI—¹ˆÊ’u
+	//ãƒ«ãƒ¼ãƒ—çµ‚äº†ä½ç½®
 	end_tk->link = cu_tk = cu_tk->next = CreateToken(SYM_LOOPEND, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1979,13 +1979,13 @@ static TOKEN *WhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * DoWhileStatement - do`while•¶
+ * DoWhileStatement - doï½whileæ–‡
  */
 static TOKEN *DoWhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 {
 	TOKEN *st_tk, *end_tk, ttk;
 
-	//ƒ‹[ƒvŠJnˆÊ’u
+	//ãƒ«ãƒ¼ãƒ—é–‹å§‹ä½ç½®
 	st_tk = cu_tk = cu_tk->next = CreateToken(SYM_LOOPSTART, pi->p, pi->line);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -1995,7 +1995,7 @@ static TOKEN *DoWhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("LOOPSTART:"));
 #endif
 
-	//LOOP‚ğ’Ç‰Á
+	//LOOPã‚’è¿½åŠ 
 	cu_tk = cu_tk->next = CreateToken(SYM_LOOP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2012,7 +2012,7 @@ static TOKEN *DoWhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	//ˆ—‘ÎÛ
+	//å‡¦ç†å¯¾è±¡
 	ttk.next = NULL;
 	if (StatementList(pi, &ttk) == NULL) {
 		FreeToken(ttk.next);
@@ -2020,7 +2020,7 @@ static TOKEN *DoWhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	}
 	cu_tk->target = ttk.next;
 
-	//LOOP—p‚Ìƒ_ƒ~[
+	//LOOPç”¨ã®ãƒ€ãƒŸãƒ¼
 	cu_tk = cu_tk->next = CreateToken(SYM_DAMMY, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2030,17 +2030,17 @@ static TOKEN *DoWhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("DAMMY:"));
 #endif
 
-	//while‚ª‘±‚¢‚Ä‚¢‚é‚©ƒ`ƒFƒbƒN
+	//whileãŒç¶šã„ã¦ã„ã‚‹ã‹ãƒã‚§ãƒƒã‚¯
 	if (pi->type != SYM_WHILE) {
 		Error(pi->ei, ERR_SENTENCE, pi->p, NULL);
 		return NULL;
 	}
-	//ğŒ®
+	//æ¡ä»¶å¼
 	cu_tk = Condition(pi, cu_tk, TRUE);
 	if (cu_tk == NULL) {
 		return NULL;
 	}
-	//CMP‚ğ’Ç‰Á
+	//CMPã‚’è¿½åŠ 
 	cu_tk = cu_tk->next = CreateToken(SYM_CMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2055,7 +2055,7 @@ static TOKEN *DoWhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	//ƒ‹[ƒvI—¹ˆÊ’u‚ÉˆÚ“®
+	//ãƒ«ãƒ¼ãƒ—çµ‚äº†ä½ç½®ã«ç§»å‹•
 	end_tk = cu_tk = cu_tk->next = CreateToken(SYM_JUMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2065,7 +2065,7 @@ static TOKEN *DoWhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("jump LOOPEND"));
 #endif
 
-	//ƒ‹[ƒvŠJnˆÊ’u‚ÉˆÚ“®
+	//ãƒ«ãƒ¼ãƒ—é–‹å§‹ä½ç½®ã«ç§»å‹•
 	cu_tk = cu_tk->next = CreateToken(SYM_JUMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2076,7 +2076,7 @@ static TOKEN *DoWhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 #endif
 	cu_tk->link = st_tk;
 
-	//ƒ‹[ƒvI—¹ˆÊ’u
+	//ãƒ«ãƒ¼ãƒ—çµ‚äº†ä½ç½®
 	end_tk->link = cu_tk = cu_tk->next = CreateToken(SYM_LOOPEND, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2089,7 +2089,7 @@ static TOKEN *DoWhileStatement(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * ForStatement - for•¶
+ * ForStatement - foræ–‡
  */
 static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -2109,7 +2109,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	//‰Šú‰»
+	//åˆæœŸåŒ–
 	if (pi->type == SYM_VAR) {
 		//var
 		if (GetToken(pi) == FALSE) {
@@ -2136,7 +2136,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy_n(pi->p, pi->r - pi->p);
 #endif
 
-	//ƒ‹[ƒvŠJnˆÊ’u
+	//ãƒ«ãƒ¼ãƒ—é–‹å§‹ä½ç½®
 	st_tk = cu_tk = cu_tk->next = CreateToken(SYM_LOOPSTART, pi->p, line);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2149,7 +2149,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	//ğŒ
+	//æ¡ä»¶
 	pi->condition = TRUE;
 	cu_tk = ArrayKey(pi, cu_tk);
 	pi->condition = FALSE;
@@ -2166,7 +2166,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	//Ä‰Šú‰»
+	//å†åˆæœŸåŒ–
 	re_tk.next = NULL;
 	if (Expression(pi, &re_tk) == NULL) {
 		return NULL;
@@ -2179,7 +2179,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	//LOOP‚ğ’Ç‰Á
+	//LOOPã‚’è¿½åŠ 
 	cu_tk = cu_tk->next = CreateToken(SYM_LOOP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2195,7 +2195,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	//ˆ—‘ÎÛ
+	//å‡¦ç†å¯¾è±¡
 	ttk.next = NULL;
 	if (StatementList(pi, &ttk) == NULL) {
 		FreeToken(re_tk.next);
@@ -2204,7 +2204,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	}
 	cu_tk->target = ttk.next;
 
-	//ƒ‹[ƒvI—¹ˆÊ’u‚ÉˆÚ“®
+	//ãƒ«ãƒ¼ãƒ—çµ‚äº†ä½ç½®ã«ç§»å‹•
 	end_tk = cu_tk = cu_tk->next = CreateToken(SYM_JUMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2215,7 +2215,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("jump LOOPEND"));
 #endif
 
-	//Ä‰Šú‰»‚ğ’Ç‰Á
+	//å†åˆæœŸåŒ–ã‚’è¿½åŠ 
 	for (cu_tk->next = re_tk.next; cu_tk->next != NULL; cu_tk = cu_tk->next);
 	cu_tk = cu_tk->next = CreateToken(SYM_LINESEP, pi->p, -1);
 	if (cu_tk == NULL) {
@@ -2226,7 +2226,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT(";"));
 #endif
 
-	//ƒ‹[ƒvŠJnˆÊ’u‚ÉˆÚ“®
+	//ãƒ«ãƒ¼ãƒ—é–‹å§‹ä½ç½®ã«ç§»å‹•
 	cu_tk = cu_tk->next = CreateToken(SYM_JUMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2237,7 +2237,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 #endif
 	cu_tk->link = st_tk;
 
-	//ƒ‹[ƒvI—¹ˆÊ’u
+	//ãƒ«ãƒ¼ãƒ—çµ‚äº†ä½ç½®
 	end_tk->link = cu_tk = cu_tk->next = CreateToken(SYM_LOOPEND, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2250,7 +2250,7 @@ static TOKEN *ForStatement(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * JumpStatement - ƒWƒƒƒ“ƒv
+ * JumpStatement - ã‚¸ãƒ£ãƒ³ãƒ—
  */
 static TOKEN *JumpStatement(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -2271,7 +2271,7 @@ static TOKEN *JumpStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 	if (type == SYM_EXIT || type == SYM_RETURN) {
-		//’l
+		//å€¤
 		pi->condition = TRUE;
 		cu_tk = ArrayKey(pi, cu_tk);
 		pi->condition = FALSE;
@@ -2304,7 +2304,7 @@ static TOKEN *JumpStatement(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * CaseStatement - CASEƒ‰ƒxƒ‹
+ * CaseStatement - CASEãƒ©ãƒ™ãƒ«
  */
 static TOKEN *CaseStatement(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -2322,7 +2322,7 @@ static TOKEN *CaseStatement(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 	if (type == SYM_CASE) {
-		//’l
+		//å€¤
 		pi->case_end = pi->condition = TRUE;
 		cu_tk = ArrayKey(pi, cu_tk);
 		pi->case_end = pi->condition = FALSE;
@@ -2349,12 +2349,12 @@ static TOKEN *CaseStatement(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * VarDeclList - •Ï”ƒŠƒXƒg
+ * VarDeclList - å¤‰æ•°ãƒªã‚¹ãƒˆ
  */
 static TOKEN *VarDeclList(PARSEINFO *pi, TOKEN *cu_tk)
 {
 	while (1) {
-		//¶•Ó
+		//å·¦è¾º
 		pi->decl = TRUE;
 		cu_tk = Array(pi, cu_tk);
 		pi->decl = FALSE;
@@ -2390,7 +2390,7 @@ static TOKEN *VarDeclList(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * VarDecl - •Ï”
+ * VarDecl - å¤‰æ•°
  */
 static TOKEN *VarDecl(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -2398,7 +2398,7 @@ static TOKEN *VarDecl(PARSEINFO *pi, TOKEN *cu_tk)
 	if (GetToken(pi) == FALSE) {
 		return NULL;
 	}
-	//•Ï”ƒŠƒXƒg
+	//å¤‰æ•°ãƒªã‚¹ãƒˆ
 	cu_tk = VarDeclList(pi, cu_tk);
 	if (cu_tk == NULL) {
 		return NULL;
@@ -2426,14 +2426,14 @@ static TOKEN *VarDecl(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * FuncDecl - ŠÖ”
+ * FuncDecl - é–¢æ•°
  */
 static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
 {
 	FUNCINFO *fi;
 	TOKEN *tk, *end_tk;
 
-	// ŠÖ”I—¹ˆÊ’u‚ÉˆÚ“®
+	// é–¢æ•°çµ‚äº†ä½ç½®ã«ç§»å‹•
 	end_tk = cu_tk = cu_tk->next = CreateToken(SYM_JUMP, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2443,7 +2443,7 @@ static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
 	cu_tk->buf = alloc_copy(TEXT("jump FUNCEND"));
 #endif
 
-	// ŠÖ”
+	// é–¢æ•°
 	cu_tk = cu_tk->next = CreateToken(pi->type, pi->p, pi->line);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2456,7 +2456,7 @@ static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	// ŠÖ”–¼
+	// é–¢æ•°å
 	if (pi->type != SYM_FUNC) {
 		Error(pi->ei, ERR_SENTENCE, pi->p, NULL);
 		return NULL;
@@ -2478,7 +2478,7 @@ static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	// ŒÄ‚Ño‚µ—pî•ñ‚Ìİ’è
+	// å‘¼ã³å‡ºã—ç”¨æƒ…å ±ã®è¨­å®š
 	if (pi->ei->sci->fi == NULL) {
 		fi = pi->ei->sci->fi = mem_calloc(sizeof(FUNCINFO));
 	} else {
@@ -2511,7 +2511,7 @@ static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	// ˆø”
+	// å¼•æ•°
 	cu_tk = VarDeclList(pi, cu_tk);
 
 	// )
@@ -2526,10 +2526,10 @@ static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	// ŠÖ”–¼‚Ìİ’è
+	// é–¢æ•°åã®è¨­å®š
 	cu_tk = cu_tk->next = tk;
 
-	// ŠÖ”–{•¶
+	// é–¢æ•°æœ¬æ–‡
 	if (pi->type != SYM_BOPEN) {
 		Error(pi->ei, ERR_SENTENCE, pi->p, NULL);
 		return NULL;
@@ -2539,7 +2539,7 @@ static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
 		return NULL;
 	}
 
-	// ŠÖ”I—¹ˆÊ’u
+	// é–¢æ•°çµ‚äº†ä½ç½®
 	end_tk->link = cu_tk = cu_tk->next = CreateToken(SYM_FUNCEND, pi->p, -1);
 	if (cu_tk == NULL) {
 		Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2552,7 +2552,7 @@ static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * CompoundStatement - ƒuƒƒbƒN
+ * CompoundStatement - ãƒ–ãƒ­ãƒƒã‚¯
  */
 static TOKEN *CompoundStatement(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -2561,7 +2561,7 @@ static TOKEN *CompoundStatement(PARSEINFO *pi, TOKEN *cu_tk)
 	if (GetToken(pi) == FALSE) {
 		return NULL;
 	}
-	//ƒuƒƒbƒN‚ÌI‚í‚èˆÊ’u‚Ü‚Å‰ğÍ
+	//ãƒ–ãƒ­ãƒƒã‚¯ã®çµ‚ã‚ã‚Šä½ç½®ã¾ã§è§£æ
 	ttk.next = NULL;
 	tk = &ttk;
 	while (tk != NULL && pi->type != SYM_EOF && pi->type != SYM_BCLOSE) {
@@ -2595,7 +2595,7 @@ static TOKEN *CompoundStatement(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * StatementList - •¶
+ * StatementList - æ–‡
  */
 static TOKEN *StatementList(PARSEINFO *pi, TOKEN *cu_tk)
 {
@@ -2606,7 +2606,7 @@ static TOKEN *StatementList(PARSEINFO *pi, TOKEN *cu_tk)
 		break;
 
 	case SYM_PREP:
-		//ƒvƒŠƒvƒƒZƒbƒT
+		//ãƒ—ãƒªãƒ—ãƒ­ã‚»ãƒƒã‚µ
 		pi->r = Preprocessor(pi->ei->sci, pi->ei->sci->path, pi->r);
 		if (pi->r == NULL) {
 			cu_tk = NULL;
@@ -2622,7 +2622,7 @@ static TOKEN *StatementList(PARSEINFO *pi, TOKEN *cu_tk)
 		break;
 
 	case SYM_BOPEN:
-		//ƒuƒƒbƒN
+		//ãƒ–ãƒ­ãƒƒã‚¯
 		cu_tk = cu_tk->next = CreateToken(pi->type, pi->p, pi->line);
 		if (cu_tk == NULL) {
 			Error(pi->ei, ERR_ALLOC, pi->p, NULL);
@@ -2666,7 +2666,7 @@ static TOKEN *StatementList(PARSEINFO *pi, TOKEN *cu_tk)
 		break;
 
 	case SYM_FUNCSTART:
-		//ŠÖ”
+		//é–¢æ•°
 #ifndef UNLIMIT_FUNC_LEVEL
 		if (pi->level > 1) {
 			Error(pi->ei, ERR_SENTENCE, pi->p, NULL);
@@ -2682,7 +2682,7 @@ static TOKEN *StatementList(PARSEINFO *pi, TOKEN *cu_tk)
 		break;
 
 	case SYM_VAR:
-		//•Ï”
+		//å¤‰æ•°
 		cu_tk = VarDecl(pi, cu_tk);
 		break;
 
@@ -2700,7 +2700,7 @@ static TOKEN *StatementList(PARSEINFO *pi, TOKEN *cu_tk)
 	case SYM_BITNOT:
 	case SYM_INC:
 	case SYM_DEC:
-		//®
+		//å¼
 		cu_tk = ExpressionStatement(pi, cu_tk);
 		break;
 
@@ -2714,7 +2714,7 @@ static TOKEN *StatementList(PARSEINFO *pi, TOKEN *cu_tk)
 }
 
 /*
- * ParseVariable - •Ï”æ“¾
+ * ParseVariable - å¤‰æ•°å–å¾—
  */
 TOKEN *ParseVariable(EXECINFO *ei, TCHAR *buf)
 {
@@ -2732,10 +2732,10 @@ TOKEN *ParseVariable(EXECINFO *ei, TCHAR *buf)
 		return NULL;
 	}
 
-	//‰ğÍ
+	//è§£æ
 	ZeroMemory(&tk, sizeof(TOKEN));
 	if (Array(&pi, &tk) == NULL || pi.type != SYM_EOF) {
-		//ƒGƒ‰[‚Í‘S‚Ä‰ğ•ú
+		//ã‚¨ãƒ©ãƒ¼æ™‚ã¯å…¨ã¦è§£æ”¾
 		FreeBracket(&pi);
 		FreeToken(tk.next);
 		return NULL;
@@ -2745,7 +2745,7 @@ TOKEN *ParseVariable(EXECINFO *ei, TCHAR *buf)
 }
 
 /*
- * ParseSentence - \•¶‰ğÍ
+ * ParseSentence - æ§‹æ–‡è§£æ
  */
 TOKEN *ParseSentence(EXECINFO *ei, TCHAR *buf, int level)
 {
@@ -2765,7 +2765,7 @@ TOKEN *ParseSentence(EXECINFO *ei, TCHAR *buf, int level)
 		return NULL;
 	}
 
-	//‰ğÍ
+	//è§£æ
 	ZeroMemory(&tk, sizeof(TOKEN));
 	cu_tk = &tk;
 	while (cu_tk != NULL && pi.type != SYM_EOF) {
@@ -2773,7 +2773,7 @@ TOKEN *ParseSentence(EXECINFO *ei, TCHAR *buf, int level)
 	}
 	FreeBracket(&pi);
 	if (cu_tk == NULL) {
-		//ƒGƒ‰[‚Í‘S‚Ä‰ğ•ú
+		//ã‚¨ãƒ©ãƒ¼æ™‚ã¯å…¨ã¦è§£æ”¾
 		FreeToken(tk.next);
 		return NULL;
 	}

@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * script.h
@@ -16,7 +16,7 @@
 
 /* Define */
 #ifdef _DEBUG_TOKEN
-#define DEBUG_SET				//‰ğÍ–Ø‚ÉƒfƒoƒbƒO—p‚Ì•¶š—ñ‚ğ•Û
+#define DEBUG_SET				//è§£ææœ¨ã«ãƒ‡ãƒãƒƒã‚°ç”¨ã®æ–‡å­—åˆ—ã‚’ä¿æŒ
 #endif
 
 #define BUF_SIZE				256
@@ -31,33 +31,33 @@ void InitializeScript();
 void EndScript();
 void Error(EXECINFO *ei, ERROR_CODE err_id, TCHAR *msg, TCHAR *pre_str);
 
-//‰ğ•ú
+//è§£æ”¾
 void FreeToken(TOKEN *tk);
 void FreeExecInfo(EXECINFO *ei);
 void FreeFuncInfo(FUNCINFO *fi);
 void FreeScriptInfo(SCRIPTINFO *sci);
 
-//ƒXƒNƒŠƒvƒgî•ñ
+//ã‚¹ã‚¯ãƒªãƒ—ãƒˆæƒ…å ±
 void InitializeScriptInfo(SCRIPTINFO *sci, BOOL op_exp, BOOL op_extension);
 VALUEINFO *GetVariable(EXECINFO *ei, TCHAR *name);
 BOOL SetVariable(EXECINFO *ei, TCHAR *name, VALUE *v);
 
-//Às
+//å®Ÿè¡Œ
 int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **retstack);
 SCRIPT_EXPORT VALUEINFO *ExecFunction(EXECINFO *ei, TCHAR *name, VALUEINFO *param);
 int ExecScript(SCRIPTINFO *sci, VALUEINFO *arg_vi, VALUEINFO **ret_vi);
 
-//‰ğÍ
+//è§£æ
 TOKEN *ParseVariable(EXECINFO *ei, TCHAR *buf);
 TOKEN *ParseSentence(EXECINFO *ei, TCHAR *buf, int level);
 
-//“Ç‚İ‚İ
+//èª­ã¿è¾¼ã¿
 void GetFilePathName(TCHAR *path, TCHAR *dir, TCHAR *name);
 TCHAR *read_file(TCHAR *path);
 SCRIPTINFO *ReadScriptFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *FileName);
 TCHAR *Preprocessor(SCRIPTINFO *sci, TCHAR *path, TCHAR *p);
 
-//ŠÖ”ƒe[ƒuƒ‹
+//é–¢æ•°ãƒ†ãƒ¼ãƒ–ãƒ«
 void InitFuncAddress();
 LIBFUNC GetFuncAddress(TCHAR *FuncName);
 // built-in library: a table of "_lib_func_..." names, kept until EndScript

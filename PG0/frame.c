@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * frame.c
@@ -14,15 +14,15 @@
 #undef	_INC_OLE
 
 /* Define */
-#define FRAME_CNT				1		// ‹«ŠEƒtƒŒ[ƒ€”
-#define NOMOVESIZE				6		// ƒtƒŒ[ƒ€‚ÌˆÚ“®§ŒÀ’l
+#define FRAME_CNT				1		// å¢ƒç•Œãƒ•ãƒ¬ãƒ¼ãƒ æ•°
+#define NOMOVESIZE				6		// ãƒ•ãƒ¬ãƒ¼ãƒ ã®ç§»å‹•åˆ¶é™å€¤
 
 /* Global Variables */
 
 /* Local Function Prototypes */
 
 /*
- * InitializeFrame - ƒtƒŒ[ƒ€‚Ì‰Šú‰»
+ * InitializeFrame - ãƒ•ãƒ¬ãƒ¼ãƒ ã®åˆæœŸåŒ–
  */
 BOOL InitializeFrame(const HWND hWnd)
 {
@@ -31,7 +31,7 @@ BOOL InitializeFrame(const HWND hWnd)
 }
 
 /*
- * FreeFrame - ƒtƒŒ[ƒ€‚Ì‰ğ•ú
+ * FreeFrame - ãƒ•ãƒ¬ãƒ¼ãƒ ã®è§£æ”¾
  */
 void FreeFrame(void)
 {
@@ -39,7 +39,7 @@ void FreeFrame(void)
 }
 
 /*
- * DrawVerticalFrame - ƒtƒŒ[ƒ€‚Ì•`‰æ
+ * DrawVerticalFrame - ãƒ•ãƒ¬ãƒ¼ãƒ ã®æç”»
  */
 int DrawVerticalFrame(const HWND hWnd, const HWND hContainer)
 {
@@ -50,7 +50,7 @@ int DrawVerticalFrame(const HWND hWnd, const HWND hContainer)
 	GetWindowRect(hWnd, (LPRECT)&window_rect);
 	GetWindowRect(hContainer, (LPRECT)&container_rect);
 
-	// ƒtƒŒ[ƒ€‚ÌˆÚ“®§ŒÀ
+	// ãƒ•ãƒ¬ãƒ¼ãƒ ã®ç§»å‹•åˆ¶é™
 	if (apos.x <= (window_rect.left + NOMOVESIZE + GetSystemMetrics(SM_CXFRAME))) {
 		apos.x = window_rect.left + NOMOVESIZE + GetSystemMetrics(SM_CXFRAME);
 	} else if (apos.x >= (window_rect.right - (NOMOVESIZE + (FRAME_CNT * 2)) - GetSystemMetrics(SM_CXFRAME))) {
@@ -60,7 +60,7 @@ int DrawVerticalFrame(const HWND hWnd, const HWND hContainer)
 }
 
 /*
- * DrawHorizonFrame - ƒtƒŒ[ƒ€‚Ì•`‰æ
+ * DrawHorizonFrame - ãƒ•ãƒ¬ãƒ¼ãƒ ã®æç”»
  */
 int DrawHorizonFrame(const HWND hWnd, const HWND hContainer)
 {
@@ -71,7 +71,7 @@ int DrawHorizonFrame(const HWND hWnd, const HWND hContainer)
 	GetWindowRect(hWnd, (LPRECT)&window_rect);
 	GetWindowRect(hContainer, (LPRECT)&container_rect);
 
-	// ƒtƒŒ[ƒ€‚ÌˆÚ“®§ŒÀ
+	// ãƒ•ãƒ¬ãƒ¼ãƒ ã®ç§»å‹•åˆ¶é™
 	if (apos.y <= (window_rect.top + NOMOVESIZE + GetSystemMetrics(SM_CYFRAME))) {
 		apos.y = window_rect.top + NOMOVESIZE + GetSystemMetrics(SM_CYFRAME);
 	} else if (apos.y >= (window_rect.bottom - (NOMOVESIZE + (FRAME_CNT * 2)) - GetSystemMetrics(SM_CYFRAME))) {
@@ -81,7 +81,7 @@ int DrawHorizonFrame(const HWND hWnd, const HWND hContainer)
 }
 
 /*
- * DrawVariableFrame - ƒtƒŒ[ƒ€‚Ì•`‰æ
+ * DrawVariableFrame - ãƒ•ãƒ¬ãƒ¼ãƒ ã®æç”»
  */
 int DrawVariableFrame(const HWND hWnd)
 {

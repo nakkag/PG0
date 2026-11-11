@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * func_std.c
@@ -24,7 +24,7 @@
 /* Local Function Prototypes */
 
 /*
- * _lib_func_sum - 2‚Â‚Ì”’l‚Ì‘«‚µZ
+ * _lib_func_sum - 2ã¤ã®æ•°å€¤ã®è¶³ã—ç®—
  */
 int SFUNC _lib_func_sum(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -46,7 +46,7 @@ int SFUNC _lib_func_sum(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *E
 }
 
 /*
- * _lib_func_tolower - •¶š—ñ’†‚Ì‰p‘å•¶š‚ğ¬•¶š‚É•ÏŠ·
+ * _lib_func_tolower - æ–‡å­—åˆ—ä¸­ã®è‹±å¤§æ–‡å­—ã‚’å°æ–‡å­—ã«å¤‰æ›
  */
 int SFUNC _lib_func_tolower(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -72,7 +72,7 @@ int SFUNC _lib_func_tolower(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHA
 }
 
 /*
- * _lib_func_toupper - •¶š—ñ’†‚Ì‰p‘å•¶š‚ğ‘å•¶š‚É•ÏŠ·
+ * _lib_func_toupper - æ–‡å­—åˆ—ä¸­ã®è‹±å¤§æ–‡å­—ã‚’å¤§æ–‡å­—ã«å¤‰æ›
  */
 int SFUNC _lib_func_toupper(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {

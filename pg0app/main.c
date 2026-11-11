@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0app
  *
  * main.c
@@ -7,11 +7,11 @@
  *		https://www.nakka.com/
  *		nakka@nakka.com
  *
- * pg0gen.exe ‚ª‰ğÍ–Ø‚ğƒŠƒ\[ƒX‚É–„‚ß‚ñ‚ÅÀsƒtƒ@ƒCƒ‹‚É‚·‚éƒeƒ“ƒvƒŒ[ƒg
- *   pg0app.exe  : ƒRƒ“ƒ\[ƒ‹ƒAƒvƒŠƒP[ƒVƒ‡ƒ“
- *   pg0appw.exe : ƒEƒBƒ“ƒhƒEƒAƒvƒŠƒP[ƒVƒ‡ƒ“ (PG0_APP_WINDOWAscreen ƒ‰ƒCƒuƒ‰ƒŠ—p)
- * io / math / string / screen / net ƒ‰ƒCƒuƒ‰ƒŠ‚Í‘g‚İ‚İ (lib_static.c)A
- * ‚»‚êˆÈŠO‚Ìƒ‰ƒCƒuƒ‰ƒŠ‚ÍÀsƒtƒ@ƒCƒ‹‚Æ“¯‚¶ƒtƒHƒ‹ƒ_‚Ì DLL ‚ğ“Ç‚İ‚Ş
+ * pg0gen.exe ãŒè§£ææœ¨ã‚’ãƒªã‚½ãƒ¼ã‚¹ã«åŸ‹ã‚è¾¼ã‚“ã§å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã«ã™ã‚‹ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆ
+ *   pg0app.exe  : ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³
+ *   pg0appw.exe : ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³ (PG0_APP_WINDOWã€screen ãƒ©ã‚¤ãƒ–ãƒ©ãƒªç”¨)
+ * io / math / string / screen / net ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã¯çµ„ã¿è¾¼ã¿ (lib_static.c)ã€
+ * ãã‚Œä»¥å¤–ã®ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã¯å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã¨åŒã˜ãƒ•ã‚©ãƒ«ãƒ€ã® DLL ã‚’èª­ã¿è¾¼ã‚€
  */
 
 /* Include Files */
@@ -34,7 +34,7 @@
 #define BUF_SIZE	256
 
 /* Global Variables */
-// ƒEƒBƒ“ƒhƒE”Å: eƒvƒƒZƒX‚ÌƒRƒ“ƒ\[ƒ‹‚ÉÚ‘±‚Å‚«‚½‚ç•W€o—Í‚ğg‚¤
+// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ç‰ˆ: è¦ªãƒ—ãƒ­ã‚»ã‚¹ã®ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã«æ¥ç¶šã§ããŸã‚‰æ¨™æº–å‡ºåŠ›ã‚’ä½¿ã†
 static BOOL console = TRUE;
 
 /* Local Function Prototypes */
@@ -42,7 +42,7 @@ static const TCHAR *msg_text(const TCHAR *jp, const TCHAR *en);
 static const TCHAR *app_name(void);
 
 /*
- * app_name - Àsƒtƒ@ƒCƒ‹‚Ì–¼‘O (.exe ‚ğœ‚­)
+ * app_name - å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã®åå‰ (.exe ã‚’é™¤ã)
  */
 static const TCHAR *app_name(void)
 {
@@ -77,7 +77,7 @@ static void message(const TCHAR *str);
 static void output(const TCHAR *str);
 
 /*
- * msg_text - Œ¾Œê‚É‰‚¶‚½ƒƒbƒZ[ƒW
+ * msg_text - è¨€èªã«å¿œã˜ãŸãƒ¡ãƒƒã‚»ãƒ¼ã‚¸
  */
 static const TCHAR *msg_text(const TCHAR *jp, const TCHAR *en)
 {
@@ -86,7 +86,7 @@ static const TCHAR *msg_text(const TCHAR *jp, const TCHAR *en)
 }
 
 /*
- * message - ƒGƒ‰[ƒƒbƒZ[ƒW‚Ì•\¦
+ * message - ã‚¨ãƒ©ãƒ¼ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã®è¡¨ç¤º
  */
 static void message(const TCHAR *str)
 {
@@ -99,7 +99,7 @@ static void message(const TCHAR *str)
 }
 
 /*
- * output - •W€o—Í
+ * output - æ¨™æº–å‡ºåŠ›
  */
 static void output(const TCHAR *str)
 {
@@ -111,7 +111,7 @@ static void output(const TCHAR *str)
 }
 
 /*
- * _lib_func_error - ƒGƒ‰[o—Í
+ * _lib_func_error - ã‚¨ãƒ©ãƒ¼å‡ºåŠ›
  */
 int SFUNC _lib_func_error(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -137,7 +137,7 @@ int SFUNC _lib_func_error(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * _lib_func_print - •W€o—Í
+ * _lib_func_print - æ¨™æº–å‡ºåŠ›
  */
 int SFUNC _lib_func_print(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -155,7 +155,7 @@ int SFUNC _lib_func_print(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * _lib_func_input - •W€“ü—Í
+ * _lib_func_input - æ¨™æº–å…¥åŠ›
  */
 int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -171,7 +171,7 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 	}
 	*buf = TEXT('\0');
 	if (console == TRUE) {
-		//•W€“ü—Í‚©‚ç•¶š—ñ‚ğ“Ç‚İæ‚é
+		//æ¨™æº–å…¥åŠ›ã‹ã‚‰æ–‡å­—åˆ—ã‚’èª­ã¿å–ã‚‹
 #ifdef PG0_APP_WINDOW
 		ih = CreateFile(TEXT("CONIN$"), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
 			NULL, OPEN_EXISTING, 0, NULL);
@@ -181,7 +181,7 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 		if (ih != INVALID_HANDLE_VALUE && ih != NULL) {
 			GetConsoleMode(ih, &mode);
 			rmode = mode;
-			//s“ü—Íƒ‚[ƒh‚Éİ’è
+			//è¡Œå…¥åŠ›ãƒ¢ãƒ¼ãƒ‰ã«è¨­å®š
 			mode |= ENABLE_LINE_INPUT;
 			SetConsoleMode(ih, mode);
 			ReadConsole(ih, buf, len, &size, NULL);
@@ -200,7 +200,7 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * get_module_dir - Àsƒtƒ@ƒCƒ‹‚ÌƒtƒHƒ‹ƒ_ (––”ö‚É \)
+ * get_module_dir - å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã®ãƒ•ã‚©ãƒ«ãƒ€ (æœ«å°¾ã« \)
  */
 static void get_module_dir(TCHAR *dir)
 {
@@ -220,7 +220,7 @@ static void get_module_dir(TCHAR *dir)
 }
 
 /*
- * load_libraries - ‘g‚İ‚İˆÈŠO‚Ìƒ‰ƒCƒuƒ‰ƒŠ‚ğ DLL ‚Æ‚µ‚Ä“Ç‚İ‚Ş
+ * load_libraries - çµ„ã¿è¾¼ã¿ä»¥å¤–ã®ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã‚’ DLL ã¨ã—ã¦èª­ã¿è¾¼ã‚€
  */
 static BOOL load_libraries(SCRIPTINFO *sci, const BYTE *image, DWORD size)
 {
@@ -244,7 +244,7 @@ static BOOL load_libraries(SCRIPTINFO *sci, const BYTE *image, DWORD size)
 		if (lib_static_is_builtin(name) == TRUE) {
 			continue;
 		}
-		// Àsƒtƒ@ƒCƒ‹‚ÌƒtƒHƒ‹ƒ_A‚»‚Ì lib ƒtƒHƒ‹ƒ_A’Êí‚ÌŒŸõ‡
+		// å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã®ãƒ•ã‚©ãƒ«ãƒ€ã€ãã® lib ãƒ•ã‚©ãƒ«ãƒ€ã€é€šå¸¸ã®æ¤œç´¢é †
 		hModule = NULL;
 		if (lstrlen(dir) + lstrlen(name) + 4 < MAX_PATH) {
 			wsprintf(path, TEXT("%s%s"), dir, name);
@@ -258,7 +258,7 @@ static BOOL load_libraries(SCRIPTINFO *sci, const BYTE *image, DWORD size)
 			hModule = LoadLibrary(name);
 		}
 		if (hModule == NULL) {
-			wsprintf(buf, msg_text(TEXT("ƒ‰ƒCƒuƒ‰ƒŠ‚ª“Ç‚İ‚ß‚Ü‚¹‚ñ: %s"), TEXT("The library could not be loaded: %s")), name);
+			wsprintf(buf, msg_text(TEXT("ãƒ©ã‚¤ãƒ–ãƒ©ãƒªãŒèª­ã¿è¾¼ã‚ã¾ã›ã‚“: %s"), TEXT("The library could not be loaded: %s")), name);
 			message(buf);
 			return FALSE;
 		}
@@ -279,7 +279,7 @@ static BOOL load_libraries(SCRIPTINFO *sci, const BYTE *image, DWORD size)
 }
 
 /*
- * exec_imports - ƒCƒ“ƒ|[ƒg‚³‚ê‚½ƒXƒNƒŠƒvƒg‚ğ¶¬‚Æ“¯‚¶‡˜‚ÅÀs‚·‚é
+ * exec_imports - ã‚¤ãƒ³ãƒãƒ¼ãƒˆã•ã‚ŒãŸã‚¹ã‚¯ãƒªãƒ—ãƒˆã‚’ç”Ÿæˆæ™‚ã¨åŒã˜é †åºã§å®Ÿè¡Œã™ã‚‹
  */
 static BOOL exec_imports(SCRIPTINFO *sci)
 {
@@ -299,7 +299,7 @@ static BOOL exec_imports(SCRIPTINFO *sci)
 	if (order == NULL) {
 		return FALSE;
 	}
-	// exec_seq ‚Ì¸‡ (Às‚·‚é‚Æ exec_seq ‚ª‘‚«Š·‚í‚é‚Ì‚Åæ‚É•À‚×‚é)
+	// exec_seq ã®æ˜‡é † (å®Ÿè¡Œã™ã‚‹ã¨ exec_seq ãŒæ›¸ãæ›ã‚ã‚‹ã®ã§å…ˆã«ä¸¦ã¹ã‚‹)
 	for (i = 0, csci = sci->next; csci != NULL; csci = csci->next) {
 		if (csci->tk == NULL || csci->exec_seq <= 0) {
 			continue;
@@ -324,7 +324,7 @@ static BOOL exec_imports(SCRIPTINFO *sci)
 }
 
 /*
- * make_args - ƒRƒ}ƒ“ƒhƒ‰ƒCƒ“ˆø”‚ğ argv, argc ‚É‚·‚é
+ * make_args - ã‚³ãƒãƒ³ãƒ‰ãƒ©ã‚¤ãƒ³å¼•æ•°ã‚’ argv, argc ã«ã™ã‚‹
  */
 static VALUEINFO *make_args(int argc, TCHAR **argv, int i)
 {
@@ -360,7 +360,7 @@ static VALUEINFO *make_args(int argc, TCHAR **argv, int i)
 }
 
 /*
- * print_result - ƒXƒNƒŠƒvƒg‚Ì–ß‚è’l‚Ìo—Í
+ * print_result - ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®æˆ»ã‚Šå€¤ã®å‡ºåŠ›
  */
 static void print_result(VALUEINFO *rvi)
 {
@@ -397,8 +397,8 @@ static void print_result(VALUEINFO *rvi)
 }
 
 /*
- * set_online - ’ÊMƒ‰ƒCƒuƒ‰ƒŠ—p‚É–„‚ß‚Ü‚ê‚½ cid ‚ÆƒT[ƒo[‚ğİ’è‚·‚é
- * (ƒIƒ“ƒ‰ƒCƒ“‚ÌƒXƒNƒŠƒvƒg‚©‚çì¬‚µ‚½ê‡A“¯‚¶ƒXƒNƒŠƒvƒg‚Ì pg0.exe ‚â Web”Å‚Æ‚Â‚È‚ª‚é)
+ * set_online - é€šä¿¡ãƒ©ã‚¤ãƒ–ãƒ©ãƒªç”¨ã«åŸ‹ã‚è¾¼ã¾ã‚ŒãŸ cid ã¨ã‚µãƒ¼ãƒãƒ¼ã‚’è¨­å®šã™ã‚‹
+ * (ã‚ªãƒ³ãƒ©ã‚¤ãƒ³ã®ã‚¹ã‚¯ãƒªãƒ—ãƒˆã‹ã‚‰ä½œæˆã—ãŸå ´åˆã€åŒã˜ã‚¹ã‚¯ãƒªãƒ—ãƒˆã® pg0.exe ã‚„ Webç‰ˆã¨ã¤ãªãŒã‚‹)
  */
 static void set_online(void)
 {
@@ -432,7 +432,7 @@ static void set_online(void)
 }
 
 /*
- * run - ƒŠƒ\[ƒX‚Ì‰ğÍ–Ø‚ğÀs‚·‚é
+ * run - ãƒªã‚½ãƒ¼ã‚¹ã®è§£ææœ¨ã‚’å®Ÿè¡Œã™ã‚‹
  */
 static int run(int argc, TCHAR **argv)
 {
@@ -444,18 +444,18 @@ static int run(int argc, TCHAR **argv)
 	DWORD size;
 	int ret = -1;
 
-	//‰Šú‰»
+	//åˆæœŸåŒ–
 	InitializeScript();
 	if (lib_static_init() == FALSE) {
 		EndScript();
 		return -1;
 	}
 
-	//ƒŠƒ\[ƒX‚Ì‰ğÍ–Ø
+	//ãƒªã‚½ãƒ¼ã‚¹ã®è§£ææœ¨
 	hRes = FindResourceEx(NULL, RT_RCDATA, IMAGE_RESOURCE_NAME, MAKELANGID(LANG_NEUTRAL, SUBLANG_NEUTRAL));
 	if (hRes == NULL || (hGlobal = LoadResource(NULL, hRes)) == NULL ||
 		(image = LockResource(hGlobal)) == NULL || (size = SizeofResource(NULL, hRes)) == 0) {
-		message(msg_text(TEXT("ƒXƒNƒŠƒvƒg‚ª–„‚ß‚Ü‚ê‚Ä‚¢‚Ü‚¹‚ñBpg0gen.exe ‚Åì¬‚µ‚½Àsƒtƒ@ƒCƒ‹‚ğÀs‚µ‚Ä‚­‚¾‚³‚¢B"),
+		message(msg_text(TEXT("ã‚¹ã‚¯ãƒªãƒ—ãƒˆãŒåŸ‹ã‚è¾¼ã¾ã‚Œã¦ã„ã¾ã›ã‚“ã€‚pg0gen.exe ã§ä½œæˆã—ãŸå®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã‚’å®Ÿè¡Œã—ã¦ãã ã•ã„ã€‚"),
 			TEXT("No script is embedded. Run a program created by pg0gen.exe.")));
 		lib_static_term();
 		EndScript();
@@ -463,13 +463,13 @@ static int run(int argc, TCHAR **argv)
 	}
 	sci = ImageToScript(image, size);
 	if (sci == NULL) {
-		message(msg_text(TEXT("–„‚ß‚Ü‚ê‚½ƒXƒNƒŠƒvƒg‚ª•s³‚Å‚·B"), TEXT("The embedded script is invalid.")));
+		message(msg_text(TEXT("åŸ‹ã‚è¾¼ã¾ã‚ŒãŸã‚¹ã‚¯ãƒªãƒ—ãƒˆãŒä¸æ­£ã§ã™ã€‚"), TEXT("The embedded script is invalid.")));
 		lib_static_term();
 		EndScript();
 		return -1;
 	}
 
-	//ƒ‰ƒCƒuƒ‰ƒŠAƒCƒ“ƒ|[ƒg‚µ‚½ƒXƒNƒŠƒvƒgA–{‘Ì‚Ì‡‚ÉÀs
+	//ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã€ã‚¤ãƒ³ãƒãƒ¼ãƒˆã—ãŸã‚¹ã‚¯ãƒªãƒ—ãƒˆã€æœ¬ä½“ã®é †ã«å®Ÿè¡Œ
 	set_online();
 	if (load_libraries(sci, image, size) == TRUE && exec_imports(sci) == TRUE) {
 		ret = ExecScript(sci, make_args(argc, argv, 1), &rvi);
@@ -489,7 +489,7 @@ static int run(int argc, TCHAR **argv)
 
 #ifdef PG0_APP_WINDOW
 /*
- * attach_console - ƒRƒ“ƒ\[ƒ‹‚©‚ç‹N“®‚³‚ê‚½‚Æ‚«‚Í‚»‚ÌƒRƒ“ƒ\[ƒ‹‚Éo—Í‚·‚é
+ * attach_console - ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã‹ã‚‰èµ·å‹•ã•ã‚ŒãŸã¨ãã¯ãã®ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã«å‡ºåŠ›ã™ã‚‹
  */
 static BOOL attach_console(void)
 {
@@ -504,7 +504,7 @@ static BOOL attach_console(void)
 }
 
 /*
- * _tWinMain - ƒƒCƒ“ (ƒEƒBƒ“ƒhƒEƒAƒvƒŠƒP[ƒVƒ‡ƒ“)
+ * _tWinMain - ãƒ¡ã‚¤ãƒ³ (ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³)
  */
 int APIENTRY _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow)
 {
@@ -524,7 +524,7 @@ int APIENTRY _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCm
 }
 #else
 /*
- * _tmain - ƒƒCƒ“ (ƒRƒ“ƒ\[ƒ‹ƒAƒvƒŠƒP[ƒVƒ‡ƒ“)
+ * _tmain - ãƒ¡ã‚¤ãƒ³ (ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³)
  */
 int _tmain(int argc, TCHAR **argv)
 {

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * PG0 library
  *
  * net.c
@@ -140,16 +140,16 @@ typedef enum {
 static NET_CONN *net = NULL;
 
 static const TCHAR *msg_jp[] = {
-	TEXT("netJoin: �I�����C���ɕۑ������v���O�����ł����g���܂��i�ۑ������ cid ���t���܂��j�B"),
-	TEXT("netJoin: �T�[�o�[�ɂȂ���܂���ł����B"),
-	TEXT("netJoin: �����u{room}�v�͂����ς��ł��B"),
-	TEXT("netJoin: �����u{room}�v�͒��ߐ؂��Ă��܂��i�Q�[�����n�܂��Ă��܂��j�B"),
-	TEXT("netJoin: �T�[�o�[�����ݍ����Ă��܂��B���΂炭���Ă��������x�����Ă��������B"),
-	TEXT("netSend: ����l���傫�����܂��i{bytes} �o�C�g�܂Łj�B"),
-	TEXT("netSend: ����񐔂���������̂ŁA�ꕔ�𑗂�܂���ł����i1 �b�� {rate} ��܂Łj�B"),
-	TEXT("netJoin: �v���O�����ɕۑ����Ă��Ȃ��ύX������܂��B�ۑ����Ă�����s���Ă��������B"),
-	TEXT("netJoin: ���̃v���O�����̐V�����ł��I�����C���ɕۑ�����Ă��܂��B�J�������Ă��������i���s�t�@�C���͍�蒼���Ă��������j�B"),
-	TEXT("netJoin: �����u{room}�v�̐l�͂��̃v���O�����̕ʂ̔ł𓮂����Ă��܂��B�S�����ŐV�̔ł��J�������Ă��������B"),
+	TEXT("netJoin: オンラインに保存したプログラムでだけ使えます（保存すると cid が付きます）。"),
+	TEXT("netJoin: サーバーにつながりませんでした。"),
+	TEXT("netJoin: 部屋「{room}」はいっぱいです。"),
+	TEXT("netJoin: 部屋「{room}」は締め切られています（ゲームが始まっています）。"),
+	TEXT("netJoin: サーバーが混み合っています。しばらくしてからもう一度試してください。"),
+	TEXT("netSend: 送る値が大きすぎます（{bytes} バイトまで）。"),
+	TEXT("netSend: 送る回数が多すぎるので、一部を送りませんでした（1 秒に {rate} 回まで）。"),
+	TEXT("netJoin: プログラムに保存していない変更があります。保存してから実行してください。"),
+	TEXT("netJoin: このプログラムの新しい版がオンラインに保存されています。開き直してください（実行ファイルは作り直してください）。"),
+	TEXT("netJoin: 部屋「{room}」の人はこのプログラムの別の版を動かしています。全員が最新の版を開き直してください。"),
 };
 static const TCHAR *msg_en[] = {
 	TEXT("netJoin: works only in a program saved online (saving gives it a cid)."),

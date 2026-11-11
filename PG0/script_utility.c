@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * script_utility.c
@@ -23,7 +23,7 @@
 /* Local Function Prototypes */
 
 /*
- * AllocValue - •Ï”‚ÌŠm•Û
+ * AllocValue - å¤‰æ•°ã®ç¢ºä¿
  */
 VALUEINFO *AllocValue()
 {
@@ -43,7 +43,7 @@ VALUEINFO *AllocValue()
 }
 
 /*
- * FreeValue - •Ï”‚Ì‰ğ•ú
+ * FreeValue - å¤‰æ•°ã®è§£æ”¾
  */
 void FreeValue(VALUEINFO *vi)
 {
@@ -64,7 +64,7 @@ void FreeValue(VALUEINFO *vi)
 }
 
 /*
- * FreeValueList - •Ï”ƒŠƒXƒg‚Ì‰ğ•ú
+ * FreeValueList - å¤‰æ•°ãƒªã‚¹ãƒˆã®è§£æ”¾
  */
 void FreeValueList(VALUEINFO *vi)
 {
@@ -81,7 +81,7 @@ void FreeValueList(VALUEINFO *vi)
 }
 
 /*
- * CopyValueList - •Ï”ƒŠƒXƒg‚ÌƒRƒs[
+ * CopyValueList - å¤‰æ•°ãƒªã‚¹ãƒˆã®ã‚³ãƒ”ãƒ¼
  */
 VALUEINFO *CopyValueList(VALUEINFO *From)
 {
@@ -126,7 +126,7 @@ VALUEINFO *CopyValueList(VALUEINFO *From)
 }
 
 /*
- * CopyValue - •Ï”‚ÌƒRƒs[
+ * CopyValue - å¤‰æ•°ã®ã‚³ãƒ”ãƒ¼
  */
 VALUEINFO *CopyValue(VALUEINFO *From)
 {
@@ -162,7 +162,7 @@ VALUEINFO *CopyValue(VALUEINFO *From)
 }
 
 /*
- * GetValueInt - ®”‚Ìæ“¾
+ * GetValueInt - æ•´æ•°ã®å–å¾—
  */
 int GetValueInt(VALUE *v)
 {
@@ -176,7 +176,7 @@ int GetValueInt(VALUE *v)
 }
 
 /*
- * GetValueString - •¶š—ñ‚Ìæ“¾
+ * GetValueString - æ–‡å­—åˆ—ã®å–å¾—
  */
 TCHAR *GetValueString(VALUE *v)
 {
@@ -200,7 +200,7 @@ TCHAR *GetValueString(VALUE *v)
 }
 
 /*
- * GetValueFloat - À”‚Ìæ“¾
+ * GetValueFloat - å®Ÿæ•°ã®å–å¾—
  */
 double GetValueFloat(VALUE *v)
 {
@@ -214,8 +214,8 @@ double GetValueFloat(VALUE *v)
 }
 
 /*
- * GetValueBoolean - ^‹U‚Ìæ“¾
- * 0, 0.0, ""‚ğ‹U‚Æ‚·‚é
+ * GetValueBoolean - çœŸå½ã®å–å¾—
+ * 0, 0.0, ""ã‚’å½ã¨ã™ã‚‹
  */
 BOOL GetValueBoolean(VALUE *v)
 {
@@ -240,7 +240,7 @@ BOOL GetValueBoolean(VALUE *v)
 }
 
 /*
- * IntToVariable - ”’l‚ğ•Ï”‚É•ÏŠ·
+ * IntToVariable - æ•°å€¤ã‚’å¤‰æ•°ã«å¤‰æ›
  */
 VALUEINFO *IntToVariable(TCHAR *name, const int i)
 {
@@ -262,7 +262,7 @@ VALUEINFO *IntToVariable(TCHAR *name, const int i)
 }
 
 /*
- * VariableToInt - •Ï”‚ğ”’l‚É•ÏŠ·
+ * VariableToInt - å¤‰æ•°ã‚’æ•°å€¤ã«å¤‰æ›
  */
 int VariableToInt(VALUEINFO *vi)
 {
@@ -273,7 +273,7 @@ int VariableToInt(VALUEINFO *vi)
 }
 
 /*
- * StringToVariable - •¶š—ñ‚ğ•Ï”‚É•ÏŠ·
+ * StringToVariable - æ–‡å­—åˆ—ã‚’å¤‰æ•°ã«å¤‰æ›
  */
 VALUEINFO *StringToVariable(TCHAR *name, const TCHAR *buf)
 {
@@ -295,7 +295,7 @@ VALUEINFO *StringToVariable(TCHAR *name, const TCHAR *buf)
 }
 
 /*
- * VariableToString - •Ï”‚ğ•¶š—ñ‚É•ÏŠ·
+ * VariableToString - å¤‰æ•°ã‚’æ–‡å­—åˆ—ã«å¤‰æ›
  */
 TCHAR *VariableToString(VALUEINFO *vi)
 {
@@ -306,7 +306,7 @@ TCHAR *VariableToString(VALUEINFO *vi)
 }
 
 /*
- * _ArrayToStringSize - ”z—ñ‚Ìo—ÍƒTƒCƒYæ“¾
+ * _ArrayToStringSize - é…åˆ—ã®å‡ºåŠ›ã‚µã‚¤ã‚ºå–å¾—
  */
 int _ArrayToStringSize(VALUEINFO *vi, BOOL hex_mode)
 {
@@ -350,7 +350,7 @@ int ArrayToStringSize(VALUEINFO *vi, BOOL hex_mode)
 }
 
 /*
- * _ArrayToString - ”z—ñ‚Ìo—Í
+ * _ArrayToString - é…åˆ—ã®å‡ºåŠ›
  */
 static void _ArrayToString(VALUEINFO *vi, TCHAR *buf, BOOL hex_mode)
 {

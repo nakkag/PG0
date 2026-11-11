@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0cmd
  *
  * main.c
@@ -30,38 +30,38 @@
 #define BUF_SIZE	256
 #define LINE_SIZE	32768
 
-// I—¹ƒR[ƒh
+// çµ‚äº†ã‚³ãƒ¼ãƒ‰
 #define EXIT_CODE_OK					0
-#define EXIT_CODE_ERROR					1	// \•¶ƒGƒ‰[AÀsƒGƒ‰[Aƒtƒ@ƒCƒ‹‚âƒIƒvƒVƒ‡ƒ“‚ÌŒë‚è
-#define EXIT_CODE_LIMIT					2	// ÀsŠÔAƒXƒeƒbƒv”‚ÌãŒÀ‚Å’â~
+#define EXIT_CODE_ERROR					1	// æ§‹æ–‡ã‚¨ãƒ©ãƒ¼ã€å®Ÿè¡Œæ™‚ã‚¨ãƒ©ãƒ¼ã€ãƒ•ã‚¡ã‚¤ãƒ«ã‚„ã‚ªãƒ—ã‚·ãƒ§ãƒ³ã®èª¤ã‚Š
+#define EXIT_CODE_LIMIT					2	// å®Ÿè¡Œæ™‚é–“ã€ã‚¹ãƒ†ãƒƒãƒ—æ•°ã®ä¸Šé™ã§åœæ­¢
 
-// Às‚Ìó‘Ô
+// å®Ÿè¡Œã®çŠ¶æ…‹
 #define RUN_OK						0
 #define RUN_ERROR					1
 #define RUN_TIMEOUT					2
 #define RUN_STEP_LIMIT				3
 
-// JSON ‚É“ü‚ê‚éo—Í‚ÌãŒÀ (•¶š”)
+// JSON ã«å…¥ã‚Œã‚‹å‡ºåŠ›ã®ä¸Šé™ (æ–‡å­—æ•°)
 #define OUTPUT_MAX						1000000
-// ÀsŠÔ‚ÌãŒÀ‚ğ‰ß‚¬‚Ä‚à~‚Ü‚ç‚È‚¢ƒXƒNƒŠƒvƒg‚ğ‹­§I—¹‚·‚é‚Ü‚Å‚Ì—P—\ (ƒ~ƒŠ•b)
+// å®Ÿè¡Œæ™‚é–“ã®ä¸Šé™ã‚’éãã¦ã‚‚æ­¢ã¾ã‚‰ãªã„ã‚¹ã‚¯ãƒªãƒ—ãƒˆã‚’å¼·åˆ¶çµ‚äº†ã™ã‚‹ã¾ã§ã®çŒ¶äºˆ (ãƒŸãƒªç§’)
 #define WATCHDOG_GRACE					3000
-// ÀsŠÔ‚ğŠm”F‚·‚éŠÔŠu (ƒXƒeƒbƒv”)
+// å®Ÿè¡Œæ™‚é–“ã‚’ç¢ºèªã™ã‚‹é–“éš” (ã‚¹ãƒ†ãƒƒãƒ—æ•°)
 #define TIME_CHECK_STEPS				256
 
-// ‰æ–Êƒ‰ƒCƒuƒ‰ƒŠ
+// ç”»é¢ãƒ©ã‚¤ãƒ–ãƒ©ãƒª
 #define SCREEN_LIBRARY					TEXT("pg0_screen.dll")
 #define SCREEN_HEADLESS_ENV				TEXT("PG0_SCREEN_HEADLESS")
 #define SCREEN_TOUCH_MOVE				0
 #define SCREEN_TOUCH_DOWN				1
 #define SCREEN_TOUCH_UP					2
-#define SCREEN_KEY_TIME					100		// key ‚ÌƒL[‚ğ‰Ÿ‚µ‚Ä‚¢‚éŠÔ‚ÌŠù’è’l (ƒ~ƒŠ•b)
-#define SCREEN_TAP_TIME					50		// tap ‚Ìƒ^ƒbƒ`‚µ‚Ä‚¢‚éŠÔ (ƒ~ƒŠ•b)
-#define SCREEN_DRAG_TIME				300		// drag ‚ÌˆÚ“®ŠÔ‚ÌŠù’è’l (ƒ~ƒŠ•b)
-#define SCREEN_DRAG_INTERVAL			10		// drag ‚ÌˆÚ“®‚ÌŠÔŠu (ƒ~ƒŠ•b)
-#define SCREEN_SHOT_MAX					32		// Œ‹‰Ê‚ÉÚ‚¹‚é‰æ‘œ‚Ì”‚ÌãŒÀ
+#define SCREEN_KEY_TIME					100		// key ã®ã‚­ãƒ¼ã‚’æŠ¼ã—ã¦ã„ã‚‹æ™‚é–“ã®æ—¢å®šå€¤ (ãƒŸãƒªç§’)
+#define SCREEN_TAP_TIME					50		// tap ã®ã‚¿ãƒƒãƒã—ã¦ã„ã‚‹æ™‚é–“ (ãƒŸãƒªç§’)
+#define SCREEN_DRAG_TIME				300		// drag ã®ç§»å‹•æ™‚é–“ã®æ—¢å®šå€¤ (ãƒŸãƒªç§’)
+#define SCREEN_DRAG_INTERVAL			10		// drag ã®ç§»å‹•ã®é–“éš” (ãƒŸãƒªç§’)
+#define SCREEN_SHOT_MAX					32		// çµæœã«è¼‰ã›ã‚‹ç”»åƒã®æ•°ã®ä¸Šé™
 
 /* Struct */
-// L’·‚·‚é•¶š—ñ
+// ä¼¸é•·ã™ã‚‹æ–‡å­—åˆ—
 typedef struct _TEXTBUF {
 	TCHAR *buf;
 	int len;
@@ -69,7 +69,7 @@ typedef struct _TEXTBUF {
 	BOOL truncated;
 } TEXTBUF;
 
-// ‰æ–Ê‚Ì‘€ì
+// ç”»é¢ã®æ“ä½œ
 typedef enum {
 	ACT_WAIT = 0,
 	ACT_KEY,
@@ -84,13 +84,13 @@ typedef enum {
 
 typedef struct _ACTION {
 	ACTION_TYPE type;
-	TCHAR *str;				// ƒL[–¼A‰æ‘œ‚ÌƒpƒX
+	TCHAR *str;				// ã‚­ãƒ¼åã€ç”»åƒã®ãƒ‘ã‚¹
 	double x1, y1, x2, y2;
 	DWORD ms;
 	struct _ACTION *next;
 } ACTION;
 
-// ‰æ–Êƒ‰ƒCƒuƒ‰ƒŠ‚ÌŠÖ”
+// ç”»é¢ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®é–¢æ•°
 typedef BOOL (SFUNC *SCREEN_SIZE)(int *w, int *h);
 typedef BOOL (SFUNC *SCREEN_SAVE)(const TCHAR *path);
 typedef void (SFUNC *SCREEN_KEY)(const TCHAR *name, BOOL down);
@@ -111,7 +111,7 @@ static TCHAR op_screenshot[MAX_PATH + 1];
 static TCHAR op_screen_input[MAX_PATH + 1];
 static TCHAR op_input[MAX_PATH + 1];
 
-// Às‚ÌŒ‹‰Ê (cs ‚Å•ÛŒì‚·‚é)
+// å®Ÿè¡Œã®çµæœ (cs ã§ä¿è­·ã™ã‚‹)
 static CRITICAL_SECTION cs;
 static TEXTBUF out_buf;
 static TEXTBUF err_buf;
@@ -159,7 +159,7 @@ static void ShowVersion(void);
 static int ExecFile(TCHAR *path, int argc, TCHAR **argv);
 
 /*
- * text_add - •¶š—ñ‚Ì’Ç‰Á (max > 0 ‚Ìê‡‚Í max •¶š‚Å‘Å‚¿Ø‚é)
+ * text_add - æ–‡å­—åˆ—ã®è¿½åŠ  (max > 0 ã®å ´åˆã¯ max æ–‡å­—ã§æ‰“ã¡åˆ‡ã‚‹)
  */
 static BOOL text_add(TEXTBUF *tb, const TCHAR *str, const int max)
 {
@@ -197,7 +197,7 @@ static BOOL text_add(TEXTBUF *tb, const TCHAR *str, const int max)
 }
 
 /*
- * text_add_json_string - JSON ‚Ì•¶š—ñ‚Ì’Ç‰Á
+ * text_add_json_string - JSON ã®æ–‡å­—åˆ—ã®è¿½åŠ 
  */
 static void text_add_json_string(TEXTBUF *tb, const TCHAR *str)
 {
@@ -232,7 +232,7 @@ static void text_add_json_string(TEXTBUF *tb, const TCHAR *str)
 }
 
 /*
- * text_add_json_value - ’l‚ğ JSON ‚É‚µ‚Ä’Ç‰Á
+ * text_add_json_value - å€¤ã‚’ JSON ã«ã—ã¦è¿½åŠ 
  */
 static void text_add_json_value(TEXTBUF *tb, VALUEINFO *vi)
 {
@@ -252,11 +252,11 @@ static void text_add_json_value(TEXTBUF *tb, VALUEINFO *vi)
 		break;
 	case TYPE_FLOAT:
 		if (_finite(vi->v->u.fValue) == 0) {
-			// JSON ‚É‚Í–³ŒÀ‘å‚Æ”ñ”‚ª–³‚¢
+			// JSON ã«ã¯ç„¡é™å¤§ã¨éæ•°ãŒç„¡ã„
 			text_add(tb, TEXT("null"), 0);
 			break;
 		}
-		// Œ³‚Ì’l‚É–ß‚¹‚éÅ‚à’Z‚¢Œ…”‚É‚·‚é
+		// å…ƒã®å€¤ã«æˆ»ã›ã‚‹æœ€ã‚‚çŸ­ã„æ¡æ•°ã«ã™ã‚‹
 		for (i = 15; i <= 17; i++) {
 			_stprintf_s(buf, BUF_SIZE, TEXT("%.*g"), i, vi->v->u.fValue);
 			if (_tcstod(buf, NULL) == vi->v->u.fValue) {
@@ -273,8 +273,8 @@ static void text_add_json_value(TEXTBUF *tb, VALUEINFO *vi)
 }
 
 /*
- * text_add_json_array - ”z—ñ‚ğ JSON ‚É‚µ‚Ä’Ç‰Á
- * ƒL[‚Ì•t‚¢‚½—v‘f‚ª–³‚¯‚ê‚Î”z—ñA‚ ‚ê‚ÎƒIƒuƒWƒFƒNƒg (ƒL[‚Ì–³‚¢—v‘f‚ÍƒCƒ“ƒfƒbƒNƒX‚ªƒL[) ‚É‚·‚é
+ * text_add_json_array - é…åˆ—ã‚’ JSON ã«ã—ã¦è¿½åŠ 
+ * ã‚­ãƒ¼ã®ä»˜ã„ãŸè¦ç´ ãŒç„¡ã‘ã‚Œã°é…åˆ—ã€ã‚ã‚Œã°ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ (ã‚­ãƒ¼ã®ç„¡ã„è¦ç´ ã¯ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãŒã‚­ãƒ¼) ã«ã™ã‚‹
  */
 static void text_add_json_array(TEXTBUF *tb, VALUEINFO *vi)
 {
@@ -311,7 +311,7 @@ static void text_add_json_array(TEXTBUF *tb, VALUEINFO *vi)
 }
 
 /*
- * write_utf8 - •W€o—Í‚É UTF-8 ‚Åo—Í
+ * write_utf8 - æ¨™æº–å‡ºåŠ›ã« UTF-8 ã§å‡ºåŠ›
  */
 static void write_utf8(const TCHAR *str)
 {
@@ -331,8 +331,8 @@ static void write_utf8(const TCHAR *str)
 }
 
 /*
- * write_result - Às‚ÌŒ‹‰Ê‚ğ JSON ‚Åo—Í
- * has_vars ‚ª FALSE ‚Ìê‡‚Í•Ï”‚ğæ‚èo‚¹‚È‚¢ (\•¶ƒGƒ‰[A‹­§I—¹)
+ * write_result - å®Ÿè¡Œã®çµæœã‚’ JSON ã§å‡ºåŠ›
+ * has_vars ãŒ FALSE ã®å ´åˆã¯å¤‰æ•°ã‚’å–ã‚Šå‡ºã›ãªã„ (æ§‹æ–‡ã‚¨ãƒ©ãƒ¼ã€å¼·åˆ¶çµ‚äº†)
  */
 static void write_result(const int status, VALUEINFO *rvi, VALUEINFO *vars, const BOOL has_vars)
 {
@@ -357,7 +357,7 @@ static void write_result(const int status, VALUEINFO *rvi, VALUEINFO *vars, cons
 	text_add(&tb, TEXT(",\"error_output\":"), 0);
 	text_add_json_string(&tb, (err_buf.buf != NULL) ? err_buf.buf : TEXT(""));
 
-	// –ß‚è’l
+	// æˆ»ã‚Šå€¤
 	text_add(&tb, TEXT(",\"result\":"), 0);
 	if (status == RUN_OK && rvi != NULL && rvi->v != NULL) {
 		text_add_json_value(&tb, rvi);
@@ -367,7 +367,7 @@ static void write_result(const int status, VALUEINFO *rvi, VALUEINFO *vars, cons
 		text_add(&tb, TEXT("null,\"result_type\":null"), 0);
 	}
 
-	// ƒGƒ‰[
+	// ã‚¨ãƒ©ãƒ¼
 	text_add(&tb, TEXT(",\"error\":"), 0);
 	if (status == RUN_ERROR) {
 		text_add(&tb, TEXT("{\"message\":"), 0);
@@ -385,7 +385,7 @@ static void write_result(const int status, VALUEINFO *rvi, VALUEINFO *vars, cons
 		text_add(&tb, TEXT("null"), 0);
 	}
 
-	// ƒOƒ[ƒoƒ‹•Ï”
+	// ã‚°ãƒ­ãƒ¼ãƒãƒ«å¤‰æ•°
 	text_add(&tb, TEXT(",\"variables\":"), 0);
 	if (has_vars == TRUE) {
 		VALUEINFO *vi;
@@ -406,7 +406,7 @@ static void write_result(const int status, VALUEINFO *rvi, VALUEINFO *vars, cons
 		text_add(&tb, TEXT("null"), 0);
 	}
 
-	// ‰æ–Ê
+	// ç”»é¢
 	text_add(&tb, TEXT(",\"screen\":"), 0);
 	hModule = screen_module();
 	screen_size = (hModule != NULL) ? (SCREEN_SIZE)GetProcAddress(hModule, "_lib_screen_size") : NULL;
@@ -434,7 +434,7 @@ static void write_result(const int status, VALUEINFO *rvi, VALUEINFO *vars, cons
 }
 
 /*
- * write_check_result - \•¶ƒ`ƒFƒbƒN‚ÌŒ‹‰Ê‚ğ JSON ‚Åo—Í
+ * write_check_result - æ§‹æ–‡ãƒã‚§ãƒƒã‚¯ã®çµæœã‚’ JSON ã§å‡ºåŠ›
  */
 static void write_check_result(const BOOL ok)
 {
@@ -467,7 +467,7 @@ static void write_check_result(const BOOL ok)
 }
 
 /*
- * screen_module - “Ç‚İ‚Ü‚ê‚Ä‚¢‚é‰æ–Êƒ‰ƒCƒuƒ‰ƒŠ
+ * screen_module - èª­ã¿è¾¼ã¾ã‚Œã¦ã„ã‚‹ç”»é¢ãƒ©ã‚¤ãƒ–ãƒ©ãƒª
  */
 static HMODULE screen_module(void)
 {
@@ -475,7 +475,7 @@ static HMODULE screen_module(void)
 }
 
 /*
- * screen_save - ‰æ–Ê‚ğ PNG ƒtƒ@ƒCƒ‹‚É•Û‘¶ (startScreen() ‚Ì‘O‚Í•Û‘¶‚µ‚È‚¢)
+ * screen_save - ç”»é¢ã‚’ PNG ãƒ•ã‚¡ã‚¤ãƒ«ã«ä¿å­˜ (startScreen() ã®å‰ã¯ä¿å­˜ã—ãªã„)
  */
 static BOOL screen_save(const TCHAR *path)
 {
@@ -501,7 +501,7 @@ static BOOL screen_save(const TCHAR *path)
 }
 
 /*
- * free_actions - ‰æ–Ê‚Ì‘€ì‚Ì‰ğ•ú
+ * free_actions - ç”»é¢ã®æ“ä½œã®è§£æ”¾
  */
 static void free_actions(void)
 {
@@ -516,7 +516,7 @@ static void free_actions(void)
 }
 
 /*
- * next_word - ‹ó”’‚Å‹æØ‚ç‚ê‚½Ÿ‚ÌŒê (–³‚¢ê‡‚Í NULL)
+ * next_word - ç©ºç™½ã§åŒºåˆ‡ã‚‰ã‚ŒãŸæ¬¡ã®èª (ç„¡ã„å ´åˆã¯ NULL)
  */
 static TCHAR *next_word(TCHAR **p)
 {
@@ -535,7 +535,7 @@ static TCHAR *next_word(TCHAR **p)
 }
 
 /*
- * next_number - Ÿ‚ÌŒê‚ğ”’l‚É‚·‚é
+ * next_number - æ¬¡ã®èªã‚’æ•°å€¤ã«ã™ã‚‹
  */
 static BOOL next_number(TCHAR **p, double *num)
 {
@@ -549,7 +549,7 @@ static BOOL next_number(TCHAR **p, double *num)
 }
 
 /*
- * next_time - Ÿ‚ÌŒê‚ğŠÔ (ƒ~ƒŠ•b) ‚É‚·‚é
+ * next_time - æ¬¡ã®èªã‚’æ™‚é–“ (ãƒŸãƒªç§’) ã«ã™ã‚‹
  */
 static BOOL next_time(TCHAR **p, DWORD *ms)
 {
@@ -563,7 +563,7 @@ static BOOL next_time(TCHAR **p, DWORD *ms)
 }
 
 /*
- * parse_action - ‰æ–Ê‚Ì‘€ì‚Ì 1 s‚ğ‰ğÍ
+ * parse_action - ç”»é¢ã®æ“ä½œã® 1 è¡Œã‚’è§£æ
  */
 static ACTION *parse_action(TCHAR *line)
 {
@@ -585,7 +585,7 @@ static ACTION *parse_action(TCHAR *line)
 		if ((word = next_word(&p)) == NULL) {
 			ret = FALSE;
 		} else {
-			// ‹ó”’‚ÍŒê‚Ì‹æØ‚è‚È‚Ì‚Å Space ‚Æ‘‚­
+			// ç©ºç™½ã¯èªã®åŒºåˆ‡ã‚Šãªã®ã§ Space ã¨æ›¸ã
 			act->str = alloc_copy((lstrcmpi(word, TEXT("Space")) == 0) ? TEXT(" ") : word);
 			for (; *p == TEXT(' ') || *p == TEXT('\t'); p++);
 			if (act->type == ACT_KEY && *p != TEXT('\0')) {
@@ -612,7 +612,7 @@ static ACTION *parse_action(TCHAR *line)
 		act->type = ACT_MOVE;
 		ret = (next_number(&p, &act->x1) && next_number(&p, &act->y1));
 	} else if (lstrcmpi(word, TEXT("screen")) == 0) {
-		// ‰æ‘œ‚ÌƒpƒX‚Í‹ó”’‚ğŠÜ‚ß‚ç‚ê‚é‚æ‚¤‚És––‚Ü‚Å‚Æ‚·‚é
+		// ç”»åƒã®ãƒ‘ã‚¹ã¯ç©ºç™½ã‚’å«ã‚ã‚‰ã‚Œã‚‹ã‚ˆã†ã«è¡Œæœ«ã¾ã§ã¨ã™ã‚‹
 		act->type = ACT_SCREEN;
 		for (; *p == TEXT(' ') || *p == TEXT('\t'); p++);
 		if (*p == TEXT('\0') || GetFullPathName(p, MAX_PATH + 1, full, NULL) == 0) {
@@ -634,7 +634,7 @@ static ACTION *parse_action(TCHAR *line)
 }
 
 /*
- * read_actions - ‰æ–Ê‚Ì‘€ì‚ğ‘‚¢‚½ƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚Ş
+ * read_actions - ç”»é¢ã®æ“ä½œã‚’æ›¸ã„ãŸãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã‚€
  */
 static BOOL read_actions(const TCHAR *path)
 {
@@ -656,12 +656,12 @@ static BOOL read_actions(const TCHAR *path)
 		if (line == NULL) {
 			continue;
 		}
-		// s––‚Ì‹ó”’‚Æ‰üs‚ğæ‚èœ‚­
+		// è¡Œæœ«ã®ç©ºç™½ã¨æ”¹è¡Œã‚’å–ã‚Šé™¤ã
 		for (p = line + lstrlen(line); p > line && (*(p - 1) == TEXT('\r') || *(p - 1) == TEXT(' ') || *(p - 1) == TEXT('\t')); p--);
 		*p = TEXT('\0');
 		for (p = line; *p == TEXT(' ') || *p == TEXT('\t'); p++);
 		if (*p == TEXT('\0') || *p == TEXT('#') || (*p == TEXT('/') && *(p + 1) == TEXT('/'))) {
-			// ‹ós‚ÆƒRƒƒ“ƒg
+			// ç©ºè¡Œã¨ã‚³ãƒ¡ãƒ³ãƒˆ
 			mem_free(&line);
 			continue;
 		}
@@ -685,7 +685,7 @@ static BOOL read_actions(const TCHAR *path)
 }
 
 /*
- * action_thread - ‰æ–Ê‚Ì‘€ì‚ğ‡”Ô‚És‚¤ (startScreen() ‚ªŒÄ‚Î‚ê‚Ä‚©‚çn‚ß‚é)
+ * action_thread - ç”»é¢ã®æ“ä½œã‚’é †ç•ªã«è¡Œã† (startScreen() ãŒå‘¼ã°ã‚Œã¦ã‹ã‚‰å§‹ã‚ã‚‹)
  */
 static DWORD WINAPI action_thread(LPVOID param)
 {
@@ -697,7 +697,7 @@ static DWORD WINAPI action_thread(LPVOID param)
 	DWORD st, now;
 	int w, h;
 
-	// ‰æ–Ê‚ÌŠJn‚ğ‘Ò‚Â
+	// ç”»é¢ã®é–‹å§‹ã‚’å¾…ã¤
 	for (;;) {
 		if (screen_size == NULL && (hModule = screen_module()) != NULL) {
 			screen_size = (SCREEN_SIZE)GetProcAddress(hModule, "_lib_screen_size");
@@ -780,8 +780,8 @@ static DWORD WINAPI action_thread(LPVOID param)
 }
 
 /*
- * watchdog_thread - ÀsŠÔ‚ÌãŒÀ‚ğ‰ß‚¬‚Ä‚à~‚Ü‚ç‚È‚¢ƒXƒNƒŠƒvƒg‚ğ‹­§I—¹‚·‚é
- * (æ‚è‚ñ‚¾ƒXƒNƒŠƒvƒg‚Ì’†‚Ì–³ŒÀƒ‹[ƒv‚â“ü—Í‘Ò‚¿‚ÍAƒR[ƒ‹ƒoƒbƒN‚Å‚Í~‚ß‚ç‚ê‚È‚¢)
+ * watchdog_thread - å®Ÿè¡Œæ™‚é–“ã®ä¸Šé™ã‚’éãã¦ã‚‚æ­¢ã¾ã‚‰ãªã„ã‚¹ã‚¯ãƒªãƒ—ãƒˆã‚’å¼·åˆ¶çµ‚äº†ã™ã‚‹
+ * (å–ã‚Šè¾¼ã‚“ã ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®ä¸­ã®ç„¡é™ãƒ«ãƒ¼ãƒ—ã‚„å…¥åŠ›å¾…ã¡ã¯ã€ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯ã§ã¯æ­¢ã‚ã‚‰ã‚Œãªã„)
  */
 static DWORD WINAPI watchdog_thread(LPVOID param)
 {
@@ -801,14 +801,14 @@ static DWORD WINAPI watchdog_thread(LPVOID param)
 	} else {
 		fflush(stdout);
 	}
-	// cs ‚ğ•Û‚µ‚½‚Ü‚ÜI—¹‚·‚é (ÀsƒXƒŒƒbƒh‚ÉŒ‹‰Ê‚ğo—Í‚³‚¹‚È‚¢)
+	// cs ã‚’ä¿æŒã—ãŸã¾ã¾çµ‚äº†ã™ã‚‹ (å®Ÿè¡Œã‚¹ãƒ¬ãƒƒãƒ‰ã«çµæœã‚’å‡ºåŠ›ã•ã›ãªã„)
 	ExitProcess(EXIT_CODE_LIMIT);
 	return 0;
 }
 
 /*
- * Callback - Às‚ÌƒR[ƒ‹ƒoƒbƒN (0 ˆÈŠO‚ğ•Ô‚·‚ÆÀs‚ğ~‚ß‚é)
- * cu_tk ‚ª NULL ‚Ìê‡‚Íƒ‰ƒCƒuƒ‰ƒŠ‚©‚ç‚Ì’â~‚ÌŠm”F
+ * Callback - å®Ÿè¡Œæ™‚ã®ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯ (0 ä»¥å¤–ã‚’è¿”ã™ã¨å®Ÿè¡Œã‚’æ­¢ã‚ã‚‹)
+ * cu_tk ãŒ NULL ã®å ´åˆã¯ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã‹ã‚‰ã®åœæ­¢ã®ç¢ºèª
  */
 static int SFUNC Callback(EXECINFO *ei, TOKEN *cu_tk)
 {
@@ -833,7 +833,7 @@ static int SFUNC Callback(EXECINFO *ei, TOKEN *cu_tk)
 }
 
 /*
- * _lib_func_error - ƒGƒ‰[o—Í
+ * _lib_func_error - ã‚¨ãƒ©ãƒ¼å‡ºåŠ›
  */
 int SFUNC _lib_func_error(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -859,7 +859,7 @@ int SFUNC _lib_func_error(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 		line = VariableToInt(param->next);
 	}
 	EnterCriticalSection(&cs);
-	// ƒCƒ“ƒ^ƒvƒŠƒ^‚ªo‚µ‚½ƒGƒ‰[ (Å‰‚Ì 1 ‚Â‚ª’â~‚ÌŒ´ˆö)
+	// ã‚¤ãƒ³ã‚¿ãƒ—ãƒªã‚¿ãŒå‡ºã—ãŸã‚¨ãƒ©ãƒ¼ (æœ€åˆã® 1 ã¤ãŒåœæ­¢ã®åŸå› )
 	if (str_cmp_n(str, TEXT("Error: "), lstrlen(TEXT("Error: "))) == 0) {
 		if (engine_error_count++ == 0) {
 			mem_free(&err_message);
@@ -879,7 +879,7 @@ int SFUNC _lib_func_error(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * _lib_func_print - •W€o—Í
+ * _lib_func_print - æ¨™æº–å‡ºåŠ›
  */
 int SFUNC _lib_func_print(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -889,7 +889,7 @@ int SFUNC _lib_func_print(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 		return -2;
 	}
 	if (param->v->type == TYPE_ARRAY) {
-		// ”z—ñ‚Í pg0.exe ‚Æ“¯‚¶Œ`®‚Åo—Í‚·‚é
+		// é…åˆ—ã¯ pg0.exe ã¨åŒã˜å½¢å¼ã§å‡ºåŠ›ã™ã‚‹
 		int size = ArrayToStringSize(param->v->u.array, op_hex);
 		str = (TCHAR *)mem_alloc(sizeof(TCHAR) * (size + 1));
 		if (str != NULL) {
@@ -913,9 +913,9 @@ int SFUNC _lib_func_print(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * _lib_func_input - •W€“ü—Í
- * “ü—Í‚Ìƒtƒ@ƒCƒ‹ (--input)AƒŠƒ_ƒCƒŒƒNƒg‚³‚ê‚½•W€“ü—ÍAƒRƒ“ƒ\[ƒ‹‚Ì‡‚É 1 s‚ğ“Ç‚İæ‚é
- * ƒtƒ@ƒCƒ‹‚âƒŠƒ_ƒCƒŒƒNƒg‚Ì“ü—Í‚ªs‚«‚½ê‡‚ÍA‹ós‚Æ‹æ•Ê‚Å‚«‚é‚æ‚¤‚É®”‚Ì 0 ‚ğ•Ô‚·
+ * _lib_func_input - æ¨™æº–å…¥åŠ›
+ * å…¥åŠ›ã®ãƒ•ã‚¡ã‚¤ãƒ« (--input)ã€ãƒªãƒ€ã‚¤ãƒ¬ã‚¯ãƒˆã•ã‚ŒãŸæ¨™æº–å…¥åŠ›ã€ã‚³ãƒ³ã‚½ãƒ¼ãƒ«ã®é †ã« 1 è¡Œã‚’èª­ã¿å–ã‚‹
+ * ãƒ•ã‚¡ã‚¤ãƒ«ã‚„ãƒªãƒ€ã‚¤ãƒ¬ã‚¯ãƒˆã®å…¥åŠ›ãŒå°½ããŸå ´åˆã¯ã€ç©ºè¡Œã¨åŒºåˆ¥ã§ãã‚‹ã‚ˆã†ã«æ•´æ•°ã® 0 ã‚’è¿”ã™
  */
 int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -933,7 +933,7 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 	*buf = TEXT('\0');
 	ih = GetStdHandle(STD_INPUT_HANDLE);
 	if (input_text != NULL) {
-		// “ü—Í‚Ìƒtƒ@ƒCƒ‹‚©‚ç 1 s
+		// å…¥åŠ›ã®ãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰ 1 è¡Œ
 		if (*input_pos != TEXT('\0')) {
 			for (p = input_pos; *p != TEXT('\0') && *p != TEXT('\n'); p++);
 			lstrcpyn(buf, input_pos, (int)min(p - input_pos, len) + 1);
@@ -943,16 +943,16 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 			eof = TRUE;
 		}
 	} else if (GetConsoleMode(ih, &mode) == 0) {
-		// ƒŠƒ_ƒCƒŒƒNƒg‚³‚ê‚½•W€“ü—Í‚©‚ç 1 s
+		// ãƒªãƒ€ã‚¤ãƒ¬ã‚¯ãƒˆã•ã‚ŒãŸæ¨™æº–å…¥åŠ›ã‹ã‚‰ 1 è¡Œ
 		if (_fgetts(buf, len, stdin) != NULL) {
 			input_lines++;
 		} else {
 			eof = TRUE;
 		}
 	} else {
-		//•W€“ü—Í‚©‚ç•¶š—ñ‚ğ“Ç‚İæ‚é
+		//æ¨™æº–å…¥åŠ›ã‹ã‚‰æ–‡å­—åˆ—ã‚’èª­ã¿å–ã‚‹
 		rmode = mode;
-		//s“ü—Íƒ‚[ƒh‚Éİ’è
+		//è¡Œå…¥åŠ›ãƒ¢ãƒ¼ãƒ‰ã«è¨­å®š
 		mode |= ENABLE_LINE_INPUT;
 		SetConsoleMode(ih, mode);
 		ReadConsole(ih, buf, len, &size, NULL);
@@ -966,7 +966,7 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 	}
 	p = buf;
 	if (input_first == TRUE && *p == 0xFEFF) {
-		// BOM ‚ğƒXƒLƒbƒv
+		// BOM ã‚’ã‚¹ã‚­ãƒƒãƒ—
 		p++;
 	}
 	input_first = FALSE;
@@ -982,7 +982,7 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * FormatValue - ’l‚Ìo—Í
+ * FormatValue - å€¤ã®å‡ºåŠ›
  */
 static void FormatValue(VALUEINFO *vi) {
 	if (op_hex == TRUE) {
@@ -993,7 +993,7 @@ static void FormatValue(VALUEINFO *vi) {
 }
 
 /*
- * PrintValue - ’l‚ğ 1 s‚Åo—Í
+ * PrintValue - å€¤ã‚’ 1 è¡Œã§å‡ºåŠ›
  */
 static void PrintValue(VALUEINFO *vi)
 {
@@ -1027,7 +1027,7 @@ static void PrintValue(VALUEINFO *vi)
 }
 
 /*
- * LineExecLoop - ‚Ps“ü—Í‚µ‰ğÍAÀs‚ğs‚¤
+ * LineExecLoop - ï¼‘è¡Œå…¥åŠ›ã—è§£æã€å®Ÿè¡Œã‚’è¡Œã†
  */
 static void LineExecLoop()
 {
@@ -1048,13 +1048,13 @@ static void LineExecLoop()
 	ei.line_mode = TRUE;
 
 	while (_fgetts(buf, LINE_SIZE - 1, stdin) != NULL) {
-		//‰ğÍ
+		//è§£æ
 		sci->buf = buf;
 		tk = ParseSentence(&ei, buf, 0);
 		if (tk == NULL) {
 			continue;
 		}
-		//Às
+		//å®Ÿè¡Œ
 		svi = NULL;
 		ret = ExecSentense(&ei, tk, NULL, &svi);
 		FreeToken(tk);
@@ -1077,7 +1077,7 @@ static void LineExecLoop()
 }
 
 /*
- * ShowHelp - g‚¢•û‚Ì•\¦
+ * ShowHelp - ä½¿ã„æ–¹ã®è¡¨ç¤º
  */
 static void ShowHelp(void)
 {
@@ -1087,30 +1087,30 @@ static void ShowHelp(void)
 	_tprintf(TEXT("\n"));
 	if (lang == LANG_JAPANESE) {
 		_tprintf(TEXT("  -p\t\t\tPG0 Mode\n"));
-		_tprintf(TEXT("  -s\t\t\t•Ï”éŒ¾‚ğ‹­§ (’ÊíÀs)\n"));
-		_tprintf(TEXT("  -x\t\t\tŒ‹‰Ê‚ğ16i”‚Å•\¦\n"));
-		_tprintf(TEXT("  -v, --version\t\tƒo[ƒWƒ‡ƒ“•\¦\n"));
-		_tprintf(TEXT("  -c, --check\t\t\•¶ƒ`ƒFƒbƒN‚Ì‚İs‚¤ (Às‚µ‚È‚¢)\n"));
-		_tprintf(TEXT("  -j, --json\t\tŒ‹‰Ê‚ğ JSON (UTF-8) ‚Åo—Í\n"));
-		_tprintf(TEXT("  --utf8\t\t“üo—Í‚ğ UTF-8 ‚É‚·‚é\n"));
-		_tprintf(TEXT("  --timeout=ms\t\tÀsŠÔ‚ÌãŒÀ (ƒ~ƒŠ•b)\n"));
-		_tprintf(TEXT("  --max-steps=n\t\tÀsƒXƒeƒbƒv”‚ÌãŒÀ\n"));
-		_tprintf(TEXT("  --input=file\t\tinput() ‚ª 1 s‚¸‚Â“Ç‚İæ‚éƒtƒ@ƒCƒ‹ (UTF-8)\n"));
-		_tprintf(TEXT("  --headless\t\t‰æ–Êƒ‰ƒCƒuƒ‰ƒŠ‚ÌƒEƒBƒ“ƒhƒE‚ğ•\¦‚¹‚¸A‰¹‚à–Â‚ç‚³‚È‚¢\n"));
-		_tprintf(TEXT("  --screenshot=file\tI—¹‚Ì‰æ–Êƒ‰ƒCƒuƒ‰ƒŠ‚Ì‰æ–Ê‚ğ PNG ‚Å•Û‘¶\n"));
-		_tprintf(TEXT("  --screen-input=file\t‰æ–Êƒ‰ƒCƒuƒ‰ƒŠ‚Ö‚ÌƒL[Aƒ^ƒbƒ`‚Ì‘€ì‚ğ‘‚¢‚½ƒtƒ@ƒCƒ‹\n"));
+		_tprintf(TEXT("  -s\t\t\tå¤‰æ•°å®£è¨€ã‚’å¼·åˆ¶ (é€šå¸¸å®Ÿè¡Œæ™‚)\n"));
+		_tprintf(TEXT("  -x\t\t\tçµæœã‚’16é€²æ•°ã§è¡¨ç¤º\n"));
+		_tprintf(TEXT("  -v, --version\t\tãƒãƒ¼ã‚¸ãƒ§ãƒ³è¡¨ç¤º\n"));
+		_tprintf(TEXT("  -c, --check\t\tæ§‹æ–‡ãƒã‚§ãƒƒã‚¯ã®ã¿è¡Œã† (å®Ÿè¡Œã—ãªã„)\n"));
+		_tprintf(TEXT("  -j, --json\t\tçµæœã‚’ JSON (UTF-8) ã§å‡ºåŠ›\n"));
+		_tprintf(TEXT("  --utf8\t\tå…¥å‡ºåŠ›ã‚’ UTF-8 ã«ã™ã‚‹\n"));
+		_tprintf(TEXT("  --timeout=ms\t\tå®Ÿè¡Œæ™‚é–“ã®ä¸Šé™ (ãƒŸãƒªç§’)\n"));
+		_tprintf(TEXT("  --max-steps=n\t\tå®Ÿè¡Œã‚¹ãƒ†ãƒƒãƒ—æ•°ã®ä¸Šé™\n"));
+		_tprintf(TEXT("  --input=file\t\tinput() ãŒ 1 è¡Œãšã¤èª­ã¿å–ã‚‹ãƒ•ã‚¡ã‚¤ãƒ« (UTF-8)\n"));
+		_tprintf(TEXT("  --headless\t\tç”»é¢ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚’è¡¨ç¤ºã›ãšã€éŸ³ã‚‚é³´ã‚‰ã•ãªã„\n"));
+		_tprintf(TEXT("  --screenshot=file\tçµ‚äº†æ™‚ã®ç”»é¢ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®ç”»é¢ã‚’ PNG ã§ä¿å­˜\n"));
+		_tprintf(TEXT("  --screen-input=file\tç”»é¢ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã¸ã®ã‚­ãƒ¼ã€ã‚¿ãƒƒãƒã®æ“ä½œã‚’æ›¸ã„ãŸãƒ•ã‚¡ã‚¤ãƒ«\n"));
 		_tprintf(TEXT("\n"));
-		_tprintf(TEXT("  file.pg0\t\tÀs‚·‚éƒXƒNƒŠƒvƒgƒtƒ@ƒCƒ‹\n"));
-		_tprintf(TEXT("         \t\tƒtƒ@ƒCƒ‹–¼‚Ìw’è‚ª–³‚¢ê‡‚Íƒ‰ƒCƒ“Às‚ğs‚¤\n"));
+		_tprintf(TEXT("  file.pg0\t\tå®Ÿè¡Œã™ã‚‹ã‚¹ã‚¯ãƒªãƒ—ãƒˆãƒ•ã‚¡ã‚¤ãƒ«\n"));
+		_tprintf(TEXT("         \t\tãƒ•ã‚¡ã‚¤ãƒ«åã®æŒ‡å®šãŒç„¡ã„å ´åˆã¯ãƒ©ã‚¤ãƒ³å®Ÿè¡Œã‚’è¡Œã†\n"));
 		_tprintf(TEXT("\n"));
-		_tprintf(TEXT("  arg1\t\t\tƒXƒNƒŠƒvƒg‚É“n‚·ˆø”\n"));
-		_tprintf(TEXT("         \t\targv‚Åˆø”‚Ì”z—ñAargc‚Åˆø”‚Ì”\n"));
+		_tprintf(TEXT("  arg1\t\t\tã‚¹ã‚¯ãƒªãƒ—ãƒˆã«æ¸¡ã™å¼•æ•°\n"));
+		_tprintf(TEXT("         \t\targvã§å¼•æ•°ã®é…åˆ—ã€argcã§å¼•æ•°ã®æ•°\n"));
 		_tprintf(TEXT("\n"));
-		_tprintf(TEXT("  I—¹ƒR[ƒh\t\t0: ³íI—¹  1: ƒGƒ‰[  2: ÀsŠÔAƒXƒeƒbƒv”‚ÌãŒÀ‚Å’â~\n"));
+		_tprintf(TEXT("  çµ‚äº†ã‚³ãƒ¼ãƒ‰\t\t0: æ­£å¸¸çµ‚äº†  1: ã‚¨ãƒ©ãƒ¼  2: å®Ÿè¡Œæ™‚é–“ã€ã‚¹ãƒ†ãƒƒãƒ—æ•°ã®ä¸Šé™ã§åœæ­¢\n"));
 		_tprintf(TEXT("\n"));
-		_tprintf(TEXT("  ‘€ì‚Ìƒtƒ@ƒCƒ‹\twait ms / key name [ms] / keydown name / keyup name /\n"));
+		_tprintf(TEXT("  æ“ä½œã®ãƒ•ã‚¡ã‚¤ãƒ«\twait ms / key name [ms] / keydown name / keyup name /\n"));
 		_tprintf(TEXT("         \t\ttap x y / press x y ms / drag x1 y1 x2 y2 [ms] / move x y /\n"));
-		_tprintf(TEXT("         \t\tscreen file.png (startScreen() ‚ªŒÄ‚Î‚ê‚Ä‚©‚çn‚Ü‚é)\n"));
+		_tprintf(TEXT("         \t\tscreen file.png (startScreen() ãŒå‘¼ã°ã‚Œã¦ã‹ã‚‰å§‹ã¾ã‚‹)\n"));
 	} else {
 		_tprintf(TEXT("  -p\t\t\tPG0 Mode\n"));
 		_tprintf(TEXT("  -s\t\t\tStrict\n"));
@@ -1140,7 +1140,7 @@ static void ShowHelp(void)
 }
 
 /*
- * ShowVersion - ƒo[ƒWƒ‡ƒ“‚Ì•\¦
+ * ShowVersion - ãƒãƒ¼ã‚¸ãƒ§ãƒ³ã®è¡¨ç¤º
  */
 static void ShowVersion(void)
 {
@@ -1169,7 +1169,7 @@ static void ShowVersion(void)
 }
 
 /*
- * ExecFile - ƒXƒNƒŠƒvƒgƒtƒ@ƒCƒ‹‚Ì\•¶ƒ`ƒFƒbƒNAÀs
+ * ExecFile - ã‚¹ã‚¯ãƒªãƒ—ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ã®æ§‹æ–‡ãƒã‚§ãƒƒã‚¯ã€å®Ÿè¡Œ
  */
 static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 {
@@ -1188,7 +1188,7 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 	GetFilePathName(path, AppDir, fname);
 
 	if (*op_input != TEXT('\0')) {
-		// input() ‚Ì“ü—Í
+		// input() ã®å…¥åŠ›
 		input_text = input_pos = read_file(op_input);
 		if (input_text == NULL) {
 			_ftprintf(stderr, TEXT("%s: cannot read the file: %s\n"), APP_NAME, op_input);
@@ -1203,10 +1203,10 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 		SetEnvironmentVariable(SCREEN_HEADLESS_ENV, TEXT("1"));
 	}
 
-	//‰Šú‰»
+	//åˆæœŸåŒ–
 	InitializeScript();
 
-	//“Ç‚İ‚İ
+	//èª­ã¿è¾¼ã¿
 	ScriptInfo = mem_calloc(sizeof(SCRIPTINFO));
 	if (ScriptInfo == NULL) {
 		return EXIT_CODE_ERROR;
@@ -1216,7 +1216,7 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 	ReadScriptFile(ScriptInfo, AppDir, fname);
 	mode_pg05 = (ScriptInfo->extension == FALSE) ? FALSE : TRUE;
 	if (engine_error_count > 0 || ScriptInfo->prep_error == TRUE || ScriptInfo->buf == NULL) {
-		// \•¶ƒGƒ‰[
+		// æ§‹æ–‡ã‚¨ãƒ©ãƒ¼
 		if (op_json == TRUE) {
 			if (op_check == TRUE) {
 				write_check_result(FALSE);
@@ -1231,7 +1231,7 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 		return EXIT_CODE_ERROR;
 	}
 	if (op_check == TRUE) {
-		// \•¶ƒ`ƒFƒbƒN‚Ì‚İ
+		// æ§‹æ–‡ãƒã‚§ãƒƒã‚¯ã®ã¿
 		if (op_json == TRUE) {
 			write_check_result(TRUE);
 		}
@@ -1242,7 +1242,7 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 		return EXIT_CODE_OK;
 	}
 
-	//ˆø”
+	//å¼•æ•°
 	if (argc > 0) {
 		// argv
 		pvi = AllocValue();
@@ -1267,7 +1267,7 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 		pvi->next->v->type = TYPE_INTEGER;
 	}
 
-	// Às‚Ì§ŒÀ‚Æ‰æ–Ê‚Ì‘€ì
+	// å®Ÿè¡Œã®åˆ¶é™ã¨ç”»é¢ã®æ“ä½œ
 	exec_phase = TRUE;
 	start_tick = GetTickCount();
 	if (op_json == TRUE || op_timeout > 0 || op_max_steps > 0) {
@@ -1281,7 +1281,7 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 		hWatchdog = CreateThread(NULL, 0, watchdog_thread, NULL, 0, &thId);
 	}
 
-	// Às (ƒGƒ‰[‚Å~‚Ü‚Á‚½ê‡‚à•Ï”‚ğæ‚èo‚¹‚é‚æ‚¤‚ÉAExecScript ‚ğg‚í‚¸‚ÉÀsî•ñ‚ğ•Û‚·‚é)
+	// å®Ÿè¡Œ (ã‚¨ãƒ©ãƒ¼ã§æ­¢ã¾ã£ãŸå ´åˆã‚‚å¤‰æ•°ã‚’å–ã‚Šå‡ºã›ã‚‹ã‚ˆã†ã«ã€ExecScript ã‚’ä½¿ã‚ãšã«å®Ÿè¡Œæƒ…å ±ã‚’ä¿æŒã™ã‚‹)
 	ei = mem_calloc(sizeof(EXECINFO));
 	if (ei == NULL) {
 		return EXIT_CODE_ERROR;
@@ -1296,13 +1296,13 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 	}
 	ScriptInfo->ei = ei;
 	if (ret == RET_ERROR || engine_error_count > 0) {
-		// ƒGƒ‰[‚ğo‚µ‚Ä‚àÀs‚ª‘±‚­ê‡‚ª‚ ‚é (ŠÖ”‚Ìˆø”‚Ì•s‘«‚È‚Ç) ‚½‚ßAƒGƒ‰[‚Ì—L–³‚Å‚à”»’è‚·‚é
+		// ã‚¨ãƒ©ãƒ¼ã‚’å‡ºã—ã¦ã‚‚å®Ÿè¡ŒãŒç¶šãå ´åˆãŒã‚ã‚‹ (é–¢æ•°ã®å¼•æ•°ã®ä¸è¶³ãªã©) ãŸã‚ã€ã‚¨ãƒ©ãƒ¼ã®æœ‰ç„¡ã§ã‚‚åˆ¤å®šã™ã‚‹
 		status = RUN_ERROR;
 	} else if (stop_status != RUN_OK) {
 		status = stop_status;
 	}
 
-	// ‰æ–Ê‚Ì‘€ì‚ğ~‚ß‚ÄAI—¹‚Ì‰æ–Ê‚ğ•Û‘¶‚·‚é
+	// ç”»é¢ã®æ“ä½œã‚’æ­¢ã‚ã¦ã€çµ‚äº†æ™‚ã®ç”»é¢ã‚’ä¿å­˜ã™ã‚‹
 	if (hDone != NULL) {
 		SetEvent(hDone);
 	}
@@ -1314,7 +1314,7 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 		screen_save(op_screenshot);
 	}
 
-	// Œ‹‰Ê‚Ìo—Í (‹­§I—¹‚Æ“¯‚Éo—Í‚µ‚È‚¢)
+	// çµæœã®å‡ºåŠ› (å¼·åˆ¶çµ‚äº†ã¨åŒæ™‚ã«å‡ºåŠ›ã—ãªã„)
 	EnterCriticalSection(&cs);
 	finished = TRUE;
 	LeaveCriticalSection(&cs);
@@ -1346,7 +1346,7 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 }
 
 /*
- * option_value - "--name=value" ‚Ì’l (–¼‘O‚ªˆá‚¤ê‡‚Í NULL)
+ * option_value - "--name=value" ã®å€¤ (åå‰ãŒé•ã†å ´åˆã¯ NULL)
  */
 static TCHAR *option_value(TCHAR *arg, const TCHAR *name)
 {
@@ -1359,7 +1359,7 @@ static TCHAR *option_value(TCHAR *arg, const TCHAR *name)
 }
 
 /*
- * option_number - ƒIƒvƒVƒ‡ƒ“‚Ì”’l (0 ˆÈã‚Ì®”)
+ * option_number - ã‚ªãƒ—ã‚·ãƒ§ãƒ³ã®æ•°å€¤ (0 ä»¥ä¸Šã®æ•´æ•°)
  */
 static BOOL option_number(const TCHAR *str, unsigned __int64 *num)
 {
@@ -1379,7 +1379,7 @@ static BOOL option_number(const TCHAR *str, unsigned __int64 *num)
 }
 
 /*
- * option_path - ƒIƒvƒVƒ‡ƒ“‚Ìƒtƒ@ƒCƒ‹–¼‚ğƒtƒ‹ƒpƒX‚É‚·‚é
+ * option_path - ã‚ªãƒ—ã‚·ãƒ§ãƒ³ã®ãƒ•ã‚¡ã‚¤ãƒ«åã‚’ãƒ•ãƒ«ãƒ‘ã‚¹ã«ã™ã‚‹
  */
 static BOOL option_path(const TCHAR *str, TCHAR *path)
 {
@@ -1393,7 +1393,7 @@ static BOOL option_path(const TCHAR *str, TCHAR *path)
 }
 
 /*
- * is_option_letters - 1 •¶š‚ÌƒIƒvƒVƒ‡ƒ“‚ğ•À‚×‚½‚à‚Ì ("/psx", "-cj" ‚È‚Ç)
+ * is_option_letters - 1 æ–‡å­—ã®ã‚ªãƒ—ã‚·ãƒ§ãƒ³ã‚’ä¸¦ã¹ãŸã‚‚ã® ("/psx", "-cj" ãªã©)
  */
 static BOOL is_option_letters(const TCHAR *arg)
 {
@@ -1420,7 +1420,7 @@ static BOOL is_option_letters(const TCHAR *arg)
 }
 
 /*
- * _tmain - ƒƒCƒ“
+ * _tmain - ãƒ¡ã‚¤ãƒ³
  */
 int _tmain(int argc, TCHAR **argv)
 {
@@ -1438,9 +1438,9 @@ int _tmain(int argc, TCHAR **argv)
 
 	for (i = 1; i < argc; i++) {
 		if (*(argv[i]) == TEXT('-') && *(argv[i] + 1) == TEXT('-')) {
-			// –¼‘O‚ÌƒIƒvƒVƒ‡ƒ“
+			// åå‰ã®ã‚ªãƒ—ã‚·ãƒ§ãƒ³
 			if (*(argv[i] + 2) == TEXT('\0')) {
-				// ˆÈ~‚ÍƒIƒvƒVƒ‡ƒ“‚Æ‚µ‚Äˆµ‚í‚È‚¢
+				// ä»¥é™ã¯ã‚ªãƒ—ã‚·ãƒ§ãƒ³ã¨ã—ã¦æ‰±ã‚ãªã„
 				i++;
 				break;
 			} else if (lstrcmp(argv[i], TEXT("--help")) == 0) {
@@ -1516,7 +1516,7 @@ int _tmain(int argc, TCHAR **argv)
 		}
 	}
 
-	// UTF-8 ‚Å‚Ì“üo—Í (JSON ‚Íí‚É UTF-8)
+	// UTF-8 ã§ã®å…¥å‡ºåŠ› (JSON ã¯å¸¸ã« UTF-8)
 	if (op_utf8 == TRUE || op_json == TRUE) {
 		if (GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &mode) == 0) {
 			_setmode(_fileno(stdin), _O_U8TEXT);
@@ -1539,12 +1539,12 @@ int _tmain(int argc, TCHAR **argv)
 
 	if (argc <= i) {
 		if (op_check == TRUE || op_json == TRUE) {
-			// \•¶ƒ`ƒFƒbƒN‚Æ JSON o—Í‚É‚ÍƒXƒNƒŠƒvƒgƒtƒ@ƒCƒ‹‚ª•K—v
+			// æ§‹æ–‡ãƒã‚§ãƒƒã‚¯ã¨ JSON å‡ºåŠ›ã«ã¯ã‚¹ã‚¯ãƒªãƒ—ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ãŒå¿…è¦
 			_ftprintf(stderr, TEXT("%s: a script file is required\n"), APP_NAME);
 			DeleteCriticalSection(&cs);
 			return EXIT_CODE_ERROR;
 		}
-		//1sÀsƒ‚[ƒh
+		//1è¡Œå®Ÿè¡Œãƒ¢ãƒ¼ãƒ‰
 		InitializeScript();
 		LineExecLoop();
 		EndScript();

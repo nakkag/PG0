@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * variable_view.c
@@ -23,16 +23,16 @@
 #include "frame.h"
 
 /* Define */
-/* ƒzƒC[ƒ‹ƒƒbƒZ[ƒW */
+/* ãƒ›ã‚¤ãƒ¼ãƒ«ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ */
 #ifndef WM_MOUSEWHEEL
 #define WM_MOUSEWHEEL			0x020A
 #endif
-// XPƒe[ƒ}•ÏX’Ê’m
+// XPãƒ†ãƒ¼ãƒå¤‰æ›´é€šçŸ¥
 #ifndef WM_THEMECHANGED
 #define WM_THEMECHANGED			0x031A
 #endif
 
-// ƒ^ƒCƒ}[ID
+// ã‚¿ã‚¤ãƒãƒ¼ID
 #define TIMER_SEP				1
 
 /* Global Variables */
@@ -69,7 +69,7 @@ static void ShowSelectValueViewInfo(HWND hWnd, VARIABLE_BUFFER *bf);
 static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 
 /*
- * CreateViewFont - ƒtƒHƒ“ƒg‚ğì¬‚·‚é
+ * CreateViewFont - ãƒ•ã‚©ãƒ³ãƒˆã‚’ä½œæˆã™ã‚‹
  */
 static HFONT CreateViewFont(const HDC hdc, const VARIABLE_BUFFER *bf)
 {
@@ -77,7 +77,7 @@ static HFONT CreateViewFont(const HDC hdc, const VARIABLE_BUFFER *bf)
 }
 
 /*
- * SetScrollBar - ƒXƒNƒ[ƒ‹ƒo[‚Ìİ’è
+ * SetScrollBar - ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼ã®è¨­å®š
  */
 static void SetScrollBar(HWND hWnd, VARIABLE_BUFFER *bf)
 {
@@ -86,7 +86,7 @@ static void SetScrollBar(HWND hWnd, VARIABLE_BUFFER *bf)
 
 	GetClientRect(hWnd, &rect);
 
-	// ‰¡ƒXƒNƒ[ƒ‹ƒo[
+	// æ¨ªã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼
 	if (rect.right < bf->draw_width) {
 		EnableScrollBar(hWnd, SB_HORZ, ESB_ENABLE_BOTH);
 
@@ -112,7 +112,7 @@ static void SetScrollBar(HWND hWnd, VARIABLE_BUFFER *bf)
 		SetScrollInfo(hWnd, SB_HORZ, &si, TRUE);
 	}
 
-	// cƒXƒNƒ[ƒ‹ƒo[
+	// ç¸¦ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼
 	if(((rect.bottom - bf->header_height) / bf->FontHeight) < bf->view_line){
 		EnableScrollBar(hWnd, SB_VERT, ESB_ENABLE_BOTH);
 
@@ -140,14 +140,14 @@ static void SetScrollBar(HWND hWnd, VARIABLE_BUFFER *bf)
 }
 
 /*
- * Variable2Clipboard - •Ï”–¼‚Æ’l‚ğƒNƒŠƒbƒvƒ{[ƒh‚Éİ’è
+ * Variable2Clipboard - å¤‰æ•°åã¨å€¤ã‚’ã‚¯ãƒªãƒƒãƒ—ãƒœãƒ¼ãƒ‰ã«è¨­å®š
  */
 static BOOL Variable2Clipboard(const HWND hWnd, const VALUE_VIEW_INFO *vvi)
 {
 	HANDLE hMem;
 	TCHAR *buf;
 
-	//ƒNƒŠƒbƒvƒ{[ƒh‚ğŠJ‚­
+	//ã‚¯ãƒªãƒƒãƒ—ãƒœãƒ¼ãƒ‰ã‚’é–‹ã
 	if(OpenClipboard(hWnd) == FALSE){
 		return FALSE;
 	}
@@ -176,7 +176,7 @@ static BOOL Variable2Clipboard(const HWND hWnd, const VALUE_VIEW_INFO *vvi)
 }
 
 /*
- * createVariableName - ƒCƒ“ƒfƒ“ƒg•t‚Ì•Ï”–¼‚ğì¬
+ * createVariableName - ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆä»˜ã®å¤‰æ•°åã‚’ä½œæˆ
  */
 static TCHAR *createVariableName(VALUE_VIEW_INFO *vvi)
 {
@@ -190,7 +190,7 @@ static TCHAR *createVariableName(VALUE_VIEW_INFO *vvi)
 }
 
 /*
- * getNameMaxWidth - •Ï”–¼‚Ì•`‰æ’·‚³æ“¾
+ * getNameMaxWidth - å¤‰æ•°åã®æç”»é•·ã•å–å¾—
  */
 static int _getNameMaxWidth(HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *vvi, int count)
 {
@@ -233,7 +233,7 @@ static int getNameMaxWidth(HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *vvi, i
 }
 
 /*
- * getDrawMaxWidth - 1s‚Ì•`‰æ’·‚³æ“¾
+ * getDrawMaxWidth - 1è¡Œã®æç”»é•·ã•å–å¾—
  */
 static int _getDrawMaxWidth(HDC mdc, VARIABLE_BUFFER* bf, VALUE_VIEW_INFO* vvi, int count)
 {
@@ -272,7 +272,7 @@ static int getDrawMaxWidth(HDC mdc, VARIABLE_BUFFER *bf)
 }
 
 /*
- * getTreeIconRect - ƒcƒŠ[ŠJ•ÂƒAƒCƒRƒ“‚ÌˆÊ’u‚ğæ“¾
+ * getTreeIconRect - ãƒ„ãƒªãƒ¼é–‹é–‰ã‚¢ã‚¤ã‚³ãƒ³ã®ä½ç½®ã‚’å–å¾—
  */
 static RECT getTreeIconRect(HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *vvi)
 {
@@ -306,7 +306,7 @@ static RECT getTreeIconRect(HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *vvi)
 }
 
 /*
- * DrawHeader - ƒwƒbƒ_[•`‰æ
+ * DrawHeader - ãƒ˜ãƒƒãƒ€ãƒ¼æç”»
  */
 static void DrawHeader(HDC mdc, VARIABLE_BUFFER *bf)
 {
@@ -335,7 +335,7 @@ static void DrawHeader(HDC mdc, VARIABLE_BUFFER *bf)
 }
 
 /*
- * DrawSeparator - ‹«ŠEü‚Ì•`‰æ
+ * DrawSeparator - å¢ƒç•Œç·šã®æç”»
  */
 static void DrawSeparator(HDC mdc, VARIABLE_BUFFER *bf, int height)
 {
@@ -353,7 +353,7 @@ static void DrawSeparator(HDC mdc, VARIABLE_BUFFER *bf, int height)
 }
 
 /*
- * DrawTreeIcon - ƒcƒŠ[ŠJ•ÂƒAƒCƒRƒ“‚Ì•`‰æ
+ * DrawTreeIcon - ãƒ„ãƒªãƒ¼é–‹é–‰ã‚¢ã‚¤ã‚³ãƒ³ã®æç”»
  */
 static void DrawTreeIcon(HWND hWnd, HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *vvi, int top)
 {
@@ -401,7 +401,7 @@ static void DrawTreeIcon(HWND hWnd, HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INF
 }
 
 /*
- * _DrawLine - 1s•`‰æ
+ * _DrawLine - 1è¡Œæç”»
  */
 static void _DrawLine(HWND hWnd, HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *vvi, int i)
 {
@@ -426,7 +426,7 @@ static void _DrawLine(HWND hWnd, HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *
 		FillRect(mdc, &trect, hBrush);
 		DeleteObject(hBrush);
 	}
-	// •Ï”–¼
+	// å¤‰æ•°å
 	p = createVariableName(vvi);
 
 	offset = bf->LeftMargin - (bf->pos_x * bf->CharWidth);
@@ -449,7 +449,7 @@ static void _DrawLine(HWND hWnd, HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *
 		DrawTreeIcon(hWnd, mdc, bf, vvi, drect.top);
 	}
 
-	// ’l
+	// å€¤
 	offset = bf->sep_size + bf->CharWidth - (bf->pos_x * bf->CharWidth);
 	p = vvi->buf;
 	drect.left = offset;
@@ -474,7 +474,7 @@ static void _DrawLine(HWND hWnd, HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *
 }
 
 /*
- * DrawLine - 1s•`‰æ
+ * DrawLine - 1è¡Œæç”»
  */
 static BOOL DrawLine(HWND hWnd, HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *vvi, int count, int index)
 {
@@ -494,7 +494,7 @@ static BOOL DrawLine(HWND hWnd, HDC mdc, VARIABLE_BUFFER *bf, VALUE_VIEW_INFO *v
 }
 
 /*
- * initValueList - •Ï”ƒŠƒXƒg‚Ì‰Šú‰»
+ * initValueList - å¤‰æ•°ãƒªã‚¹ãƒˆã®åˆæœŸåŒ–
  */
 static void initValueList(VALUE_VIEW_INFO *vvi, int vvi_count)
 {
@@ -509,7 +509,7 @@ static void initValueList(VALUE_VIEW_INFO *vvi, int vvi_count)
 }
 
 /*
- * findValueList - •Ï”ƒŠƒXƒg‚©‚çƒIƒŠƒWƒiƒ‹•Ï”‚Æ“¯ˆê‚Ì•Ï”‚ğŒŸõ
+ * findValueList - å¤‰æ•°ãƒªã‚¹ãƒˆã‹ã‚‰ã‚ªãƒªã‚¸ãƒŠãƒ«å¤‰æ•°ã¨åŒä¸€ã®å¤‰æ•°ã‚’æ¤œç´¢
  */
 static int findValueList(VALUEINFO *vi, VALUE_VIEW_INFO *vvi, int vvi_count)
 {
@@ -523,7 +523,7 @@ static int findValueList(VALUEINFO *vi, VALUE_VIEW_INFO *vvi, int vvi_count)
 }
 
 /*
- * deselectValueList - •Ï”ƒŠƒXƒg‚Ì‘I‘ğ‰ğœ
+ * deselectValueList - å¤‰æ•°ãƒªã‚¹ãƒˆã®é¸æŠè§£é™¤
  */
 static void deselectValueList(VALUE_VIEW_INFO *vvi, int vvi_count)
 {
@@ -537,7 +537,7 @@ static void deselectValueList(VALUE_VIEW_INFO *vvi, int vvi_count)
 }
 
 /*
- * trimValueList - •Ï”ƒŠƒXƒg‚Ì®Œ`
+ * trimValueList - å¤‰æ•°ãƒªã‚¹ãƒˆã®æ•´å½¢
  */
 static void trimValueList(VALUE_VIEW_INFO *vvi, int *count)
 {
@@ -563,7 +563,7 @@ static void trimValueList(VALUE_VIEW_INFO *vvi, int *count)
 	}
 	for (i = 0; i < *count; i++) {
 		if (vvi[i].name == NULL) {
-			// ”z—ñ‚Ìê‡‚Í–¼‘O‚ğƒCƒ“ƒfƒbƒNƒX‚Æ‚·‚é
+			// é…åˆ—ã®å ´åˆã¯åå‰ã‚’ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã¨ã™ã‚‹
 			TCHAR tmp[BUF_SIZE];
 			wsprintf(tmp, TEXT("[%d]"), i);
 			vvi[i].name = (TCHAR *)mem_alloc(sizeof(TCHAR) * (lstrlen(tmp) + 1));
@@ -575,7 +575,7 @@ static void trimValueList(VALUE_VIEW_INFO *vvi, int *count)
 }
 
 /*
- * getValueCount - •Ï”‚Ì”‚ğæ“¾
+ * getValueCount - å¤‰æ•°ã®æ•°ã‚’å–å¾—
  */
 static int getValueCount(VALUEINFO *vi)
 {
@@ -587,17 +587,17 @@ static int getValueCount(VALUEINFO *vi)
 }
 
 /*
- * setValueList - •Ï”ƒŠƒXƒg‚Ìì¬
+ * setValueList - å¤‰æ•°ãƒªã‚¹ãƒˆã®ä½œæˆ
  */
 static void setValueList(VALUEINFO *vi, VALUE_VIEW_INFO *vvi, int *vvi_count)
 {
 	for(; vi != NULL; vi = vi->next){
 		TCHAR *name;
 		TCHAR *buf;
-		// ‘O‰ñ‚Ì•Ï”‚ğŒŸõ
+		// å‰å›ã®å¤‰æ•°ã‚’æ¤œç´¢
 		int index = findValueList(vi, vvi, *vvi_count);
 		if (index == -1) {
-			// V‹K•Ï”
+			// æ–°è¦å¤‰æ•°
 			index = *vvi_count;
 			(*vvi_count)++;
 			ZeroMemory(vvi + index, sizeof(VALUE_VIEW_INFO));
@@ -612,7 +612,7 @@ static void setValueList(VALUEINFO *vi, VALUE_VIEW_INFO *vvi, int *vvi_count)
 			}
 		}
 		vvi[index].valid = TRUE;
-		// •Ï”‚ÌƒRƒs[
+		// å¤‰æ•°ã®ã‚³ãƒ”ãƒ¼
 		vvi[index].vi = CopyValue(vi);
 		if (vvi[index].vi == NULL) {
 			return;
@@ -624,7 +624,7 @@ static void setValueList(VALUEINFO *vi, VALUE_VIEW_INFO *vvi, int *vvi_count)
 			name = vvi[index].vi->name;
 		}
 		vvi[index].name = alloc_copy(name);
-		// •Ï”“à—e‚Ìì¬
+		// å¤‰æ•°å†…å®¹ã®ä½œæˆ
 		if (vvi[index].vi->v->type == TYPE_ARRAY) {
 			int cnt;
 			int size = ArrayToStringSize(vvi[index].vi->v->u.array, hex_mode);
@@ -677,7 +677,7 @@ static void setValueList(VALUEINFO *vi, VALUE_VIEW_INFO *vvi, int *vvi_count)
 			buf[BUF_SIZE + 4] = TEXT('\0');
 		}
 		if (buf != NULL && vvi[index].buf != NULL && lstrcmp(vvi[index].buf, buf) != 0) {
-			// ‘O‰ñ‚©‚ç•Ï‰»‚ ‚è
+			// å‰å›ã‹ã‚‰å¤‰åŒ–ã‚ã‚Š
 			vvi[index].change = TRUE;
 		}
 		mem_free(&(vvi[index].buf));
@@ -686,7 +686,7 @@ static void setValueList(VALUEINFO *vi, VALUE_VIEW_INFO *vvi, int *vvi_count)
 }
 
 /*
- * listValueinfo - •Ï”‚ğ”z—ñ‚ÉƒRƒs[
+ * listValueinfo - å¤‰æ•°ã‚’é…åˆ—ã«ã‚³ãƒ”ãƒ¼
  */
 static void listValueinfo(EXECINFO *ei)
 {
@@ -714,7 +714,7 @@ static void listValueinfo(EXECINFO *ei)
 }
 
 /*
- * freeValueinfo - •Ï”ƒŠƒXƒg‚Ì‰ğ•ú
+ * freeValueinfo - å¤‰æ•°ãƒªã‚¹ãƒˆã®è§£æ”¾
  */
 static void freeValueinfo(VALUE_VIEW_INFO *vvi, int count)
 {
@@ -732,7 +732,7 @@ static void freeValueinfo(VALUE_VIEW_INFO *vvi, int count)
 }
 
 /*
- * setValueIndex - •Ï”‚É•\¦—pƒCƒ“ƒfƒbƒNƒX‚ğİ’è
+ * setValueIndex - å¤‰æ•°ã«è¡¨ç¤ºç”¨ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’è¨­å®š
  */
 static void setValueIndex(VALUE_VIEW_INFO *vvi, int count, int *index, int indent)
 {
@@ -748,7 +748,7 @@ static void setValueIndex(VALUE_VIEW_INFO *vvi, int count, int *index, int inden
 }
 
 /*
- * getValueDrawCount - •Ï”‚Ì•\¦”‚ğæ“¾
+ * getValueDrawCount - å¤‰æ•°ã®è¡¨ç¤ºæ•°ã‚’å–å¾—
  */
 static int getValueDrawCount(VALUE_VIEW_INFO *vvi, int count)
 {
@@ -764,7 +764,7 @@ static int getValueDrawCount(VALUE_VIEW_INFO *vvi, int count)
 }
 
 /*
- * indexToValueViewInfo - •\¦ƒCƒ“ƒfƒbƒNƒX‚É‘Î‰‚·‚é•Ï”•\¦î•ñ‚ğæ“¾
+ * indexToValueViewInfo - è¡¨ç¤ºã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã«å¯¾å¿œã™ã‚‹å¤‰æ•°è¡¨ç¤ºæƒ…å ±ã‚’å–å¾—
  */
 static VALUE_VIEW_INFO *indexToValueViewInfo(VALUE_VIEW_INFO *vvi, int count, int index)
 {
@@ -784,7 +784,7 @@ static VALUE_VIEW_INFO *indexToValueViewInfo(VALUE_VIEW_INFO *vvi, int count, in
 }
 
 /*
- * getSelectValueViewInfo - ‘I‘ğ’†‚Ì•Ï”•\¦î•ñ‚ğæ“¾
+ * getSelectValueViewInfo - é¸æŠä¸­ã®å¤‰æ•°è¡¨ç¤ºæƒ…å ±ã‚’å–å¾—
  */
 static VALUE_VIEW_INFO *getSelectValueViewInfo(VALUE_VIEW_INFO *vvi, int count)
 {
@@ -804,7 +804,7 @@ static VALUE_VIEW_INFO *getSelectValueViewInfo(VALUE_VIEW_INFO *vvi, int count)
 }
 
 /*
- * ShowSelectValueViewInfo - ‘I‘ğ’†‚Ì•Ï”•\¦î•ñ‚ğ•\¦ˆÊ’u‚ÉƒXƒNƒ[ƒ‹‚·‚é
+ * ShowSelectValueViewInfo - é¸æŠä¸­ã®å¤‰æ•°è¡¨ç¤ºæƒ…å ±ã‚’è¡¨ç¤ºä½ç½®ã«ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ã™ã‚‹
  */
 static void ShowSelectValueViewInfo(HWND hWnd, VARIABLE_BUFFER *bf)
 {
@@ -828,7 +828,7 @@ static void ShowSelectValueViewInfo(HWND hWnd, VARIABLE_BUFFER *bf)
 }
 
 /*
- * VariableProc - ƒEƒBƒ“ƒhƒEƒvƒƒV[ƒWƒƒ
+ * VariableProc - ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒ—ãƒ­ã‚·ãƒ¼ã‚¸ãƒ£
  */
 static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -1048,14 +1048,14 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 		{
 		case TEXT('C'):
 			if(GetKeyState(VK_CONTROL) < 0){
-				//ƒRƒs[
+				//ã‚³ãƒ”ãƒ¼
 				SendMessage(hWnd, WM_COPY, 0, 0);
 			}
 			break;
 
 		case VK_SPACE:
 			if(GetKeyState(VK_CONTROL) < 0){
-				// ‘I‘ğ‰ğœ
+				// é¸æŠè§£é™¤
 				deselectValueList(vi_list, vi_list_count);
 				InvalidateRect(hWnd, NULL, FALSE);
 				UpdateWindow(hWnd);
@@ -1085,7 +1085,7 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 			break;
 
 		case VK_END:
-			//‘S‘Ì‚Ì––”ö
+			//å…¨ä½“ã®æœ«å°¾
 			SetScrollPos(hWnd, SB_VERT, bf->view_line, TRUE);
 			InvalidateRect(hWnd, NULL, FALSE);
 			UpdateWindow(hWnd);
@@ -1162,7 +1162,7 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 		if (!(apos.x - rect.left - GetSystemMetrics(SM_CXFRAME) + (bf->pos_x * bf->CharWidth) > bf->sep_size - 10 &&
 			apos.x - rect.left - GetSystemMetrics(SM_CXFRAME) + (bf->pos_x * bf->CharWidth) < bf->sep_size + 10)) {
 			if ((apos.y - rect.top - bf->header_height) >= 0) {
-				// s‘I‘ğ
+				// è¡Œé¸æŠ
 				RECT iconRect;
 				int click_line = (apos.y - rect.top - bf->header_height) / bf->FontHeight + bf->pos_y;
 				VALUE_VIEW_INFO *vvi = indexToValueViewInfo(vi_list, vi_list_count, click_line);
@@ -1177,7 +1177,7 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 					bf->draw_width = getDrawMaxWidth(bf->mdc, bf);
 					SetScrollBar(hWnd, bf);
 				} else if (vvi == NULL) {
-					// ‘I‘ğ‰ğœ
+					// é¸æŠè§£é™¤
 					deselectValueList(vi_list, vi_list_count);
 				} else if (vvi->select == TRUE) {
 					if (focus_flag == TRUE) {
@@ -1325,14 +1325,14 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 			if ((bf = (VARIABLE_BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->hTheme == NULL) {
 				return DefWindowProc(hWnd, message, wParam, lParam);
 			}
-			// XP—p‚Ì”wŒi•`‰æ
+			// XPç”¨ã®èƒŒæ™¯æç”»
 			if (_DrawThemeBackground == NULL) {
 				_DrawThemeBackground = GetProcAddress(bf->hModThemes, "DrawThemeBackground");
 			}
 			if (_DrawThemeBackground == NULL) {
 				return DefWindowProc(hWnd, message, wParam, lParam);
 			}
-			// ó‘Ô‚Ìİ’è
+			// çŠ¶æ…‹ã®è¨­å®š
 			if (IsWindowEnabled(hWnd) == 0) {
 				stats = ETS_DISABLED;
 			} else if (GetFocus() == hWnd) {
@@ -1340,7 +1340,7 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 			} else {
 				stats = ETS_NORMAL;
 			}
-			// ƒEƒBƒ“ƒhƒE˜g‚Ì•`‰æ
+			// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦æ ã®æç”»
 			hDC = GetDCEx(hWnd, (HRGN)wParam, DCX_WINDOW | DCX_INTERSECTRGN);
 			if (hDC == NULL) {
 				hDC = GetWindowDC(hWnd);
@@ -1353,7 +1353,7 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 			_DrawThemeBackground(bf->hTheme, hDC, EP_EDITTEXT, stats, &rect, &clip_rect);
 			ReleaseDC(hWnd, hDC);
 
-			// ƒXƒNƒ[ƒ‹ƒo[‚Ì•`‰æ
+			// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼ã®æç”»
 			GetWindowRect(hWnd, (LPRECT)&rect);
 			hrgn = CreateRectRgn(rect.left + GetSystemMetrics(SM_CXEDGE), rect.top + GetSystemMetrics(SM_CYEDGE),
 				rect.right - GetSystemMetrics(SM_CXEDGE), rect.bottom - GetSystemMetrics(SM_CYEDGE));
@@ -1367,7 +1367,7 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 		if ((bf = (VARIABLE_BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->hModThemes == NULL) {
 			break;
 		}
-		// XPƒe[ƒ}‚Ì•ÏX
+		// XPãƒ†ãƒ¼ãƒã®å¤‰æ›´
 		if (bf->hTheme != NULL) {
 			if (_CloseThemeData == NULL) {
 				_CloseThemeData = GetProcAddress(bf->hModThemes, "CloseThemeData");
@@ -1551,12 +1551,12 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 			WORD lang = PRIMARYLANGID(LANGIDFROMLCID(GetThreadLocale()));
 			VALUE_VIEW_INFO *vvi = getSelectValueViewInfo(vi_list, vi_list_count);
 
-			// ƒƒjƒ…[‚Ìì¬
+			// ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã®ä½œæˆ
 			hMenu = CreatePopupMenu();
 			AppendMenu(hMenu, MF_STRING | ((vvi != NULL) ? 0 : MF_GRAYED), WM_COPY,
-				(lang != LANG_JAPANESE) ? TEXT("&Copy") : TEXT("ƒRƒs[(&C)"));
+				(lang != LANG_JAPANESE) ? TEXT("&Copy") : TEXT("ã‚³ãƒ”ãƒ¼(&C)"));
 
-			// ƒƒjƒ…[‚Ì•\¦
+			// ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã®è¡¨ç¤º
 			GetCursorPos((LPPOINT)&apos);
 			i = TrackPopupMenu(hMenu, TPM_TOPALIGN | TPM_RETURNCMD, apos.x, apos.y, 0, hWnd, NULL);
 			DestroyMenu(hMenu);
@@ -1573,7 +1573,7 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 }
 
 /*
- * RegisterVariableWindow - 1ƒNƒ‰ƒX‚Ì“o˜^
+ * RegisterVariableWindow - 1ã‚¯ãƒ©ã‚¹ã®ç™»éŒ²
  */
 BOOL RegisterVariableWindow(HINSTANCE hInstance)
 {

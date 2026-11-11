@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * nEdit.c
@@ -32,11 +32,11 @@
 #define LINE_MAX						32768
 #define TAB_STOP						4
 
-// ƒzƒC[ƒ‹ƒƒbƒZ[ƒW
+// ãƒ›ã‚¤ãƒ¼ãƒ«ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸
 #ifndef WM_MOUSEWHEEL
 #define WM_MOUSEWHEEL					0x020A
 #endif
-// XPƒe[ƒ}•ÏX’Ê’m
+// XPãƒ†ãƒ¼ãƒå¤‰æ›´é€šçŸ¥
 #ifndef WM_THEMECHANGED
 #define WM_THEMECHANGED					0x031A
 #endif
@@ -135,7 +135,7 @@ static void caret_move(const HWND hWnd, BUFFER *bf, const int key);
 static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM wParam, const LPARAM lParam);
 
 /*
- * string_to_clipboard - •¶š—ñ‚ğƒNƒŠƒbƒvƒ{[ƒh‚Éİ’è
+ * string_to_clipboard - æ–‡å­—åˆ—ã‚’ã‚¯ãƒªãƒƒãƒ—ãƒœãƒ¼ãƒ‰ã«è¨­å®š
  */
 static BOOL string_to_clipboard(const HWND hWnd, const TCHAR *st, const TCHAR *en)
 {
@@ -173,7 +173,7 @@ static BOOL string_to_clipboard(const HWND hWnd, const TCHAR *st, const TCHAR *e
 }
 
 /*
- * notify_message - eƒEƒBƒ“ƒhƒE‚É’Ê’m
+ * notify_message - è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
  */
 static void notify_message(const HWND hWnd, const BUFFER *bf, const int code)
 {
@@ -181,7 +181,7 @@ static void notify_message(const HWND hWnd, const BUFFER *bf, const int code)
 }
 
 /*
- * get_edit_rect - •`‰æ—Ìˆæ‚Ìæ“¾
+ * get_edit_rect - æç”»é ˜åŸŸã®å–å¾—
  */
 static BOOL get_edit_rect(const HWND hWnd, const BUFFER *bf, RECT *rect)
 {
@@ -197,7 +197,7 @@ static BOOL get_edit_rect(const HWND hWnd, const BUFFER *bf, RECT *rect)
 }
 
 /*
- * set_scrollbar - ƒXƒNƒ[ƒ‹ƒo[‚Ìİ’è
+ * set_scrollbar - ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼ã®è¨­å®š
  */
 static void set_scrollbar(const HWND hWnd, BUFFER *bf)
 {
@@ -206,7 +206,7 @@ static void set_scrollbar(const HWND hWnd, BUFFER *bf)
 
 	get_edit_rect(hWnd, bf, &rect);
 
-	// ‰¡ƒXƒNƒ[ƒ‹ƒo[
+	// æ¨ªã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼
 	if (bf->wordwrap == FALSE && (rect.right - rect.left) < bf->line_width) {
 		int width = bf->line_width / bf->char_width + 1;
 
@@ -234,7 +234,7 @@ static void set_scrollbar(const HWND hWnd, BUFFER *bf)
 		SetScrollInfo(hWnd, SB_HORZ, &si, TRUE);
 	}
 
-	// cƒXƒNƒ[ƒ‹ƒo[
+	// ç¸¦ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼
 	if (((rect.bottom - rect.top) / bf->font_height) < bf->line_len) {
 		EnableScrollBar(hWnd, SB_VERT, ESB_ENABLE_BOTH);
 
@@ -262,7 +262,7 @@ static void set_scrollbar(const HWND hWnd, BUFFER *bf)
 }
 
 /*
- * show_line - w’ès‚ğ•\¦
+ * show_line - æŒ‡å®šè¡Œã‚’è¡¨ç¤º
  */
 static void show_line(const HWND hWnd, BUFFER *bf, int line, BOOL begin_line)
 {
@@ -316,7 +316,7 @@ static void show_line(const HWND hWnd, BUFFER *bf, int line, BOOL begin_line)
 }
 
 /*
- * ensure_visible - ƒLƒƒƒŒƒbƒgˆÊ’u‚ğ•\¦
+ * ensure_visible - ã‚­ãƒ£ãƒ¬ãƒƒãƒˆä½ç½®ã‚’è¡¨ç¤º
  */
 static void ensure_visible(const HWND hWnd, BUFFER *bf)
 {
@@ -324,7 +324,7 @@ static void ensure_visible(const HWND hWnd, BUFFER *bf)
 }
 
 /*
- * is_lead_byte - ƒ}ƒ‹ƒ`ƒoƒCƒg‚Ìæ“ªƒoƒCƒg‚©ƒ`ƒFƒbƒN
+ * is_lead_byte - ãƒãƒ«ãƒãƒã‚¤ãƒˆã®å…ˆé ­ãƒã‚¤ãƒˆã‹ãƒã‚§ãƒƒã‚¯
  */
 static BOOL is_lead_byte(const BUFFER *bf, TCHAR *p)
 {
@@ -335,7 +335,7 @@ static BOOL is_lead_byte(const BUFFER *bf, TCHAR *p)
 }
 
 /*
- * get_char_extent - •¶š‚Ì•`‰æ•‚Ìæ“¾
+ * get_char_extent - æ–‡å­—ã®æç”»å¹…ã®å–å¾—
  */
 static int get_char_extent(BUFFER *bf, TCHAR *str, int *ret_len)
 {
@@ -369,7 +369,7 @@ static int get_char_extent(BUFFER *bf, TCHAR *str, int *ret_len)
 }
 
 /*
- * char_next - Ÿ‚Ì•¶š‚ğæ“¾
+ * char_next - æ¬¡ã®æ–‡å­—ã‚’å–å¾—
  */
 static TCHAR *char_next(const BUFFER *bf, TCHAR *p)
 {
@@ -388,7 +388,7 @@ static TCHAR *char_next(const BUFFER *bf, TCHAR *p)
 }
 
 /*
- * char_prev - ‘O‚Ì•¶š‚ğæ“¾
+ * char_prev - å‰ã®æ–‡å­—ã‚’å–å¾—
  */
 static TCHAR *char_prev(const BUFFER *bf, TCHAR *p)
 {
@@ -407,7 +407,7 @@ static TCHAR *char_prev(const BUFFER *bf, TCHAR *p)
 }
 
 /*
- * index_to_char - •¶šƒCƒ“ƒfƒbƒNƒX‚©‚ç•¶šˆÊ’u‚ğæ“¾
+ * index_to_char - æ–‡å­—ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‹ã‚‰æ–‡å­—ä½ç½®ã‚’å–å¾—
  */
 static TCHAR *index_to_char(const BUFFER *bf, const DWORD index)
 {
@@ -428,7 +428,7 @@ static TCHAR *index_to_char(const BUFFER *bf, const DWORD index)
 }
 
 /*
- * char_to_index - •¶šˆÊ’u‚©‚ç•¶šƒCƒ“ƒfƒbƒNƒX‚ğæ“¾
+ * char_to_index - æ–‡å­—ä½ç½®ã‹ã‚‰æ–‡å­—ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’å–å¾—
  */
 static DWORD char_to_index(const BUFFER *bf, const TCHAR *p)
 {
@@ -449,7 +449,7 @@ static DWORD char_to_index(const BUFFER *bf, const TCHAR *p)
 }
 
 /*
- * index_to_line - •¶šƒCƒ“ƒfƒbƒNƒX‚©‚çsˆÊ’u‚ğæ“¾
+ * index_to_line - æ–‡å­—ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‹ã‚‰è¡Œä½ç½®ã‚’å–å¾—
  */
 static int index_to_line(const BUFFER *bf, const DWORD index)
 {
@@ -478,7 +478,7 @@ static int index_to_line(const BUFFER *bf, const DWORD index)
 }
 
 /*
- * line_alloc - sî•ñ‚ÌŠm•Û
+ * line_alloc - è¡Œæƒ…å ±ã®ç¢ºä¿
  */
 static BOOL line_alloc(BUFFER *bf, const int i, const int size)
 {
@@ -497,14 +497,14 @@ static BOOL line_alloc(BUFFER *bf, const int i, const int size)
 }
 
 /*
- * line_move - sî•ñ‚ÌˆÚ“®
+ * line_move - è¡Œæƒ…å ±ã®ç§»å‹•
  */
 static BOOL line_move(BUFFER *bf, const int i, const int len)
 {
 	int *ln;
 
 	if (bf->line_len + len + 1 > bf->line_size) {
-		// ’Ç‰Á
+		// è¿½åŠ 
 		bf->line_size = bf->line_len + len + 1 + RESERVE_LINE;
 		if ((ln = mem_alloc(sizeof(int) * bf->line_size)) == NULL) {
 			return FALSE;
@@ -519,7 +519,7 @@ static BOOL line_move(BUFFER *bf, const int i, const int len)
 	bf->line_len += len;
 
 	if (bf->line_len + 1 < bf->line_size - RESERVE_LINE) {
-		// ‰ğ•ú
+		// è§£æ”¾
 		bf->line_size = bf->line_len + 1 + RESERVE_LINE;
 		if ((ln = mem_alloc(sizeof(int) * bf->line_size)) == NULL) {
 			return FALSE;
@@ -532,7 +532,7 @@ static BOOL line_move(BUFFER *bf, const int i, const int len)
 }
 
 /*
- * line_get - s“ªƒCƒ“ƒfƒbƒNƒX‚Ìæ“¾
+ * line_get - è¡Œé ­ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã®å–å¾—
  */
 static DWORD line_get(const BUFFER *bf, const int lindex)
 {
@@ -543,7 +543,7 @@ static DWORD line_get(const BUFFER *bf, const int lindex)
 }
 
 /*
- * line_set - s“ªƒCƒ“ƒfƒbƒNƒX‚ğİ’è
+ * line_set - è¡Œé ­ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’è¨­å®š
  */
 static void line_set(BUFFER *bf, const int lindex, const DWORD len)
 {
@@ -555,7 +555,7 @@ static void line_set(BUFFER *bf, const int lindex, const DWORD len)
 }
 
 /*
- * line_flush - sî•ñ‚Ì”½‰f
+ * line_flush - è¡Œæƒ…å ±ã®åæ˜ 
  */
 static void line_flush(BUFFER *bf)
 {
@@ -569,7 +569,7 @@ static void line_flush(BUFFER *bf)
 }
 
 /*
- * line_add_length - sî•ñ‚É•¶š”‚ğ’Ç‰Á
+ * line_add_length - è¡Œæƒ…å ±ã«æ–‡å­—æ•°ã‚’è¿½åŠ 
  */
 static void line_add_length(BUFFER *bf, const int index, const int len)
 {
@@ -585,7 +585,7 @@ static void line_add_length(BUFFER *bf, const int index, const int len)
 }
 
 /*
- * line_get_length - s‚Ì’·‚³‚ğæ“¾
+ * line_get_length - è¡Œã®é•·ã•ã‚’å–å¾—
  */
 static int line_get_length(const BUFFER *bf, const DWORD index)
 {
@@ -599,7 +599,7 @@ static int line_get_length(const BUFFER *bf, const DWORD index)
 }
 
 /*
- * line_get_next_index - Ÿ‚Ìs“ª‚Ì•¶šƒCƒ“ƒfƒbƒNƒX‚ğæ“¾
+ * line_get_next_index - æ¬¡ã®è¡Œé ­ã®æ–‡å­—ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’å–å¾—
  */
 static DWORD line_get_next_index(BUFFER *bf, const DWORD index)
 {
@@ -639,7 +639,7 @@ static DWORD line_get_next_index(BUFFER *bf, const DWORD index)
 			}
 			if ((bf->wordwrap == TRUE && offset + tab > line_size) ||
 				(bf->line_max > 0 && cnt + bf->tab_stop - (cnt % bf->tab_stop) > bf->line_max)) {
-				// Ü‚è•Ô‚µ
+				// æŠ˜ã‚Šè¿”ã—
 				if (bf->line_width < offset + bf->right_margin) {
 					bf->line_width = offset + bf->right_margin;
 				}
@@ -664,7 +664,7 @@ static DWORD line_get_next_index(BUFFER *bf, const DWORD index)
 			}
 			if ((bf->wordwrap == TRUE && offset + width > line_size) ||
 				(bf->line_max > 0 && cnt + 1 > bf->line_max)) {
-				// Ü‚è•Ô‚µ
+				// æŠ˜ã‚Šè¿”ã—
 				if (bf->line_width < offset + bf->right_margin) {
 					bf->line_width = offset + bf->right_margin;
 				}
@@ -683,7 +683,7 @@ static DWORD line_get_next_index(BUFFER *bf, const DWORD index)
 			}
 			else if (*p != TEXT(' ')) {
 				if (word == (DWORD)-1) {
-					// ’PŒê‚ÌŠJnˆÊ’u
+					// å˜èªã®é–‹å§‹ä½ç½®
 					word = i;
 				}
 			}
@@ -700,7 +700,7 @@ static DWORD line_get_next_index(BUFFER *bf, const DWORD index)
 }
 
 /*
- * line_set_info - sî•ñ‚Ìİ’è
+ * line_set_info - è¡Œæƒ…å ±ã®è¨­å®š
  */
 static BOOL line_set_info(const HWND hWnd, BUFFER *bf)
 {
@@ -712,7 +712,7 @@ static BOOL line_set_info(const HWND hWnd, BUFFER *bf)
 		switch (*index_to_char(bf, index)) {
 		case TEXT('\r'):
 		case TEXT('\n'):
-			// s“ª‚ÌƒCƒ“ƒfƒbƒNƒX‚ğİ’è
+			// è¡Œé ­ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’è¨­å®š
 			line_set(bf, i, index + 1);
 			if (++i >= bf->line_size && line_alloc(bf, i, BUF_LEN / 30) == FALSE) {
 				return FALSE;
@@ -721,7 +721,7 @@ static BOOL line_set_info(const HWND hWnd, BUFFER *bf)
 			break;
 
 		default:
-			// s“ª‚ÌƒCƒ“ƒfƒbƒNƒX‚ğİ’è (Ü‚è•Ô‚µ)
+			// è¡Œé ­ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’è¨­å®š (æŠ˜ã‚Šè¿”ã—)
 			line_set(bf, i, index);
 			if (++i >= bf->line_size && line_alloc(bf, i, BUF_LEN / 30) == FALSE) {
 				return FALSE;
@@ -750,7 +750,7 @@ static BOOL line_set_info(const HWND hWnd, BUFFER *bf)
 }
 
 /*
- * line_get_count - ˜_—s”‚Ìæ“¾
+ * line_get_count - è«–ç†è¡Œæ•°ã®å–å¾—
  */
 static int line_get_count(BUFFER *bf, const int lindex)
 {
@@ -760,7 +760,7 @@ static int line_get_count(BUFFER *bf, const int lindex)
 	for (i = lindex + 1; i < bf->line_len; i++) {
 		p = index_to_char(bf, line_get(bf, i) - 1);
 		if (*p == TEXT('\r') || *p == TEXT('\n')) {
-			// ˜_—s‚ÌI’[
+			// è«–ç†è¡Œã®çµ‚ç«¯
 			break;
 		}
 	}
@@ -768,7 +768,7 @@ static int line_get_count(BUFFER *bf, const int lindex)
 }
 
 /*
- * line_set_count - sî•ñ‚Ìİ’è
+ * line_set_count - è¡Œæƒ…å ±ã®è¨­å®š
  */
 static int line_set_count(BUFFER *bf, const int lindex, const int old_cnt, const int line_cnt)
 {
@@ -781,19 +781,19 @@ static int line_set_count(BUFFER *bf, const int lindex, const int old_cnt, const
 	while (1) {
 		index = line_get_next_index(bf, index);
 		if ((i - lindex) >= old_cnt) {
-			// ‘}“üs‚ğˆÚ“®
+			// æŒ¿å…¥è¡Œã‚’ç§»å‹•
 			line_move(bf, i, 1);
 		}
 		p = index_to_char(bf, index);
 		if (*p == TEXT('\r') || *p == TEXT('\n')) {
-			// s“ª‚ÌƒCƒ“ƒfƒbƒNƒX‚ğİ’è
+			// è¡Œé ­ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’è¨­å®š
 			index++;
 			line_set(bf, i++, index);
 			if (++rcnt >= line_cnt) {
 				break;
 			}
 		} else {
-			// s“ª‚ÌƒCƒ“ƒfƒbƒNƒX‚ğİ’è (Ü‚è•Ô‚µ)
+			// è¡Œé ­ã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’è¨­å®š (æŠ˜ã‚Šè¿”ã—)
 			line_set(bf, i++, index);
 			if (index >= BUF_LEN) {
 				break;
@@ -802,21 +802,21 @@ static int line_set_count(BUFFER *bf, const int lindex, const int old_cnt, const
 	}
 
 	if ((i - lindex) < old_cnt) {
-		// sî•ñ‚Ìíœ
+		// è¡Œæƒ…å ±ã®å‰Šé™¤
 		line_move(bf, i + old_cnt - (i - lindex), -(old_cnt - (i - lindex)));
 	}
 	return (i - lindex);
 }
 
 /*
- * line_refresh - w’è”ÍˆÍ•¶š—ñ‚Ì‚ ‚és‚ğÄ•`‰æ‘ÎÛ‚É‚·‚é
+ * line_refresh - æŒ‡å®šç¯„å›²æ–‡å­—åˆ—ã®ã‚ã‚‹è¡Œã‚’å†æç”»å¯¾è±¡ã«ã™ã‚‹
  */
 static void line_refresh(const HWND hWnd, const BUFFER *bf, const DWORD p, const DWORD r)
 {
 	RECT rect;
 	int i, j;
 
-	// •¶šˆÊ’u‚©‚çs‚ÌƒCƒ“ƒfƒbƒNƒX‚ğæ“¾
+	// æ–‡å­—ä½ç½®ã‹ã‚‰è¡Œã®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’å–å¾—
 	i = index_to_line(bf, p);
 	if (p == r) {
 		j = i;
@@ -829,7 +829,7 @@ static void line_refresh(const HWND hWnd, const BUFFER *bf, const DWORD p, const
 	i -= bf->pos_y;
 	j -= bf->pos_y;
 
-	// Ä•`‰æ
+	// å†æç”»
 	get_edit_rect(hWnd, bf, &rect);
 	rect.left -= bf->line_no_width;
 	if (i * bf->font_height > (rect.bottom - rect.top) || j * bf->font_height + bf->font_height < 0) {
@@ -845,7 +845,7 @@ static void line_refresh(const HWND hWnd, const BUFFER *bf, const DWORD p, const
 }
 
 /*
- * undo_alloc - UNDO‚ÌŠm•Û
+ * undo_alloc - UNDOã®ç¢ºä¿
  */
 static BOOL undo_alloc(BUFFER *bf)
 {
@@ -864,7 +864,7 @@ static BOOL undo_alloc(BUFFER *bf)
 }
 
 /*
- * undo_free - UNDO‚Ì‰ğ•ú
+ * undo_free - UNDOã®è§£æ”¾
  */
 static void undo_free(BUFFER *bf, const int index)
 {
@@ -877,7 +877,7 @@ static void undo_free(BUFFER *bf, const int index)
 }
 
 /*
- * undo_set - UNDO‚ÌƒZƒbƒg
+ * undo_set - UNDOã®ã‚»ãƒƒãƒˆ
  */
 static BOOL undo_set(BUFFER *bf, const int type, const DWORD index, const DWORD len)
 {
@@ -890,11 +890,11 @@ static BOOL undo_set(BUFFER *bf, const int type, const DWORD index, const DWORD 
 	(bf->undo + bf->undo_len)->len = len;
 	switch (type) {
 	case UNDO_TYPE_INPUT:
-		// “ü—Í
+		// å…¥åŠ›
 		break;
 
 	case UNDO_TYPE_DELETE:
-		// íœ
+		// å‰Šé™¤
 		if (((bf->undo + bf->undo_len)->buf = mem_alloc(sizeof(TCHAR) * len)) == NULL) {
 			return FALSE;
 		}
@@ -906,7 +906,7 @@ static BOOL undo_set(BUFFER *bf, const int type, const DWORD index, const DWORD 
 }
 
 /*
- * undo_exec - UNDO‚ÌÀs
+ * undo_exec - UNDOã®å®Ÿè¡Œ
  */
 static BOOL undo_exec(const HWND hWnd, BUFFER *bf)
 {
@@ -948,7 +948,7 @@ static BOOL undo_exec(const HWND hWnd, BUFFER *bf)
 }
 
 /*
- * redo_exec - REDO‚ÌÀs
+ * redo_exec - REDOã®å®Ÿè¡Œ
  */
 static BOOL redo_exec(const HWND hWnd, BUFFER *bf)
 {
@@ -984,7 +984,7 @@ static BOOL redo_exec(const HWND hWnd, BUFFER *bf)
 }
 
 /*
- * string_init - ‰Šú‰»
+ * string_init - åˆæœŸåŒ–
  */
 static BOOL string_init(BUFFER *bf)
 {
@@ -1030,7 +1030,7 @@ static BOOL string_init(BUFFER *bf)
 }
 
 /*
- * string_set - •¶š—ñ‚Ìİ’è
+ * string_set - æ–‡å­—åˆ—ã®è¨­å®š
  */
 static BOOL string_set(const HWND hWnd, BUFFER *bf, const TCHAR *str, const DWORD len)
 {
@@ -1043,7 +1043,7 @@ static BOOL string_set(const HWND hWnd, BUFFER *bf, const TCHAR *str, const DWOR
 		return FALSE;
 	}
 
-	// •¶š—ñİ’è
+	// æ–‡å­—åˆ—è¨­å®š
 	mem_free(&bf->buf);
 	bf->buf_len = len;
 	bf->buf_size = bf->buf_len + 1 + RESERVE_BUF;
@@ -1053,14 +1053,14 @@ static BOOL string_set(const HWND hWnd, BUFFER *bf, const TCHAR *str, const DWOR
 	}
 	CopyMemory(bf->buf, str, sizeof(TCHAR) * (bf->buf_len + 1));
 	if (bf->lowercase == TRUE) {
-		// ¬•¶š‚É•ÏŠ·
+		// å°æ–‡å­—ã«å¤‰æ›
 		CharLowerBuff(bf->buf, bf->buf_len);
 	} else if (bf->uppercase == TRUE) {
-		// ‘å•¶š‚É•ÏŠ·
+		// å¤§æ–‡å­—ã«å¤‰æ›
 		CharUpperBuff(bf->buf, bf->buf_len);
 	}
 
-	// sî•ñ‚Ìİ’è
+	// è¡Œæƒ…å ±ã®è¨­å®š
 	line_set_info(hWnd, bf);
 	set_scrollbar(hWnd, bf);
 	bf->error_line = -1;
@@ -1071,7 +1071,7 @@ static BOOL string_set(const HWND hWnd, BUFFER *bf, const TCHAR *str, const DWOR
 }
 
 /*
- * string_insert - •¶š—ñ‚Ì’Ç‰Á
+ * string_insert - æ–‡å­—åˆ—ã®è¿½åŠ 
  */
 static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len, const BOOL insert_mode)
 {
@@ -1085,7 +1085,7 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 	int old_pos_x;
 	BOOL sel = FALSE;
 
-	// “ü—Í§ŒÀ (‘}“üƒ‚[ƒh)
+	// å…¥åŠ›åˆ¶é™ (æŒ¿å…¥ãƒ¢ãƒ¼ãƒ‰)
 	if ((insert_mode == TRUE || (bf->cp != bf->sp)) && bf->limit_len != 0 && 
 		(BUF_LEN - ((bf->cp > bf->sp) ? bf->cp - bf->sp : bf->sp - bf->cp)) + ilen > bf->limit_len) {
 		i = bf->limit_len - (BUF_LEN - ((bf->cp > bf->sp) ? bf->cp - bf->sp : bf->sp - bf->cp));
@@ -1098,14 +1098,14 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 				ilen++;
 			}
 		}
-		// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+		// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 		notify_message(hWnd, bf, EN_MAXTEXT);
 		if (ilen <= 0) {
 			return FALSE;
 		}
 	}
 	if (bf->cp != bf->sp) {
-		// ‘I‘ğ•¶š‚Ìíœ
+		// é¸æŠæ–‡å­—ã®å‰Šé™¤
 		string_delete(hWnd, bf, bf->cp, bf->sp);
 		if (bf->cp > bf->sp) {
 			SWAP(bf->cp, bf->sp);
@@ -1116,11 +1116,11 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 	if (bf->dp != NULL) {
 		string_flush(bf, TRUE);
 	}
-	// “ü—Í§ŒÀ (ã‘‚«ƒ‚[ƒh)
+	// å…¥åŠ›åˆ¶é™ (ä¸Šæ›¸ããƒ¢ãƒ¼ãƒ‰)
 	if (insert_mode == FALSE && sel == FALSE && bf->limit_len != 0) {
 		for (i = bf->cp, p = str; i - (int)bf->cp < ilen && (p - str) < ilen; i++, p++){
 			if ((DWORD)i >= BUF_LEN || *index_to_char(bf, i) == TEXT('\r') || *index_to_char(bf, i) == TEXT('\n')) {
-				// •¶––‚Æs––‚Ìê‡‚ÍˆÈ~‚ğ‘}“üƒ‚[ƒh‚Æ“¯‚¶“®ì
+				// æ–‡æœ«ã¨è¡Œæœ«ã®å ´åˆã¯ä»¥é™ã‚’æŒ¿å…¥ãƒ¢ãƒ¼ãƒ‰ã¨åŒã˜å‹•ä½œ
 				if (BUF_LEN + ilen > bf->limit_len) {
 					i = bf->limit_len - BUF_LEN;
 					for (ilen = (p - str); ilen < i; ilen++) {
@@ -1137,10 +1137,10 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 			}
 			if (IS_LEAD_TBYTE((TBYTE)*p) == TRUE && (int)(p - str) < ilen) {
 				if (is_lead_byte(bf, index_to_char(bf, i)) == TRUE) {
-					// 2ƒoƒCƒgƒR[ƒh‚É2ƒoƒCƒg‚Ìã‘‚«
+					// 2ãƒã‚¤ãƒˆã‚³ãƒ¼ãƒ‰ã«2ãƒã‚¤ãƒˆã®ä¸Šæ›¸ã
 					i++;
 				} else if ((BUF_LEN - (i - bf->cp)) + (p - str) + 1 > bf->limit_len) {
-					// 1ƒoƒCƒgƒR[ƒh‚É2ƒoƒCƒg‚ğã‘‚«‚µ‚Ä§ŒÀ‚ğ’´‚¦‚éê‡‚ÍˆÈ~‚ğØÌ‚Ä
+					// 1ãƒã‚¤ãƒˆã‚³ãƒ¼ãƒ‰ã«2ãƒã‚¤ãƒˆã‚’ä¸Šæ›¸ãã—ã¦åˆ¶é™ã‚’è¶…ãˆã‚‹å ´åˆã¯ä»¥é™ã‚’åˆ‡æ¨ã¦
 					ilen = p - str;
 					break;
 				}
@@ -1148,7 +1148,7 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 			}
 		}
 		if (ilen != len) {
-			// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+			// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 			notify_message(hWnd, bf, EN_MAXTEXT);
 		}
 		if (ilen <= 0) {
@@ -1156,7 +1156,7 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 		}
 	}
 
-	// ‰üs”‚Ìæ“¾
+	// æ”¹è¡Œæ•°ã®å–å¾—
 	for (p = str; (p - str) < ilen; p++) {
 		if (*p == TEXT('\r') || *p == TEXT('\n')) {
 			if (*p == TEXT('\r') && *(p + 1) == TEXT('\n')) {
@@ -1165,10 +1165,10 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 			ret_cnt++;
 		}
 	}
-	// ’Ç‰Á‘O‚Ì•\¦s”
+	// è¿½åŠ å‰ã®è¡¨ç¤ºè¡Œæ•°
 	lcnt1 = line_get_count(bf, index_to_line(bf, (bf->ip == NULL) ? bf->cp : ((bf->ip - bf->buf) + bf->input_len)));
 
-	// “ü—Íƒoƒbƒtƒ@‚Ìİ’è
+	// å…¥åŠ›ãƒãƒƒãƒ•ã‚¡ã®è¨­å®š
 	if (bf->input_len + ilen + 1 > bf->input_size) {
 		bf->input_size = bf->input_len + ilen + 1 + RESERVE_INPUT;
 		if ((p = mem_alloc(sizeof(TCHAR) * bf->input_size)) == NULL) {
@@ -1180,10 +1180,10 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 	}
 	CopyMemory(bf->input_buf + bf->input_len, str, sizeof(TCHAR) * ilen);
 	if (bf->lowercase == TRUE) {
-		// ¬•¶š‚É•ÏŠ·
+		// å°æ–‡å­—ã«å¤‰æ›
 		CharLowerBuff(bf->input_buf + bf->input_len, ilen);
 	} else if (bf->uppercase == TRUE) {
-		// ‘å•¶š‚É•ÏŠ·
+		// å¤§æ–‡å­—ã«å¤‰æ›
 		CharUpperBuff(bf->input_buf + bf->input_len, ilen);
 	}
 	bf->input_len += ilen;
@@ -1193,7 +1193,7 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 	bf->cp += ilen;
 	bf->sp = bf->cp;
 
-	// ã‘‚«ƒ‚[ƒh
+	// ä¸Šæ›¸ããƒ¢ãƒ¼ãƒ‰
 	for (p = str, ip_len = 0; sel == FALSE && insert_mode == FALSE && (p - str) < ilen; p++, ip_len++) {
 		if (char_to_index(bf, bf->ip + bf->ip_len + ip_len) >= BUF_LEN ||
 			*(bf->ip + bf->ip_len + ip_len) == TEXT('\r') || *(bf->ip + bf->ip_len + ip_len) == TEXT('\n')) {
@@ -1208,27 +1208,27 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 	}
 	bf->ip_len += ip_len;
 
-	// sî•ñ‚Ìİ’è
+	// è¡Œæƒ…å ±ã®è¨­å®š
 	st = (bf->ip - bf->buf) + (bf->input_len - ilen);
 	i = index_to_line(bf, st) + 1;
 	lcnt2 = (ret_cnt > 0) ? line_set_count(bf, i, 0, ret_cnt) : 0;
 	lcnt2 += line_set_count(bf, i + lcnt2, lcnt1, 0);
 	line_add_length(bf, i + lcnt2, ilen - ip_len);
 
-	// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+	// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 	notify_message(hWnd, bf, EN_UPDATE);
 
 	if (lcnt1 > lcnt2) {
-		// s”Œ¸­
+		// è¡Œæ•°æ¸›å°‘
 		InvalidateRect(hWnd, NULL, FALSE);
 	} else if (ret_cnt > 0 || lcnt1 != lcnt2) {
-		// •¡”s
+		// è¤‡æ•°è¡Œ
 		line_refresh(hWnd, bf, line_get(bf, i - 1), bf->buf_len + bf->input_len);
 	} else if (lcnt2 > 1) {
-		// Ü‚è•Ô‚µ‚ğŠÜ‚ß‚Ä”½‰f
+		// æŠ˜ã‚Šè¿”ã—ã‚’å«ã‚ã¦åæ˜ 
 		line_refresh(hWnd, bf, line_get(bf, i - 1), line_get(bf, i + lcnt2 - 2));
 	} else {
-		// ’Pˆês
+		// å˜ä¸€è¡Œ
 		line_refresh(hWnd, bf, st, st);
 	}
 	old_pos_x = bf->pos_x;
@@ -1244,7 +1244,7 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 		bf->undo_pos = bf->undo_len;
 	}
 	bf->modified = TRUE;
-	// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+	// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 	notify_message(hWnd, bf, EN_CHANGE);
 
 	if (bf->error_line != -1) {
@@ -1256,7 +1256,7 @@ static BOOL string_insert(const HWND hWnd, BUFFER *bf, TCHAR *str, const int len
 }
 
 /*
- * string_delete - •¶š—ñ‚Ìíœ
+ * string_delete - æ–‡å­—åˆ—ã®å‰Šé™¤
  */
 static void string_delete(const HWND hWnd, BUFFER *bf, DWORD st, DWORD en)
 {
@@ -1274,15 +1274,15 @@ static void string_delete(const HWND hWnd, BUFFER *bf, DWORD st, DWORD en)
 		return;
 	}
 
-	// s”æ“¾
+	// è¡Œæ•°å–å¾—
 	ret_cnt = index_to_line(bf, en) - index_to_line(bf, st);
 	lcnt1 = line_get_count(bf, index_to_line(bf, en));
 
-	// íœˆÊ’uİ’è
+	// å‰Šé™¤ä½ç½®è¨­å®š
 	bf->dp = bf->buf + st;
 	bf->del_len += en - st;
 
-	// sî•ñ‚Ìİ’è
+	// è¡Œæƒ…å ±ã®è¨­å®š
 	i = index_to_line(bf, st) + 1;
 	if (ret_cnt > 0) {
 		line_move(bf, i + ret_cnt, -ret_cnt);
@@ -1290,24 +1290,24 @@ static void string_delete(const HWND hWnd, BUFFER *bf, DWORD st, DWORD en)
 	lcnt2 = line_set_count(bf, i, lcnt1, 0);
 	line_add_length(bf, i + lcnt2, st - en);
 
-	// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+	// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 	notify_message(hWnd, bf, EN_UPDATE);
 
 	if (ret_cnt > 0 || lcnt1 != lcnt2) {
-		// •¡”s
+		// è¤‡æ•°è¡Œ
 		InvalidateRect(hWnd, NULL, FALSE);
 	} else if (lcnt2 > 1) {
-		// Ü‚è•Ô‚µ‚ğŠÜ‚ß‚Ä”½‰f
+		// æŠ˜ã‚Šè¿”ã—ã‚’å«ã‚ã¦åæ˜ 
 		line_refresh(hWnd, bf, line_get(bf, i - 1), line_get(bf, i + lcnt2 - 2));
 	} else {
-		// ’Pˆês
+		// å˜ä¸€è¡Œ
 		line_refresh(hWnd, bf, st, en);
 	}
 	if (bf->modified == FALSE) {
 		bf->undo_pos = bf->undo_len;
 	}
 	bf->modified = TRUE;
-	// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+	// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 	notify_message(hWnd, bf, EN_CHANGE);
 
 	if (bf->error_line != -1) {
@@ -1318,7 +1318,7 @@ static void string_delete(const HWND hWnd, BUFFER *bf, DWORD st, DWORD en)
 }
 
 /*
- * string_delete_char - •¶š‚Ìíœ
+ * string_delete_char - æ–‡å­—ã®å‰Šé™¤
  */
 static void string_delete_char(const HWND hWnd, BUFFER *bf, DWORD st)
 {
@@ -1326,14 +1326,14 @@ static void string_delete_char(const HWND hWnd, BUFFER *bf, DWORD st)
 	int i = 1;
 
 	if (bf->cp != bf->sp) {
-		// ‘I‘ğ•¶š‚Ìíœ
+		// é¸æŠæ–‡å­—ã®å‰Šé™¤
 		string_delete(hWnd, bf, bf->cp, bf->sp);
 		if (bf->cp > bf->sp) {
 			SWAP(bf->cp, bf->sp);
 		}
 		bf->sp = bf->cp;
 	} else {
-		// ˆê•¶šíœ
+		// ä¸€æ–‡å­—å‰Šé™¤
 		if (is_lead_byte(bf, index_to_char(bf, st)) == TRUE) {
 			i++;
 		}
@@ -1353,7 +1353,7 @@ static void string_delete_char(const HWND hWnd, BUFFER *bf, DWORD st)
 }
 
 /*
- * string_flush - íœ‚Æ“ü—Íƒoƒbƒtƒ@‚Ì”½‰f
+ * string_flush - å‰Šé™¤ã¨å…¥åŠ›ãƒãƒƒãƒ•ã‚¡ã®åæ˜ 
  */
 static BOOL string_flush(BUFFER *bf, const BOOL undo_flag)
 {
@@ -1361,11 +1361,11 @@ static BOOL string_flush(BUFFER *bf, const BOOL undo_flag)
 
 	if (bf->dp != NULL) {
 		if (undo_flag == TRUE) {
-			// undo‚É’Ç‰Á
+			// undoã«è¿½åŠ 
 			undo_set(bf, UNDO_TYPE_DELETE, bf->dp - bf->buf, bf->del_len);
 		}
 
-		// íœ•¶š—ñ‚Ì”½‰f
+		// å‰Šé™¤æ–‡å­—åˆ—ã®åæ˜ 
 		MoveMemory(bf->dp, bf->dp + bf->del_len, sizeof(TCHAR) * (bf->buf_len - (bf->dp - bf->buf + bf->del_len) + 1));
 		bf->buf_len -= bf->del_len;
 		bf->dp = NULL;
@@ -1381,7 +1381,7 @@ static BOOL string_flush(BUFFER *bf, const BOOL undo_flag)
 			mem_free(&bf->buf);
 			bf->buf = p;
 		}
-		// sî•ñ‚Ì”½‰f
+		// è¡Œæƒ…å ±ã®åæ˜ 
 		line_flush(bf);
 		return TRUE;
 	}
@@ -1390,14 +1390,14 @@ static BOOL string_flush(BUFFER *bf, const BOOL undo_flag)
 	}
 
 	if (undo_flag == TRUE) {
-		// undo‚É’Ç‰Á
+		// undoã«è¿½åŠ 
 		if (bf->ip_len > 0) {
 			undo_set(bf, UNDO_TYPE_DELETE, bf->ip - bf->buf, bf->ip_len);
 		}
 		undo_set(bf, UNDO_TYPE_INPUT, bf->ip - bf->buf, bf->input_len);
 	}
 
-	// “ü—Íƒoƒbƒtƒ@‚Ì”½‰f
+	// å…¥åŠ›ãƒãƒƒãƒ•ã‚¡ã®åæ˜ 
 	if (bf->buf_len + bf->input_len - bf->ip_len + 1 > bf->buf_size) {
 		bf->buf_size = bf->buf_len + bf->input_len - bf->ip_len + 1 + RESERVE_BUF;
 		if ((p = mem_alloc(sizeof(TCHAR) * bf->buf_size)) == NULL) {
@@ -1416,7 +1416,7 @@ static BOOL string_flush(BUFFER *bf, const BOOL undo_flag)
 	}
 	bf->buf_len += bf->input_len - bf->ip_len;
 
-	// “ü—Íƒoƒbƒtƒ@‚Ì‰ğ•ú
+	// å…¥åŠ›ãƒãƒƒãƒ•ã‚¡ã®è§£æ”¾
 	if (bf->input_size > RESERVE_INPUT) {
 		mem_free(&bf->input_buf);
 		bf->input_size = RESERVE_INPUT;
@@ -1429,13 +1429,13 @@ static BOOL string_flush(BUFFER *bf, const BOOL undo_flag)
 	bf->ip = NULL;
 	bf->ip_len = 0;
 
-	// sî•ñ‚Ì”½‰f
+	// è¡Œæƒ…å ±ã®åæ˜ 
 	line_flush(bf);
 	return TRUE;
 }
 
 /*
- * set_select_indent - ‘I‘ğs‚ÌƒCƒ“ƒfƒ“ƒg‚ğ•ÏX
+ * set_select_indent - é¸æŠè¡Œã®ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆã‚’å¤‰æ›´
  */
 static void set_select_indent(const HWND hWnd, BUFFER *bf)
 {
@@ -1448,7 +1448,7 @@ static void set_select_indent(const HWND hWnd, BUFFER *bf)
 
 	string_flush(bf, TRUE);
 
-	// ‘I‘ğ”ÍˆÍ‚ÌŠg’£
+	// é¸æŠç¯„å›²ã®æ‹¡å¼µ
 	first = line_get(bf, index_to_line(bf, st));
 	r = index_to_char(bf, en - 1);
 	if (*r != TEXT('\r') && *r != TEXT('\n')) {
@@ -1469,7 +1469,7 @@ static void set_select_indent(const HWND hWnd, BUFFER *bf)
 	enc = index_to_char(bf, en);
 	int ret_cnt = 0;
 	if (GetKeyState(VK_SHIFT) >= 0) {
-		// s”ƒJƒEƒ“ƒg
+		// è¡Œæ•°ã‚«ã‚¦ãƒ³ãƒˆ
 		for (p = stc; p < enc; p++) {
 			if (*p == TEXT('\r') || *p == TEXT('\n')) {
 				if (*p == TEXT('\r') && *(p + 1) == TEXT('\n')) {
@@ -1479,7 +1479,7 @@ static void set_select_indent(const HWND hWnd, BUFFER *bf)
 			}
 		}
 	}
-	// ‘I‘ğs‚ÌƒCƒ“ƒfƒ“ƒg‚ğ•ÏX
+	// é¸æŠè¡Œã®ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆã‚’å¤‰æ›´
 	buf = mem_alloc(sizeof(TCHAR) * (enc - stc + ret_cnt + 1));
 	if (buf == NULL) {
 		return;
@@ -1524,14 +1524,14 @@ static void set_select_indent(const HWND hWnd, BUFFER *bf)
 	string_insert(hWnd, bf, buf, lstrlen(buf), TRUE);
 	mem_free(&buf);
 
-	// ‘I‘ğ”ÍˆÍ‚ÌÄİ’è
+	// é¸æŠç¯„å›²ã®å†è¨­å®š
 	bf->sp = first;
 	bf->cp = en;
 	InvalidateRect(hWnd, NULL, FALSE);
 }
 
 /*
- * draw_init - •`‰æî•ñ‚Ì‰Šú‰»
+ * draw_init - æç”»æƒ…å ±ã®åˆæœŸåŒ–
  */
 static BOOL draw_init(const HWND hWnd, BUFFER *bf)
 {
@@ -1549,14 +1549,14 @@ static BOOL draw_init(const HWND hWnd, BUFFER *bf)
 	bf->ret_bmp = SelectObject(bf->mdc, hBmp);
 	ReleaseDC(hWnd, hdc);
 
-	// ƒŠ[ƒWƒ‡ƒ“‚Ìì¬
+	// ãƒªãƒ¼ã‚¸ãƒ§ãƒ³ã®ä½œæˆ
 	hrgn[0] = CreateRectRgnIndirect(&rect);
 	bf->hrgn = CreateRectRgnIndirect(&rect);
-	// œ‹‚·‚éƒŠ[ƒWƒ‡ƒ“‚Ìì¬
+	// é™¤å»ã™ã‚‹ãƒªãƒ¼ã‚¸ãƒ§ãƒ³ã®ä½œæˆ
 	get_edit_rect(hWnd, bf, &rect);
 	rect.left -= bf->line_no_width;
 	hrgn[1] = CreateRectRgnIndirect(&rect);
-	// ƒŠ[ƒWƒ‡ƒ“‚ÌŒ‹‡
+	// ãƒªãƒ¼ã‚¸ãƒ§ãƒ³ã®çµåˆ
 	CombineRgn(bf->hrgn, hrgn[0], hrgn[1], RGN_DIFF);
 	DeleteObject(hrgn[0]);
 	DeleteObject(hrgn[1]);
@@ -1564,7 +1564,7 @@ static BOOL draw_init(const HWND hWnd, BUFFER *bf)
 }
 
 /*
- * draw_free - •`‰æî•ñ‚Ì‰ğ•ú
+ * draw_free - æç”»æƒ…å ±ã®è§£æ”¾
  */
 static void draw_free(BUFFER *bf)
 {
@@ -1577,7 +1577,7 @@ static void draw_free(BUFFER *bf)
 }
 
 /*
- * draw_rect - ”wŒi•`‰æ
+ * draw_rect - èƒŒæ™¯æç”»
  */
 static void draw_rect_color(const HWND hWnd, const HDC mdc, const BUFFER *bf, const int left, const int top, const int right, const int bottom, COLORREF color)
 {
@@ -1595,7 +1595,7 @@ static void draw_rect_color(const HWND hWnd, const HDC mdc, const BUFFER *bf, co
 }
 
 /*
- * draw_rect - ‹éŒ`•`‰æ
+ * draw_rect - çŸ©å½¢æç”»
  */
 static void draw_rect(const HWND hWnd, const HDC mdc, const BUFFER *bf, const int left, const int top, const int right, const int bottom)
 {
@@ -1620,7 +1620,7 @@ static void draw_rect(const HWND hWnd, const HDC mdc, const BUFFER *bf, const in
 }
 
 /*
- * draw_string - •¶š—ñ•`‰æ
+ * draw_string - æ–‡å­—åˆ—æç”»
  */
 static int draw_string(const HWND hWnd, const HDC mdc, const BUFFER *bf, const RECT *drect, const int left, const int top, const TCHAR *str, const int len, const BOOL sel)
 {
@@ -1645,7 +1645,7 @@ static int draw_string(const HWND hWnd, const HDC mdc, const BUFFER *bf, const R
 }
 
 /*
- * str_cmp_ni - ‚Q‚Â‚Ì•¶š—ñ‚ğ‘å•¶šA¬•¶š‚ğ‹æ•Ê‚µ‚È‚¢‚Å”äŠr‚ğs‚¤
+ * str_cmp_ni - ï¼’ã¤ã®æ–‡å­—åˆ—ã‚’å¤§æ–‡å­—ã€å°æ–‡å­—ã‚’åŒºåˆ¥ã—ãªã„ã§æ¯”è¼ƒã‚’è¡Œã†
  */
 static int str_cmp_ni(const TCHAR *buf1, const TCHAR *buf2, const int len)
 {
@@ -1663,7 +1663,7 @@ static int check_word(const TCHAR *p, const TCHAR *word) {
 }
 
 /*
- * show_line_no - s”Ô†‚Ì•`‰æ
+ * show_line_no - è¡Œç•ªå·ã®æç”»
  */
 static void show_line_no(const HDC mdc, BUFFER* bf, int line, const RECT* drect) {
 	HBRUSH hBrush = CreateSolidBrush(GetSysColor(COLOR_WINDOW));
@@ -1689,7 +1689,7 @@ static void show_line_no(const HDC mdc, BUFFER* bf, int line, const RECT* drect)
 }
 
 /*
- * draw_line - 1s•`‰æ
+ * draw_line - 1è¡Œæç”»
  */
 static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, const int left, const int right)
 {
@@ -1723,7 +1723,7 @@ static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, c
 	for (j = line_get(bf, i), s = p = index_to_char(bf, line_get(bf, i)); j < line_get(bf, i + 1) && offset <= width; j++, p = char_next(bf, p)) {
 		if (s != p) {
 			if (bf->ip != NULL && (p == bf->ip + bf->ip_len || p == bf->input_buf)) {
-				// “ü—Íƒoƒbƒtƒ@‚Ìo—Í
+				// å…¥åŠ›ãƒãƒƒãƒ•ã‚¡ã®å‡ºåŠ›
 				r = (p == bf->input_buf) ? bf->ip : (bf->input_buf + bf->input_len);
 				offset += draw_string(hWnd, mdc, bf, &drect, offset, top, s, r - s, bf->sel);
 				s = p;
@@ -1732,7 +1732,7 @@ static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, c
 					SetTextColor(mdc, cur_color);
 				}
 			} else if (bf->dp != NULL && p == bf->dp + bf->del_len) {
-				// íœ•¶š—ñ
+				// å‰Šé™¤æ–‡å­—åˆ—
 				offset += draw_string(hWnd, mdc, bf, &drect, offset, top, s, bf->dp - s, bf->sel);
 				s = p;
 				if (cur_color != COLOR_COMMENT && cur_color != COLOR_STRING_D && cur_color != COLOR_STRING_S) {
@@ -1746,20 +1746,20 @@ static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, c
 		}
 		if ((j >= bf->sp && j < bf->cp) || (j >= bf->cp && j < bf->sp)) {
 			if (bf->sel == FALSE) {
-				// ‘I‘ğŠJn
+				// é¸æŠé–‹å§‹
 				offset += draw_string(hWnd, mdc, bf, &drect, offset, top, s, p - s, bf->sel);
 				s = p;
 				bf->sel = TRUE;
 			}
 		} else if (bf->sel == TRUE) {
-			// ‘I‘ğI—¹
+			// é¸æŠçµ‚äº†
 			offset += draw_string(hWnd, mdc, bf, &drect, offset, top, s, p - s, bf->sel);
 			s = p;
 			bf->sel = FALSE;
 			SetTextColor(mdc, cur_color);
 		}
 
-		// —\–ñŒê‚ÌF•ÏX
+		// äºˆç´„èªã®è‰²å¤‰æ›´
 		if (break_word == TRUE && cur_color != COLOR_COMMENT && cur_color != COLOR_STRING_D && cur_color != COLOR_STRING_S) {
 			int keyword_len = 0;
 			int i;
@@ -1787,7 +1787,7 @@ static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, c
 				}
 			}
 			if (keyword_len > 0) {
-				// —\–ñŒêŠJn
+				// äºˆç´„èªé–‹å§‹
 				offset += draw_string(hWnd, mdc, bf, &drect, offset, top, s, p - s, bf->sel);
 				s = p;
 				cur_color = COLOR_KEYWORD;
@@ -1795,7 +1795,7 @@ static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, c
 			}
 		}
 		if (cur_color == COLOR_KEYWORD && !(IS_WORD_CHAR(*p) || *p == TEXT('#'))) {
-			// —\–ñŒã‚Æ•Ï”I—¹
+			// äºˆç´„å¾Œã¨å¤‰æ•°çµ‚äº†
 			offset += draw_string(hWnd, mdc, bf, &drect, offset, top, s, p - s, bf->sel);
 			s = p;
 			cur_color = GetSysColor(COLOR_WINDOWTEXT);
@@ -1806,7 +1806,7 @@ static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, c
 		} else {
 			break_word = FALSE;
 		}
-		// ƒRƒƒ“ƒg‚ÌF•ÏX
+		// ã‚³ãƒ¡ãƒ³ãƒˆã®è‰²å¤‰æ›´
 		if (*p == TEXT('/') && *(p + 1) == TEXT('/') && cur_color != COLOR_STRING_D && cur_color != COLOR_STRING_S) {
 			offset += draw_string(hWnd, mdc, bf, &drect, offset, top, s, p - s, bf->sel);
 			s = p;
@@ -1814,7 +1814,7 @@ static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, c
 			SetTextColor(mdc, cur_color);
 			string_end = FALSE;
 		}
-		// •¶š—ñI—¹
+		// æ–‡å­—åˆ—çµ‚äº†
 		if (string_end == TRUE) {
 			string_end = FALSE;
 			offset += draw_string(hWnd, mdc, bf, &drect, offset, top, s, p - s, bf->sel);
@@ -1822,7 +1822,7 @@ static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, c
 			cur_color = GetSysColor(COLOR_WINDOWTEXT);
 			SetTextColor(mdc, cur_color);
 		}
-		// •¶š—ñ‚ÌF•ÏX
+		// æ–‡å­—åˆ—ã®è‰²å¤‰æ›´
 		if (bf->extension_mode == TRUE &&
 			*p == TEXT('"') && (prev == NULL || *prev != TEXT('\\')) &&
 			cur_color != COLOR_COMMENT && cur_color != COLOR_STRING_S) {
@@ -1896,13 +1896,13 @@ static void draw_line(const HWND hWnd, const HDC mdc, BUFFER *bf, const int i, c
 	}
 	draw_string(hWnd, mdc, bf, &drect, offset, top, s, r - s, bf->sel);
 	if (bf->show_line_no == TRUE) {
-		// s”Ô†‚Ì•`‰æ
+		// è¡Œç•ªå·ã®æç”»
 		show_line_no(mdc, bf, i, &drect);
 	}
 }
 
 /*
- * caret_set_size - ƒLƒƒƒŒƒbƒg‚ÌƒTƒCƒYİ’è
+ * caret_set_size - ã‚­ãƒ£ãƒ¬ãƒƒãƒˆã®ã‚µã‚¤ã‚ºè¨­å®š
  */
 static void caret_set_size(const HWND hWnd, BUFFER *bf)
 {
@@ -1920,7 +1920,7 @@ static void caret_set_size(const HWND hWnd, BUFFER *bf)
 }
 
 /*
- * caret_char_to_caret - •¶šˆÊ’u‚©‚çƒLƒƒƒŒƒbƒg‚ÌˆÊ’uæ“¾
+ * caret_char_to_caret - æ–‡å­—ä½ç½®ã‹ã‚‰ã‚­ãƒ£ãƒ¬ãƒƒãƒˆã®ä½ç½®å–å¾—
  */
 static int caret_char_to_caret(const HDC mdc, BUFFER *bf, const int i, const DWORD cp)
 {
@@ -1934,10 +1934,10 @@ static int caret_char_to_caret(const HDC mdc, BUFFER *bf, const int i, const DWO
 	for (j = line_get(bf, i), s = p = index_to_char(bf, line_get(bf, i)); j < line_get(bf, i + 1); j++, p = char_next(bf, p)) {
 		r = NULL;
 		if (s != p && bf->ip != NULL && (p == bf->ip + bf->ip_len || p == bf->input_buf)) {
-			// “ü—Íƒoƒbƒtƒ@
+			// å…¥åŠ›ãƒãƒƒãƒ•ã‚¡
 			r = (p == bf->input_buf) ? bf->ip : (bf->input_buf + bf->input_len);
 		} else if (s != p && bf->dp != NULL && p == bf->dp + bf->del_len) {
-			// íœ•¶š—ñ
+			// å‰Šé™¤æ–‡å­—åˆ—
 			r = bf->dp;
 		}
 		if (r != NULL) {
@@ -1980,7 +1980,7 @@ static int caret_char_to_caret(const HDC mdc, BUFFER *bf, const int i, const DWO
 }
 
 /*
- * caret_point_to_caret - À•W‚©‚çƒLƒƒƒŒƒbƒg‚ÌˆÊ’uæ“¾
+ * caret_point_to_caret - åº§æ¨™ã‹ã‚‰ã‚­ãƒ£ãƒ¬ãƒƒãƒˆã®ä½ç½®å–å¾—
  */
 static DWORD caret_point_to_caret(BUFFER *bf, const int x, const int y)
 {
@@ -2035,7 +2035,7 @@ static DWORD caret_point_to_caret(BUFFER *bf, const int x, const int y)
 }
 
 /*
- * caret_get_token - ƒLƒƒƒŒƒbƒgˆÊ’u‚Ìƒg[ƒNƒ“‚ğæ“¾
+ * caret_get_token - ã‚­ãƒ£ãƒ¬ãƒƒãƒˆä½ç½®ã®ãƒˆãƒ¼ã‚¯ãƒ³ã‚’å–å¾—
  */
 static void caret_get_token(BUFFER *bf)
 {
@@ -2044,7 +2044,7 @@ static void caret_get_token(BUFFER *bf)
 
 	i = index_to_line(bf, bf->cp);
 	for (; i > 0; i--) {
-		// ˜_—s‚Ìæ“ª‚ÉˆÚ“®
+		// è«–ç†è¡Œã®å…ˆé ­ã«ç§»å‹•
 		p = index_to_char(bf, line_get(bf, i) - 1);
 		if (*p == TEXT('\r') || *p == TEXT('\n')) {
 			break;
@@ -2090,7 +2090,7 @@ static void caret_get_token(BUFFER *bf)
 }
 
 /*
- * caret_move - ƒLƒƒƒŒƒbƒg‚ÌˆÚ“®
+ * caret_move - ã‚­ãƒ£ãƒ¬ãƒƒãƒˆã®ç§»å‹•
  */
 static void caret_move(const HWND hWnd, BUFFER *bf, const int key)
 {
@@ -2110,10 +2110,10 @@ static void caret_move(const HWND hWnd, BUFFER *bf, const int key)
 	switch (key) {
 	case VK_HOME:
 		if (GetKeyState(VK_CONTROL) < 0) {
-			// ‘S‘Ì‚Ìæ“ª
+			// å…¨ä½“ã®å…ˆé ­
 			bf->cp = 0;
 		} else {
-			// ˜_—s“ª
+			// è«–ç†è¡Œé ­
 			for (; *(index_to_char(bf, bf->cp)) == TEXT('\r') || *(index_to_char(bf, bf->cp)) == TEXT('\n'); bf->cp--)
 				;
 			for (; bf->cp > 0 && *(index_to_char(bf, bf->cp)) != TEXT('\r') && *(index_to_char(bf, bf->cp)) != TEXT('\n'); bf->cp--)
@@ -2127,10 +2127,10 @@ static void caret_move(const HWND hWnd, BUFFER *bf, const int key)
 
 	case VK_END:
 		if (GetKeyState(VK_CONTROL) < 0) {
-			// ‘S‘Ì‚Ì––”ö
+			// å…¨ä½“ã®æœ«å°¾
 			bf->cp = BUF_LEN;
 		} else {
-			// ˜_—s––
+			// è«–ç†è¡Œæœ«
 			for (; bf->cp < BUF_LEN && *(index_to_char(bf, bf->cp)) != TEXT('\r') && *(index_to_char(bf, bf->cp)) != TEXT('\n'); bf->cp++)
 				;
 		}
@@ -2202,7 +2202,7 @@ static void caret_move(const HWND hWnd, BUFFER *bf, const int key)
 	case VK_LEFT:
 		bf->cpx = 0;
 		if (bf->cp != bf->sp && GetKeyState(VK_SHIFT) >= 0) {
-			// ‘I‘ğ‰ğœ
+			// é¸æŠè§£é™¤
 			if (bf->cp > bf->sp) {
 				SWAP(bf->cp, bf->sp);
 			}
@@ -2229,7 +2229,7 @@ static void caret_move(const HWND hWnd, BUFFER *bf, const int key)
 	case VK_RIGHT:
 		bf->cpx = 0;
 		if (bf->cp != bf->sp && GetKeyState(VK_SHIFT) >= 0) {
-			// ‘I‘ğ‰ğœ
+			// é¸æŠè§£é™¤
 			if (bf->cp < bf->sp) {
 				SWAP(bf->cp, bf->sp);
 			}
@@ -2264,7 +2264,7 @@ static void caret_move(const HWND hWnd, BUFFER *bf, const int key)
 }
 
 /*
- * nedit_proc - EditƒEƒBƒ“ƒhƒEƒvƒƒV[ƒWƒƒ
+ * nedit_proc - Editã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒ—ãƒ­ã‚·ãƒ¼ã‚¸ãƒ£
  */
 static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM wParam, const LPARAM lParam)
 {
@@ -2323,14 +2323,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		if (string_init(bf) == FALSE) {
 			return -1;
 		}
-		// ƒoƒbƒtƒ@‚Ì‰Šú‰»
+		// ãƒãƒƒãƒ•ã‚¡ã®åˆæœŸåŒ–
 		bf->buf_size = RESERVE_BUF;
 		if ((bf->buf = mem_alloc(sizeof(TCHAR) * bf->buf_size)) == NULL) {
 			return -1;
 		}
 		*bf->buf = TEXT('\0');
 
-		// •`‰æî•ñ‚Ì‰Šú‰»
+		// æç”»æƒ…å ±ã®åˆæœŸåŒ–
 		hdc = GetDC(hWnd);
 		bf->mdc = CreateCompatibleDC(hdc);
 		ReleaseDC(hWnd, hdc);
@@ -2346,7 +2346,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		SetWindowLongPtr(hWnd, GWLP_USERDATA, (LONG_PTR)bf);
 		SendMessage(hWnd, WM_REFLECT, 0, 0);
 
-		// ‰Šú•¶š—ñ‚Ìİ’è
+		// åˆæœŸæ–‡å­—åˆ—ã®è¨­å®š
 		if (((LPCREATESTRUCT)lParam)->lpszName != NULL) {
 			SendMessage(hWnd, WM_SETTEXT, 0, (LPARAM)((LPCREATESTRUCT)lParam)->lpszName);
 		}
@@ -2395,7 +2395,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		CreateCaret(hWnd, NULL, 0, bf->font_height);
 		ShowCaret(hWnd);
 		line_refresh(hWnd, bf, bf->cp, bf->sp);
-		// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+		// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 		notify_message(hWnd, bf, EN_SETFOCUS);
 		break;
 
@@ -2406,7 +2406,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		HideCaret(hWnd);
 		DestroyCaret();
 		line_refresh(hWnd, bf, bf->cp, bf->sp);
-		// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+		// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 		notify_message(hWnd, bf, EN_KILLFOCUS);
 		break;
 
@@ -2419,7 +2419,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		}
 		get_edit_rect(hWnd, bf, &rect);
 		if (bf->wordwrap == TRUE && (rect.right - rect.left) > 0) {
-			// sî•ñ‚ÌÄİ’è
+			// è¡Œæƒ…å ±ã®å†è¨­å®š
 			bf->width = (rect.right - rect.left);
 			bf->line_len = 0;
 			line_set_info(hWnd, bf);
@@ -2431,7 +2431,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 
 		InvalidateRect(hWnd, NULL, FALSE);
 
-		// IME‚Ìİ’è
+		// IMEã®è¨­å®š
 		hIMC = ImmGetContext(hWnd);
 		GetCaretPos(&pt);
 		cf.dwStyle = CFS_POINT | CFS_RECT;
@@ -2499,7 +2499,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		case SB_PAGELEFT:
 		case SB_PAGERIGHT:
 			if (i - bf->pos_x != 0) {
-				// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+				// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 				notify_message(hWnd, bf, EN_HSCROLL);
 			}
 			break;
@@ -2563,7 +2563,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		case SB_PAGEUP:
 		case SB_PAGEDOWN:
 			if (i - bf->pos_y != 0) {
-				// eƒEƒBƒ“ƒhƒE‚É’Ê’m
+				// è¦ªã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã«é€šçŸ¥
 				notify_message(hWnd, bf, EN_VSCROLL);
 			}
 			break;
@@ -2583,13 +2583,13 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 
 		case VK_INSERT:
 			if (GetKeyState(VK_CONTROL) < 0) {
-				// ƒRƒs[
+				// ã‚³ãƒ”ãƒ¼
 				SendMessage(hWnd, WM_COPY, 0, 0);
 			} else if (GetKeyState(VK_SHIFT) < 0) {
-				// “\‚è•t‚¯
+				// è²¼ã‚Šä»˜ã‘
 				SendMessage(hWnd, WM_PASTE, 0, 0);
 			} else {
-				// “ü—Íƒ‚[ƒhØ‘Ö
+				// å…¥åŠ›ãƒ¢ãƒ¼ãƒ‰åˆ‡æ›¿
 				bf->insert_mode = !bf->insert_mode;
 
 				DestroyCaret();
@@ -2604,10 +2604,10 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 				break;
 			}
 			if (GetKeyState(VK_SHIFT) < 0) {
-				// Ø‚èæ‚è
+				// åˆ‡ã‚Šå–ã‚Š
 				SendMessage(hWnd, WM_CUT, 0, 0);
 			} else {
-				// íœ
+				// å‰Šé™¤
 				string_delete_char(hWnd, bf, bf->cp);
 			}
 			break;
@@ -2645,10 +2645,10 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 
 		case 'Z':
 			if (GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0) {
-				// ‚â‚è’¼‚µ
+				// ã‚„ã‚Šç›´ã—
 				SendMessage(hWnd, EM_REDO, 0, 0);
 			} else if (GetKeyState(VK_CONTROL) < 0) {
-				// Œ³‚É–ß‚·
+				// å…ƒã«æˆ»ã™
 				SendMessage(hWnd, EM_UNDO, 0, 0);
 			}
 			break;
@@ -2697,7 +2697,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 				int i;
 
 				string_flush(bf, TRUE);
-				// caseAdefault‚Ìs‚©ƒ`ƒFƒbƒN
+				// caseã€defaultã®è¡Œã‹ãƒã‚§ãƒƒã‚¯
 				for (s = p; *s != TEXT('\0') && *s != TEXT('\r') && *s != TEXT('\n'); s = char_next(bf, s)) {
 					if (str_cmp_ni(s, TEXT("case"), lstrlen(TEXT("case"))) == 0 || str_cmp_ni(s, TEXT("default"), lstrlen(TEXT("default"))) == 0) {
 						case_flag = TRUE;
@@ -2706,7 +2706,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 				if (case_flag == FALSE) {
 					break;
 				}
-				// switch•¶‚ÌŒŸõ
+				// switchæ–‡ã®æ¤œç´¢
 				i = index_to_line(bf, bf->cp) - 1;
 				while (switch_flag == FALSE && i >= 0) {
 					r = index_to_char(bf, line_get(bf, i));
@@ -2718,14 +2718,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 					i--;
 				}
 				if (switch_flag == TRUE) {
-					// switch•¶‚ÌƒCƒ“ƒfƒ“ƒg‚ğæ“¾
+					// switchæ–‡ã®ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆã‚’å–å¾—
 					for (; *r == TEXT('\t') || *r == TEXT(' '); r = char_next(bf, r)) {
 						if (*p != TEXT('\t') && *p != TEXT(' ')) {
 							break;
 						}
 						p = char_next(bf, p);
 					}
-					//  case‚ğswitch•¶‚ÌƒCƒ“ƒfƒ“ƒg‚É‡‚í‚¹‚é
+					//  caseã‚’switchæ–‡ã®ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆã«åˆã‚ã›ã‚‹
 					if (*p == TEXT('\t') || *p == TEXT(' ')) {
 						int st = char_to_index(bf, p);
 						int en;
@@ -2739,25 +2739,25 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 			string_flush(bf, TRUE);
 			break;
 		case VK_RETURN:
-			// ‰üs
+			// æ”¹è¡Œ
 			{
-				// ©“®ƒCƒ“ƒfƒ“ƒg
+				// è‡ªå‹•ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆ
 				TCHAR *cp = index_to_char(bf, bf->cp - 1);
 				TCHAR *p = index_to_char(bf, line_get(bf, index_to_line(bf, bf->cp)));
 				if (p == index_to_char(bf, bf->cp)) {
-					// s‚Ìæ“ª‚Ìê‡‚Í©“®ƒCƒ“ƒfƒ“ƒg‚µ‚È‚¢
+					// è¡Œã®å…ˆé ­ã®å ´åˆã¯è‡ªå‹•ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆã—ãªã„
 					string_insert(hWnd, bf, TEXT("\r\n"), 2, TRUE);
 					break;
 				}
 				string_insert(hWnd, bf, TEXT("\r\n"), 2, TRUE);
 
 				for (; *p == TEXT('\t') || *p == TEXT(' '); p = char_next(bf, p)) {
-					// ‘Os‚Æ“¯‚¶ƒCƒ“ƒfƒ“ƒg‚ğˆÛ
+					// å‰è¡Œã¨åŒã˜ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆã‚’ç¶­æŒ
 					string_insert(hWnd, bf, p, 1, TRUE);
 				}
 				for (; *cp == TEXT('\t') || *cp == TEXT(' '); cp = char_prev(bf, cp));
 				if (*cp == TEXT('{') || *cp == TEXT(':')) {
-					// ƒuƒƒbƒN‚É“ü‚Á‚½ê‡‚ÍƒCƒ“ƒfƒ“ƒg‚ğ‘‚â‚·
+					// ãƒ–ãƒ­ãƒƒã‚¯ã«å…¥ã£ãŸå ´åˆã¯ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆã‚’å¢—ã‚„ã™
 					string_insert(hWnd, bf, TEXT("\t"), 1, TRUE);
 				}
 			}
@@ -2777,7 +2777,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 					DWORD st = (bf->cp > bf->sp) ? bf->sp : bf->cp;
 					DWORD en = (bf->cp > bf->sp) ? bf->cp : bf->sp;
 					DWORD i;
-					// ‘I‘ğ”ÍˆÍ‚É‰üs‚ªŠÜ‚Ü‚ê‚é‚©ƒ`ƒFƒbƒN
+					// é¸æŠç¯„å›²ã«æ”¹è¡ŒãŒå«ã¾ã‚Œã‚‹ã‹ãƒã‚§ãƒƒã‚¯
 					for (i = st; i < en; i++) {
 						if (*index_to_char(bf, i) == TEXT('\r') || *index_to_char(bf, i) == TEXT('\n')) {
 							line_select_flag = TRUE;
@@ -2786,21 +2786,21 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 					}
 				}
 				if (line_select_flag == FALSE) {
-					// ‘I‘ğ‚È‚µ‚©A‘I‘ğ‚É‰üs‚ªŠÜ‚Ü‚ê‚Ä‚¢‚È‚¢ê‡‚ÍTAB‚ğ“ü—Í
+					// é¸æŠãªã—ã‹ã€é¸æŠã«æ”¹è¡ŒãŒå«ã¾ã‚Œã¦ã„ãªã„å ´åˆã¯TABã‚’å…¥åŠ›
 					in[0] = (TCHAR)wParam;
 					string_insert(hWnd, bf, in, 1, bf->insert_mode);
 					break;
 				}
-				// ‘I‘ğs‚ÌƒCƒ“ƒfƒ“ƒg‚ğ•ÏX
+				// é¸æŠè¡Œã®ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆã‚’å¤‰æ›´
 				set_select_indent(hWnd, bf);
 			}
 			break;
 
 		default:
 			in[0] = (TCHAR)wParam;
-			// ©“®ƒCƒ“ƒfƒ“ƒg
+			// è‡ªå‹•ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆ
 			if (*in == TEXT('}') && *index_to_char(bf, bf->cp - 1) == TEXT('\t')) {
-				// ƒuƒƒbƒN‚©‚ç”²‚¯‚éê‡‚ÍƒCƒ“ƒfƒ“ƒg‚ğŒ¸‚ç‚·
+				// ãƒ–ãƒ­ãƒƒã‚¯ã‹ã‚‰æŠœã‘ã‚‹å ´åˆã¯ã‚¤ãƒ³ãƒ‡ãƒ³ãƒˆã‚’æ¸›ã‚‰ã™
 				caret_move(hWnd, bf, VK_LEFT);
 				string_delete_char(hWnd, bf, bf->cp);
 			}
@@ -2834,11 +2834,11 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 
 			hIMC = ImmGetContext(hWnd);
 			if (bf->hfont != NULL) {
-				// ƒtƒHƒ“ƒg‚Ìİ’è
+				// ãƒ•ã‚©ãƒ³ãƒˆã®è¨­å®š
 				GetObject(bf->hfont, sizeof(LOGFONT), &lf);
 				ImmSetCompositionFont(hIMC, &lf);
 			}
-			// ˆÊ’u‚Ìİ’è
+			// ä½ç½®ã®è¨­å®š
 			GetCaretPos(&pt);
 			cf.dwStyle = CFS_POINT | CFS_RECT;
 			cf.ptCurrentPos.x = pt.x;
@@ -2856,7 +2856,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 			bf->lock == FALSE && (lParam & GCS_RESULTSTR)) {
 			TCHAR *buf;
 
-			// Šm’è•¶š—ñ‚ğƒoƒbƒtƒ@‚É’Ç‰Á
+			// ç¢ºå®šæ–‡å­—åˆ—ã‚’ãƒãƒƒãƒ•ã‚¡ã«è¿½åŠ 
 			hIMC = ImmGetContext(hWnd);
 			len = ImmGetCompositionString(hIMC, GCS_RESULTSTR, NULL, 0);
 			buf = mem_calloc(len + sizeof(TCHAR));
@@ -2866,7 +2866,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 				UpdateWindow(hWnd);
 				mem_free(&buf);
 			}
-			// ˆÊ’u‚Ìİ’è
+			// ä½ç½®ã®è¨­å®š
 			GetCaretPos(&pt);
 			cf.dwStyle = CFS_POINT | CFS_RECT;
 			cf.ptCurrentPos.x = pt.x;
@@ -2897,14 +2897,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		GetCursorPos(&pt);
 		if (msg == WM_LBUTTONDOWN && (GetTickCount() - DoubleClkTime) <= GetDoubleClickTime() &&
 			abs(ClickPt.x - pt.x) < GetSystemMetrics(SM_CXDOUBLECLK) && abs(ClickPt.y - pt.y) < GetSystemMetrics(SM_CYDOUBLECLK)) {
-			// ƒ_ƒuƒ‹ƒNƒŠƒbƒN‚Ì‚½‚ß’PŒê‘I‘ğ
+			// ãƒ€ãƒ–ãƒ«ã‚¯ãƒªãƒƒã‚¯ã®ãŸã‚å˜èªé¸æŠ
 			string_flush(bf, TRUE);
 			SetFocus(hWnd);
 			bf->cpx = 0;
 			cp = bf->cp;
 			bf->sp = bf->cp;
 			sp = caret_point_to_caret(bf, (short)LOWORD(lParam), (short)HIWORD(lParam));
-			// ’PŒê‘I‘ğ
+			// å˜èªé¸æŠ
 			caret_get_token(bf);
 			ensure_visible(hWnd, bf);
 			line_refresh(hWnd, bf, cp, sp);
@@ -2916,7 +2916,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		}
 		if (msg == WM_LBUTTONDOWN && (GetTickCount() - TripleClkTime) <= GetDoubleClickTime() &&
 			abs(ClickPt.x - pt.x) < GetSystemMetrics(SM_CXDOUBLECLK) && abs(ClickPt.y - pt.y) < GetSystemMetrics(SM_CYDOUBLECLK)) {
-			// ƒgƒŠƒvƒ‹ƒNƒŠƒbƒN‚Ì‚½‚ßs‘I‘ğ
+			// ãƒˆãƒªãƒ—ãƒ«ã‚¯ãƒªãƒƒã‚¯ã®ãŸã‚è¡Œé¸æŠ
 			bf->sp = line_get(bf, index_to_line(bf, bf->cp));
 			for (; *index_to_char(bf, bf->cp) != TEXT('\r') && *index_to_char(bf, bf->cp) != TEXT('\n') && bf->cp < BUF_LEN; bf->cp++);
 			if (*index_to_char(bf, bf->cp) == TEXT('\r')) {
@@ -2931,7 +2931,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 			break;
 		}
 		if (bf->show_line_no == TRUE && msg == WM_LBUTTONDOWN && LOWORD(lParam) <= bf->line_no_width) {
-			// s”Ô†ƒNƒŠƒbƒN‚Ì‚½‚ßs‘I‘ğ
+			// è¡Œç•ªå·ã‚¯ãƒªãƒƒã‚¯ã®ãŸã‚è¡Œé¸æŠ
 			string_flush(bf, TRUE);
 			cp = bf->cp;
 			sp = bf->sp;
@@ -3065,7 +3065,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 					SetCaretPos(len, (j - bf->pos_y)* bf->font_height + bf->top_margin);
 					j = -1;
 				}
-				// 1s•`‰æ
+				// 1è¡Œæç”»
 				FillRect(bf->mdc, &rect, hBrush);
 				draw_line(hWnd, bf->mdc, bf, i, ps.rcPaint.left, ps.rcPaint.right);
 				BitBlt(hdc,
@@ -3074,13 +3074,13 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 					bf->mdc, ps.rcPaint.left, 0, SRCCOPY);
 			}
 			if ((i - bf->pos_y) * bf->font_height + bf->top_margin < ps.rcPaint.bottom) {
-				// •¶––‚Ì—]”’•`‰æ
+				// æ–‡æœ«ã®ä½™ç™½æç”»
 				SetRect(&rect,
 					ps.rcPaint.left, (i - bf->pos_y) * bf->font_height + bf->top_margin,
 					ps.rcPaint.right, ps.rcPaint.bottom);
 				FillRect(hdc, &rect, hBrush);
 			}
-			// ‹éŒ`•`‰æ
+			// çŸ©å½¢æç”»
 			FillRgn(hdc, bf->hrgn, hBrush);
 			DeleteObject(hBrush);
 
@@ -3105,14 +3105,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 			if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->hTheme == NULL) {
 				return DefWindowProc(hWnd, msg, wParam, lParam);
 			}
-			// XP—p‚Ì”wŒi•`‰æ
+			// XPç”¨ã®èƒŒæ™¯æç”»
 			if (_DrawThemeBackground == NULL) {
 				_DrawThemeBackground = GetProcAddress(bf->hModThemes, "DrawThemeBackground");
 			}
 			if (_DrawThemeBackground == NULL) {
 				return DefWindowProc(hWnd, msg, wParam, lParam);
 			}
-			// ó‘Ô‚Ìİ’è
+			// çŠ¶æ…‹ã®è¨­å®š
 			if (IsWindowEnabled(hWnd) == 0) {
 				stats = ETS_DISABLED;
 			} else if (GetFocus() == hWnd) {
@@ -3120,7 +3120,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 			} else {
 				stats = ETS_NORMAL;
 			}
-			// ƒEƒBƒ“ƒhƒE˜g‚Ì•`‰æ
+			// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦æ ã®æç”»
 			hdc = GetDCEx(hWnd, (HRGN)wParam, DCX_WINDOW | DCX_INTERSECTRGN);
 			if (hdc == NULL) {
 				hdc = GetWindowDC(hWnd);
@@ -3133,7 +3133,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 			_DrawThemeBackground(bf->hTheme, hdc, EP_EDITTEXT, stats, &rect, &clip_rect);
 			ReleaseDC(hWnd, hdc);
 
-			// ƒXƒNƒ[ƒ‹ƒo[‚Ì•`‰æ
+			// ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ãƒãƒ¼ã®æç”»
 			GetWindowRect(hWnd, (LPRECT)&rect);
 			hrgn = CreateRectRgn(rect.left + GetSystemMetrics(SM_CXEDGE), rect.top + GetSystemMetrics(SM_CYEDGE),
 				rect.right - GetSystemMetrics(SM_CXEDGE), rect.bottom - GetSystemMetrics(SM_CYEDGE));
@@ -3147,7 +3147,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->hModThemes == NULL) {
 			break;
 		}
-		// XPƒe[ƒ}‚Ì•ÏX
+		// XPãƒ†ãƒ¼ãƒã®å¤‰æ›´
 		if (bf->hTheme != NULL) {
 			if (_CloseThemeData == NULL) {
 				_CloseThemeData = GetProcAddress(bf->hModThemes, "CloseThemeData");
@@ -3167,14 +3167,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 #endif	// OP_XP_STYLE
 
 	case WM_SETTEXT:
-		// ƒeƒLƒXƒg‚ğİ’è
+		// ãƒ†ã‚­ã‚¹ãƒˆã‚’è¨­å®š
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
 		return string_set(hWnd, bf, (TCHAR *)lParam, lstrlen((TCHAR *)lParam));
 
 	case WM_GETTEXT:
-		// ƒeƒLƒXƒg‚ğæ“¾
+		// ãƒ†ã‚­ã‚¹ãƒˆã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
@@ -3183,14 +3183,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return lstrlen((TCHAR *)lParam);
 
 	case WM_GETTEXTLENGTH:
-		// ƒeƒLƒXƒg‚Ì’·‚³‚ğæ“¾
+		// ãƒ†ã‚­ã‚¹ãƒˆã®é•·ã•ã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return BUF_LEN;
 
 	case WM_SETFONT:
-		// ƒtƒHƒ“ƒg‚ğİ’è
+		// ãƒ•ã‚©ãƒ³ãƒˆã‚’è¨­å®š
 		{
 			LOGFONT lf;
 
@@ -3216,14 +3216,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case WM_GETFONT:
-		// ƒtƒHƒ“ƒg‚ğæ“¾
+		// ãƒ•ã‚©ãƒ³ãƒˆã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return (LRESULT)bf->hfont;
 
 	case WM_CLEAR:
-		// íœ
+		// å‰Šé™¤
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->lock == TRUE) {
 			break;
 		}
@@ -3233,7 +3233,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case WM_COPY:
-		// ƒRƒs[
+		// ã‚³ãƒ”ãƒ¼
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3248,7 +3248,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case WM_CUT:
-		// Ø‚èæ‚è
+		// åˆ‡ã‚Šå–ã‚Š
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->lock == TRUE) {
 			break;
 		}
@@ -3257,7 +3257,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case WM_PASTE:
-		// “\‚è•t‚¯
+		// è²¼ã‚Šä»˜ã‘
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->lock == TRUE) {
 			break;
 		}
@@ -3289,21 +3289,21 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_CANUNDO:
-		// UNDO‰Â”\‚©æ“¾
+		// UNDOå¯èƒ½ã‹å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return ((bf->undo_len > 0 || bf->ip != NULL || bf->dp != NULL) ? TRUE : FALSE);
 
 	case EM_CANREDO:
-		// REDO‰Â”\‚©æ“¾
+		// REDOå¯èƒ½ã‹å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return (((bf->undo + bf->undo_len)->type != 0) ? TRUE : FALSE);
 
 	case EM_EMPTYUNDOBUFFER:
-		// UNDOƒoƒbƒtƒ@‚ğƒNƒŠƒA
+		// UNDOãƒãƒƒãƒ•ã‚¡ã‚’ã‚¯ãƒªã‚¢
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3318,14 +3318,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_GETFIRSTVISIBLELINE:
-		// ˆê”Ôã‚É•\¦‚³‚ê‚Ä‚¢‚és”Ô†‚ğæ“¾
+		// ä¸€ç•ªä¸Šã«è¡¨ç¤ºã•ã‚Œã¦ã„ã‚‹è¡Œç•ªå·ã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return bf->pos_y;
 
 	case EM_GETLINE:
-		// 1s‚Ì•¶š—ñ‚ğæ“¾
+		// 1è¡Œã®æ–‡å­—åˆ—ã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
@@ -3338,21 +3338,21 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return line_get_length(bf, line_get(bf, (int)wParam));
 
 	case EM_GETLINECOUNT:
-		// s”æ“¾
+		// è¡Œæ•°å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return bf->line_len;
 
 	case EM_GETMODIFY:
-		// •ÏXƒtƒ‰ƒO‚ğæ“¾
+		// å¤‰æ›´ãƒ•ãƒ©ã‚°ã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return bf->modified;
 
 	case EM_GETRECT:
-		// •`‰æ—Ìˆæ‚Ìæ“¾
+		// æç”»é ˜åŸŸã®å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
@@ -3360,7 +3360,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_GETSEL:
-		// ‘I‘ğ‚³‚ê‚Ä‚¢‚éƒCƒ“ƒfƒbƒNƒX‚ğæ“¾
+		// é¸æŠã•ã‚Œã¦ã„ã‚‹ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3375,7 +3375,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return MAKELPARAM(i, j);
 
 	case EM_LIMITTEXT:
-		// “ü—Í•¶š”§ŒÀ
+		// å…¥åŠ›æ–‡å­—æ•°åˆ¶é™
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3386,7 +3386,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_LINEFROMCHAR:
-		// “Á’è•¶šƒCƒ“ƒfƒbƒNƒX‚ªŠÜ‚Ü‚ê‚és”Ô†‚ğæ“¾
+		// ç‰¹å®šæ–‡å­—ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ãŒå«ã¾ã‚Œã‚‹è¡Œç•ªå·ã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3400,7 +3400,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return index_to_line(bf, (DWORD)wParam);
 
 	case EM_LINEINDEX:
-		// s”Ô†‚Ì•¶šƒCƒ“ƒfƒbƒNƒX‚ğæ“¾
+		// è¡Œç•ªå·ã®æ–‡å­—ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3413,7 +3413,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return line_get(bf, (int)wParam);
 
 	case EM_LINELENGTH:
-		// s‚Ì’·‚³‚ğæ“¾
+		// è¡Œã®é•·ã•ã‚’å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3430,7 +3430,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return line_get_length(bf, (DWORD)wParam);
 
 	case EM_LINESCROLL:
-		// …•½A‚’¼‚ÉƒXƒNƒ[ƒ‹
+		// æ°´å¹³ã€å‚ç›´ã«ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3463,7 +3463,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_REPLACESEL:
-		// ‘I‘ğ”ÍˆÍ‚ÌƒeƒLƒXƒg‚ğ’u‚«Š·‚¦‚é
+		// é¸æŠç¯„å›²ã®ãƒ†ã‚­ã‚¹ãƒˆã‚’ç½®ãæ›ãˆã‚‹
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
@@ -3471,7 +3471,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_SCROLL:
-		// ƒeƒLƒXƒg‚ğ‚’¼‚ÉƒXƒNƒ[ƒ‹
+		// ãƒ†ã‚­ã‚¹ãƒˆã‚’å‚ç›´ã«ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3505,7 +3505,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return MAKELRESULT(i, TRUE);
 
 	case EM_SCROLLCARET:
-		// ƒLƒƒƒŒƒbƒgˆÊ’u‚ÉƒXƒNƒ[ƒ‹
+		// ã‚­ãƒ£ãƒ¬ãƒƒãƒˆä½ç½®ã«ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3514,7 +3514,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return !0;
 
 	case EM_SETMODIFY:
-		// •ÏXƒtƒ‰ƒO‚ğƒZƒbƒg
+		// å¤‰æ›´ãƒ•ãƒ©ã‚°ã‚’ã‚»ãƒƒãƒˆ
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3522,14 +3522,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_GETREADONLY:
-		// “Ç‚İæ‚èê—pƒtƒ‰ƒO‚Ìæ“¾
+		// èª­ã¿å–ã‚Šå°‚ç”¨ãƒ•ãƒ©ã‚°ã®å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return bf->lock;
 
 	case EM_SETREADONLY:
-		// “Ç‚İæ‚èê—p‚Ìİ’è
+		// èª­ã¿å–ã‚Šå°‚ç”¨ã®è¨­å®š
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3549,7 +3549,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return !0;
 
 	case EM_SETRECT:
-		// •`‰æ—Ìˆæ‚Ìİ’è (Ä•`‰æ‚ ‚è)
+		// æç”»é ˜åŸŸã®è¨­å®š (å†æç”»ã‚ã‚Š)
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
@@ -3558,7 +3558,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_SETRECTNP:
-		// •`‰æ—Ìˆæ‚Ìİ’è (Ä•`‰æ‚È‚µ)
+		// æç”»é ˜åŸŸã®è¨­å®š (å†æç”»ãªã—)
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
@@ -3573,7 +3573,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_SETSEL:
-		// ‘I‘ğƒCƒ“ƒfƒbƒNƒX‚Ìİ’è
+		// é¸æŠã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã®è¨­å®š
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3600,7 +3600,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_SETTABSTOPS:
-		// ƒ^ƒuƒXƒgƒbƒv‚Ìİ’è
+		// ã‚¿ãƒ–ã‚¹ãƒˆãƒƒãƒ—ã®è¨­å®š
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3616,7 +3616,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 
 	case WM_UNDO:
 	case EM_UNDO:
-		// Œ³‚É–ß‚·
+		// å…ƒã«æˆ»ã™
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->lock == TRUE) {
 			break;
 		}
@@ -3624,7 +3624,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case EM_REDO:
-		// ‚â‚è’¼‚µ
+		// ã‚„ã‚Šç›´ã—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || bf->lock == TRUE) {
 			break;
 		}
@@ -3632,7 +3632,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case WM_GETBUFFERINFO:
-		// “à•”ƒoƒbƒtƒ@‚Ìæ“¾
+		// å†…éƒ¨ãƒãƒƒãƒ•ã‚¡ã®å–å¾—
 		if (lParam == 0) {
 			break;
 		}
@@ -3640,14 +3640,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case WM_REFLECT:
-		// •`‰æî•ñ‚ÌXV
+		// æç”»æƒ…å ±ã®æ›´æ–°
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) != NULL) {
 			TEXTMETRIC tm;
 			HCURSOR old_cursor;
 
 			old_cursor = SetCursor(LoadCursor(NULL, IDC_WAIT));
 
-			// ƒtƒHƒ“ƒgî•ñ‚Ìæ“¾
+			// ãƒ•ã‚©ãƒ³ãƒˆæƒ…å ±ã®å–å¾—
 			GetTextMetrics(bf->mdc, &tm);
 			bf->font_height = tm.tmHeight + bf->spacing;
 			bf->char_width = tm.tmAveCharWidth;
@@ -3670,14 +3670,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case WM_GETWORDWRAP:
-		// Ü‚è•Ô‚µƒtƒ‰ƒO‚Ìæ“¾
+		// æŠ˜ã‚Šè¿”ã—ãƒ•ãƒ©ã‚°ã®å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return bf->wordwrap;
 
 	case WM_SETWORDWRAP:
-		// Ü‚è•Ô‚µİ’è
+		// æŠ˜ã‚Šè¿”ã—è¨­å®š
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
@@ -3689,14 +3689,14 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case WM_GETMEMSIZE:
-		// “à•”ƒƒ‚ƒŠ‚ÌƒTƒCƒYæ“¾
+		// å†…éƒ¨ãƒ¡ãƒ¢ãƒªã®ã‚µã‚¤ã‚ºå–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL) {
 			break;
 		}
 		return (BUF_LEN * sizeof(TCHAR));
 
 	case WM_GETMEM:
-		// “à•”ƒƒ‚ƒŠ‚Ìæ“¾
+		// å†…éƒ¨ãƒ¡ãƒ¢ãƒªã®å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
@@ -3705,7 +3705,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		return (BUF_LEN * sizeof(TCHAR));
 
 	case WM_SETMEM:
-		// ƒƒ‚ƒŠ‚ğ“à•”ƒƒ‚ƒŠ‚Éİ’è
+		// ãƒ¡ãƒ¢ãƒªã‚’å†…éƒ¨ãƒ¡ãƒ¢ãƒªã«è¨­å®š
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
@@ -3759,7 +3759,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 		break;
 
 	case WM_FINDTEXT:
-		// “à•”ƒƒ‚ƒŠ‚Ìæ“¾
+		// å†…éƒ¨ãƒ¡ãƒ¢ãƒªã®å–å¾—
 		if ((bf = (BUFFER *)GetWindowLongPtr(hWnd, GWLP_USERDATA)) == NULL || lParam == 0) {
 			break;
 		}
@@ -3808,26 +3808,26 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 			SendMessage(hWnd, EM_GETSEL, (WPARAM)&st, (LPARAM)&en);
 			lang = PRIMARYLANGID(LANGIDFROMLCID(GetThreadLocale()));
 
-			// ƒƒjƒ…[‚Ìì¬
+			// ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã®ä½œæˆ
 			hMenu = CreatePopupMenu();
 			AppendMenu(hMenu, MF_STRING | ((SendMessage(hWnd, EM_CANUNDO, 0, 0) == TRUE) ? 0 : MF_GRAYED), EM_UNDO,
-				(lang != LANG_JAPANESE) ? TEXT("&Undo") : TEXT("Œ³‚É–ß‚·(&U)"));
+				(lang != LANG_JAPANESE) ? TEXT("&Undo") : TEXT("å…ƒã«æˆ»ã™(&U)"));
 			AppendMenu(hMenu, MF_STRING | ((SendMessage(hWnd, EM_CANREDO, 0, 0) == TRUE) ? 0 : MF_GRAYED), EM_REDO,
-				(lang != LANG_JAPANESE) ? TEXT("&Redo") : TEXT("‚â‚è’¼‚µ(&R)"));
+				(lang != LANG_JAPANESE) ? TEXT("&Redo") : TEXT("ã‚„ã‚Šç›´ã—(&R)"));
 			AppendMenu(hMenu, MF_SEPARATOR, 0, NULL);
 			AppendMenu(hMenu, MF_STRING | ((st != en) ? 0 : MF_GRAYED), WM_CUT,
-				(lang != LANG_JAPANESE) ? TEXT("Cu&t") : TEXT("Ø‚èæ‚è(&T)"));
+				(lang != LANG_JAPANESE) ? TEXT("Cu&t") : TEXT("åˆ‡ã‚Šå–ã‚Š(&T)"));
 			AppendMenu(hMenu, MF_STRING | ((st != en) ? 0 : MF_GRAYED), WM_COPY,
-				(lang != LANG_JAPANESE) ? TEXT("&Copy") : TEXT("ƒRƒs[(&C)"));
+				(lang != LANG_JAPANESE) ? TEXT("&Copy") : TEXT("ã‚³ãƒ”ãƒ¼(&C)"));
 			AppendMenu(hMenu, MF_STRING, WM_PASTE,
-				(lang != LANG_JAPANESE) ? TEXT("&Paste") : TEXT("“\‚è•t‚¯(&P)"));
+				(lang != LANG_JAPANESE) ? TEXT("&Paste") : TEXT("è²¼ã‚Šä»˜ã‘(&P)"));
 			AppendMenu(hMenu, MF_STRING | ((st != en) ? 0 : MF_GRAYED), WM_CLEAR,
-				(lang != LANG_JAPANESE) ? TEXT("&Delete") : TEXT("íœ(&D)"));
+				(lang != LANG_JAPANESE) ? TEXT("&Delete") : TEXT("å‰Šé™¤(&D)"));
 			AppendMenu(hMenu, MF_SEPARATOR, 0, NULL);
 			AppendMenu(hMenu, MF_STRING, 1,
-				(lang != LANG_JAPANESE) ? TEXT("Select &All") : TEXT("‚·‚×‚Ä‘I‘ğ(&A)"));
+				(lang != LANG_JAPANESE) ? TEXT("Select &All") : TEXT("ã™ã¹ã¦é¸æŠ(&A)"));
 
-			// ƒƒjƒ…[‚Ì•\¦
+			// ãƒ¡ãƒ‹ãƒ¥ãƒ¼ã®è¡¨ç¤º
 			GetCursorPos((LPPOINT)&apos);
 			i = TrackPopupMenu(hMenu, TPM_TOPALIGN | TPM_RETURNCMD, apos.x, apos.y, 0, hWnd, NULL);
 			DestroyMenu(hMenu);
@@ -3851,7 +3851,7 @@ static LRESULT CALLBACK nedit_proc(const HWND hWnd, const UINT msg, const WPARAM
 }
 
 /*
- * RegisterNedit - ƒNƒ‰ƒX‚Ì“o˜^
+ * RegisterNedit - ã‚¯ãƒ©ã‚¹ã®ç™»éŒ²
  */
 BOOL RegisterNedit(const HINSTANCE hInstance)
 {
