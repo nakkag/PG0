@@ -83,7 +83,7 @@ static TCHAR *js_case(TCHAR *str, const BOOL upper)
 	int len = lstrlen(str);
 
 	if (!checked) {
-		HMODULE hIcu = LoadLibrary(TEXT("icu.dll"));
+		HMODULE hIcu = LoadLibraryEx(TEXT("icu.dll"), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
 		if (hIcu != NULL) {
 			u_strToLower = (ICU_STRCASE)GetProcAddress(hIcu, "u_strToLower");
 			u_strToUpper = (ICU_STRCASE)GetProcAddress(hIcu, "u_strToUpper");
@@ -157,49 +157,39 @@ int SFUNC _lib_func_to_upper(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCH
  */
 static TCHAR lower_char(TCHAR c)
 {
+	if (c < 0x80) {
+		return (c >= TEXT('A') && c <= TEXT('Z')) ? (TCHAR)(c + (TEXT('a') - TEXT('A'))) : c;
+	}
 	return (TCHAR)(DWORD_PTR)CharLower((TCHAR *)(DWORD_PTR)(unsigned short)c);
 }
 
 /*
  * str_match - wild card match ("*" any string, "?" any character)
+ *             A mismatch goes back to the last "*" only, which then takes one more character.
  */
-static BOOL str_match(const TCHAR *ptn, int plen, const TCHAR *str, int slen, int ip, int is)
+static BOOL str_match(const TCHAR *ptn, int plen, const TCHAR *str, int slen)
 {
-	if (plen <= ip) {
-		return (slen <= is);
-	}
-	switch (ptn[ip]) {
-	case TEXT('*'):
-		if (plen <= ip + 1) {
-			return TRUE;
-		}
-		if (str_match(ptn, plen, str, slen, ip + 1, is)) {
-			return TRUE;
-		}
-		while (slen > is) {
-			is++;
-			if (str_match(ptn, plen, str, slen, ip + 1, is)) {
-				return TRUE;
-			}
-		}
-		return FALSE;
+	int ip = 0, is = 0;
+	int star = -1, mark = 0;
 
-	case TEXT('?'):
-		return (slen > is) && str_match(ptn, plen, str, slen, ip + 1, is + 1);
-
-	default:
-		while (lower_char((ip < plen) ? ptn[ip] : TEXT('\0')) == lower_char((is < slen) ? str[is] : TEXT('\0'))) {
-			if (plen <= ip) {
-				return TRUE;
-			}
+	while (is < slen) {
+		if (ip < plen && ptn[ip] == TEXT('*')) {
+			star = ip++;
+			mark = is;
+		} else if (ip < plen && (ptn[ip] == TEXT('?') || lower_char(ptn[ip]) == lower_char(str[is]))) {
 			ip++;
 			is++;
-			if (ip < plen && (ptn[ip] == TEXT('*') || ptn[ip] == TEXT('?'))) {
-				return str_match(ptn, plen, str, slen, ip, is);
-			}
+		} else if (star >= 0) {
+			ip = star + 1;
+			is = ++mark;
+		} else {
+			return FALSE;
 		}
-		return FALSE;
 	}
+	while (ip < plen && ptn[ip] == TEXT('*')) {
+		ip++;
+	}
+	return (plen <= ip);
 }
 
 /*
@@ -221,7 +211,7 @@ int SFUNC _lib_func_str_match(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TC
 		lstrcpy(ErrStr, LIB_ERR_ALLOC);
 		return -1;
 	}
-	m = str_match(ptn, lstrlen(ptn), str, lstrlen(str), 0, 0);
+	m = str_match(ptn, lstrlen(ptn), str, lstrlen(str));
 	mem_free(&ptn);
 	mem_free(&str);
 	lib_set_int(ret, m ? 1 : 0);

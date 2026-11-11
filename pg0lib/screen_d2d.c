@@ -107,7 +107,7 @@ BOOL sc_d2d_available(void)
 		return d2d_ok;
 	}
 	d2d_checked = TRUE;
-	d2d_module = LoadLibrary(TEXT("d2d1.dll"));
+	d2d_module = LoadLibraryEx(TEXT("d2d1.dll"), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
 	if (d2d_module == NULL) {
 		return FALSE;
 	}

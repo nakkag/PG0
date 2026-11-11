@@ -24,6 +24,7 @@
 #include "frame.h"
 #include "dpi.h"
 #include "online.h"
+#include "http.h"
 
 #include "script.h"
 #include "script_string.h"
@@ -64,7 +65,7 @@
 /* Global Variables */
 static HINSTANCE hInst;
 static TCHAR file_path[MAX_PATH];
-static TCHAR cmd_line[BUF_SIZE];
+static TCHAR cmd_line[MAX_PATH];
 static TCHAR window_title[BUF_SIZE];
 static LOGFONT lf;
 static HWND hEdit;
@@ -381,10 +382,12 @@ static unsigned int CALLBACK StartScript(const HWND hWnd)
 	SendMessage(hEdit, WM_SET_ERROR_LINE, 0, (LPARAM)-1);
 	len = (int)SendMessage(hEdit, WM_GETTEXTLENGTH, 0, 0);
 	if (len == 0) {
+		SetEnvironmentVariable(ONLINE_PASSWORD_ENV, NULL);
 		hThread = NULL;
 		return 0;
 	}
 	if ((buf = (TCHAR *)mem_alloc(sizeof(TCHAR) * (len + 1))) == NULL) {
+		SetEnvironmentVariable(ONLINE_PASSWORD_ENV, NULL);
 		MessageBox(hWnd, TEXT("Alloc error"), window_title, MB_ICONERROR);
 		hThread = NULL;
 		return -1;
@@ -404,6 +407,7 @@ static unsigned int CALLBACK StartScript(const HWND hWnd)
 
 	sci = mem_alloc(sizeof(SCRIPTINFO));
 	if(sci == NULL){
+		SetEnvironmentVariable(ONLINE_PASSWORD_ENV, NULL);
 		mem_free(&buf);
 		MessageBox(hWnd, TEXT("Alloc error"), window_title, MB_ICONERROR);
 		EnterCriticalSection(&cs);
@@ -440,6 +444,8 @@ static unsigned int CALLBACK StartScript(const HWND hWnd)
 	ZeroMemory(&ei, sizeof(EXECINFO));
 	ei.sci = sci;
 	sci->tk = ParseSentence(&ei, sci->buf, 0);
+	// #import("cid:...") は構文解析で読み込まれるので、パスワードは実行中のスクリプトには残さない
+	SetEnvironmentVariable(ONLINE_PASSWORD_ENV, NULL);
 	if (sci->tk == NULL) {
 		FreeScriptInfo(sci);
 		EnterCriticalSection(&cs);
@@ -559,6 +565,9 @@ static void ExecScriptThread(const HWND hWnd)
 	}
 	ExportOnline();
 	hThread = CreateThread(NULL, 0, StartScript, (void *)hWnd, 0, (unsigned *)&thId);
+	if (hThread == NULL) {
+		SetEnvironmentVariable(ONLINE_PASSWORD_ENV, NULL);
+	}
 }
 
 /*
@@ -766,7 +775,7 @@ static BOOL ReadScriptfile(const HWND hWnd, TCHAR *path)
 		of.lpstrFilter = TEXT("*.pg0\0*.pg0\0*.*\0*.*\0\0");
 		of.lpstrTitle = GetResMessage(IDS_STRING_OPEN_TITLE);
 		of.lpstrFile = path;
-		of.nMaxFile = MAX_PATH - 1;
+		of.nMaxFile = MAX_PATH;
 		of.lpstrDefExt = TEXT("pg0");
 		of.Flags = OFN_FILEMUSTEXIST | OFN_HIDEREADONLY;
 		if (GetOpenFileName((LPOPENFILENAME)&of) == FALSE) {
@@ -968,7 +977,7 @@ static BOOL SaveFile(const HWND hWnd, TCHAR *path)
 		of.lpstrFilter = TEXT("*.pg0\0*.pg0\0*.*\0*.*\0\0");
 		of.lpstrTitle = GetResMessage(IDS_STRING_SAVE_TITLE);
 		of.lpstrFile = path;
-		of.nMaxFile = MAX_PATH - 1;
+		of.nMaxFile = MAX_PATH;
 		of.lpstrDefExt = TEXT("pg0");
 		of.Flags = OFN_FILEMUSTEXIST | OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT;
 		if (GetSaveFileName((LPOPENFILENAME)&of) == FALSE) {
@@ -1185,7 +1194,8 @@ static BOOL GenerateExe(const HWND hWnd)
 		GetFilePathName(out, tmp, name);
 		ReplaceExtension(name, TEXT(".pg0"));
 	}
-	if (GetTempPath(MAX_PATH, tmp) == 0 || lstrlen(tmp) + lstrlen(name) + 4 >= MAX_PATH) {
+	size = GetTempPath(MAX_PATH, tmp);
+	if (size == 0 || size >= MAX_PATH || lstrlen(tmp) + lstrlen(name) + 4 >= MAX_PATH) {
 		return FALSE;
 	}
 	lstrcat(tmp, TEXT("pg0\\"));
@@ -1220,9 +1230,6 @@ static BOOL GenerateExe(const HWND hWnd)
 #endif
 		(op.strict_val == 0) ? TEXT("") : TEXT("s"), tmp, out);
 
-	// オンラインのスクリプトの cid とハッシュ (通信ライブラリを使うスクリプトは実行ファイルに含める)
-	ExportOnline();
-
 	// 出力をパイプで受け取る
 	ZeroMemory(&sa, sizeof(sa));
 	sa.nLength = sizeof(sa);
@@ -1240,8 +1247,12 @@ static BOOL GenerateExe(const HWND hWnd)
 	si.hStdOutput = hWrite;
 	si.hStdError = hWrite;
 	ZeroMemory(&pi, sizeof(pi));
+	// オンラインのスクリプトの cid とハッシュ (通信ライブラリを使うスクリプトは実行ファイルに含める)
+	// パスワードは pg0gen.exe に渡したら消す
+	ExportOnline();
 	ret = CreateProcess(NULL, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL,
 		(*path != TEXT('\0')) ? path : NULL, &si, &pi);
+	SetEnvironmentVariable(ONLINE_PASSWORD_ENV, NULL);
 	mem_free(&cmd);
 	CloseHandle(hWrite);
 	if (ret == FALSE) {
@@ -1384,7 +1395,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 	static BOOL sep_move_vertical, sep_move_horizon;
 	static FINDREPLACE fr;
 	static TCHAR findBuf[BUF_SIZE];
-	TCHAR buf[BUF_SIZE];
+	TCHAR buf[MAX_PATH];
 	RECT rect;
 
 	switch (msg) {
@@ -1426,7 +1437,8 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 		hFocusWnd = hEdit;
 
 		// INIファイル
-		if (SUCCEEDED(SHGetFolderPath(NULL, CSIDL_LOCAL_APPDATA | CSIDL_FLAG_CREATE, NULL, 0, ini_path))) {
+		if (SUCCEEDED(SHGetFolderPath(NULL, CSIDL_LOCAL_APPDATA | CSIDL_FLAG_CREATE, NULL, 0, ini_path)) &&
+			lstrlen(ini_path) + lstrlen(TEXT("\\pg0\\pg0.ini")) < MAX_PATH) {
 			lstrcat(ini_path, TEXT("\\pg0"));
 			CreateDirectory(ini_path, NULL);
 			lstrcat(ini_path, TEXT("\\pg0.ini"));
@@ -1438,8 +1450,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 			lstrcpy(file_path, cmd_line);
 			SetFileStamp();
 			online_clear();
-			wsprintf(buf, TEXT("%s - [%s]"), window_title, file_path);
-			SetWindowText(hWnd, buf);
+			SetTitle(hWnd);
 			SendMessage(hVariableView, WM_VIEW_SETVARIABLE, 0, 0);
 		}
 		if (op.confirm_tutorial == 1) {
@@ -1600,13 +1611,13 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 		if (SaveConfirm(hWnd) == FALSE) {
 			break;
 		}
-		DragQueryFile((HANDLE)wParam, 0, buf, BUF_SIZE - 1);
-		if (ReadScriptfile(hWnd, buf) == TRUE) {
+		// 長すぎるパスは開かない
+		if (DragQueryFile((HANDLE)wParam, 0, NULL, 0) < MAX_PATH &&
+			DragQueryFile((HANDLE)wParam, 0, buf, MAX_PATH) > 0 && ReadScriptfile(hWnd, buf) == TRUE) {
 			lstrcpy(file_path, buf);
 			SetFileStamp();
 			online_clear();
-			wsprintf(buf, TEXT("%s - [%s]"), window_title, file_path);
-			SetWindowText(hWnd, buf);
+			SetTitle(hWnd);
 			SendMessage(hVariableView, WM_VIEW_SETVARIABLE, 0, 0);
 		}
 		DragFinish((HANDLE)wParam);
@@ -1693,8 +1704,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 				lstrcpy(file_path, buf);
 				SetFileStamp();
 				online_clear();
-				wsprintf(buf, TEXT("%s - [%s]"), window_title, file_path);
-				SetWindowText(hWnd, buf);
+				SetTitle(hWnd);
 				SendMessage(hVariableView, WM_VIEW_SETVARIABLE, 0, 0);
 			}
 			break;
@@ -1710,8 +1720,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 			if (SaveFile(hWnd, buf) == TRUE) {
 				lstrcpy(file_path, buf);
 				SetFileStamp();
-				wsprintf(buf, TEXT("%s - [%s]"), window_title, file_path);
-				SetWindowText(hWnd, buf);
+				SetTitle(hWnd);
 			}
 			break;
 
@@ -1968,6 +1977,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 					TerminateThread(hThread, 0);
 					hThread = NULL;
 				}
+				SetEnvironmentVariable(ONLINE_PASSWORD_ENV, NULL);
 				SendMessage(hEdit, WM_SET_HIGHLIGHT_LINE, 0, (LPARAM)-1);
 				ed.exec_flag = FALSE;
 				SetEnableWindow(hWnd);
@@ -2029,12 +2039,14 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 		case ID_MENUITEM_TUTORIAL:
 			{
 				TCHAR app_path[MAX_PATH];
+				TCHAR html_path[MAX_PATH];
 				TCHAR *p, *r;
 				WORD lang;
 
 				lang = PRIMARYLANGID(LANGIDFROMLCID(GetThreadLocale()));
 				if (lang == LANG_JAPANESE) {
 					// アプリケーションのパスを取得
+					*app_path = TEXT('\0');
 					GetModuleFileName(hInst, app_path, MAX_PATH - 1);
 					for (p = r = app_path; *p != TEXT('\0'); p++) {
 #ifndef UNICODE
@@ -2048,8 +2060,15 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 						}
 					}
 					*r = TEXT('\0');
-					if (ShellExecute(NULL, TEXT("open"), TEXT("tutorial.html"), NULL, app_path, SW_SHOWNORMAL) <= (HINSTANCE)32) {
+					// アプリケーションのフォルダの tutorial.html をフルパスで開く
+					if (*app_path == TEXT('\0') || lstrlen(app_path) + lstrlen(TEXT("\\tutorial.html")) >= MAX_PATH) {
 						lang = !LANG_JAPANESE;
+					} else {
+						lstrcpy(html_path, app_path);
+						lstrcat(html_path, TEXT("\\tutorial.html"));
+						if (ShellExecute(NULL, TEXT("open"), html_path, NULL, app_path, SW_SHOWNORMAL) <= (HINSTANCE)32) {
+							lang = !LANG_JAPANESE;
+						}
 					}
 				}
 				if (lang != LANG_JAPANESE) {
@@ -2162,16 +2181,18 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdL
 
 	hInst = hInstance;
 
-    if (*lpCmdLine == TEXT('\"')) {
-		TCHAR *p;
-		lstrcpy(cmd_line, lpCmdLine + 1);
-		for (p = cmd_line; *p != TEXT('\0') && *p != TEXT('\"'); p++)
-			;
+	// コマンドラインのパス (長すぎるパスは開かない)
+	{
+		const TCHAR *p = lpCmdLine, *r;
 		if (*p == TEXT('\"')) {
-			*p = TEXT('\0');
+			for (r = ++p; *r != TEXT('\0') && *r != TEXT('\"'); r++)
+				;
+		} else {
+			r = p + lstrlen(p);
 		}
-	} else {
-		lstrcpy(cmd_line, lpCmdLine);
+		if (r - p < MAX_PATH) {
+			lstrcpyn(cmd_line, p, (int)(r - p) + 1);
+		}
 	}
 
 	// DPIの初期化

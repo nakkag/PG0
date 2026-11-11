@@ -28,6 +28,7 @@
 #define IMPORT_CID				TEXT("cid:")
 #define IMPORT_CID_SIZE			64
 #define IMPORT_URL_PATH			TEXT("/api/script/import/")
+#define LIBRARY_DIR				TEXT("lib\\")
 
 #define IS_SPACE(c)				(c == TEXT(' ') || c == TEXT('\t') || c == TEXT('\r') || c == TEXT('\n'))
 #define IS_CID_CHAR(c)			((c >= TEXT('0') && c <= TEXT('9')) || (c >= TEXT('A') && c <= TEXT('Z')) || \
@@ -53,8 +54,9 @@ static TCHAR *PreprocessorLine(SCRIPTINFO *sci, TCHAR *path, TCHAR *p);
 static BOOL IsEmptyScript(TCHAR *buf);
 static void GetModuleDir(TCHAR *dir);
 static BOOL IsLibraryName(TCHAR *name);
-static HANDLE LoadLibraryPath(TCHAR *dir, TCHAR *FileName);
-static BOOL LoadLibraryFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *FileName);
+static BOOL IsLibraryFileName(TCHAR *name);
+static HANDLE LoadLibraryPath(TCHAR *dir, TCHAR *sub, TCHAR *FileName);
+static BOOL LoadLibraryFile(SCRIPTINFO *sci, TCHAR *FileName);
 
 /*
  * GetFilePathName - パスからファイル名とディレクトリパスを取得
@@ -62,8 +64,10 @@ static BOOL LoadLibraryFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *FileName);
 void GetFilePathName(TCHAR *path, TCHAR *dir, TCHAR *name)
 {
 	TCHAR *p, *r;
+	DWORD len;
 
-	if (*path == TEXT('\0')) {
+	// dir と name は MAX_PATH 文字のバッファ
+	if (*path == TEXT('\0') || lstrlen(path) >= MAX_PATH - 1) {
 		*dir = TEXT('\0');
 		*name = TEXT('\0');
 		return;
@@ -87,9 +91,13 @@ void GetFilePathName(TCHAR *path, TCHAR *dir, TCHAR *name)
 		str_cpy_n(dir, path, (int)(r - path));
 	} else {
 		lstrcpy(name, path);
-		GetCurrentDirectory(MAX_PATH + 1, dir);
+		len = GetCurrentDirectory(MAX_PATH - 1, dir);
+		if (len == 0 || len >= MAX_PATH - 1) {
+			*dir = TEXT('\0');
+		}
 	}
-	if (*(dir + lstrlen(dir)) != TEXT('\\')) {
+	len = lstrlen(dir);
+	if (len > 0 && *(dir + len - 1) != TEXT('\\')) {
 		lstrcat(dir, TEXT("\\"));
 	}
 }
@@ -198,6 +206,13 @@ SCRIPTINFO *ReadScriptFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *name)
 		str_cpy_n(fpath, full, (int)(p - full));
 		name = p;
 	} else {
+		if (name == NULL || lstrlen(path) + lstrlen(name) + 1 >= MAX_PATH) {
+			// the path does not fit in a buffer
+			ZeroMemory(&ei, sizeof(EXECINFO));
+			ei.sci = sci;
+			Error(&ei, ERR_FILEOPEN, (name != NULL) ? name : TEXT(""), NULL);
+			return NULL;
+		}
 		*full = TEXT('\0');
 		lstrcpy(fpath, path);
 		if (*path != TEXT('\0') && *(path + lstrlen(path) - 1) != TEXT('\\')) {
@@ -226,7 +241,10 @@ SCRIPTINFO *ReadScriptFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *name)
 	csci->path = alloc_copy(fpath);
 	csci->buf = NULL;
 	csci->next = NULL;
-	csci->callback = NULL;
+	if (csci != sci->sci_top) {
+		// an imported script is limited and stopped like the main script
+		csci->callback = sci->sci_top->callback;
+	}
 	csci->sci_top = sci->sci_top;
 	csci->strict_val_op = sci->strict_val_op;
 	csci->strict_val = sci->strict_val_op;
@@ -297,6 +315,13 @@ static int ExecImportedScript(SCRIPTINFO *csci)
 	if (csci->buf == NULL || csci->prep_error == TRUE || (csci->tk == NULL && IsEmptyScript(csci->buf) == FALSE)) {
 		return IMPORT_ERROR;
 	}
+	if (csci->sci_top->no_exec == TRUE) {
+		// only the order of the imports is kept
+		if (csci->tk != NULL && csci->exec_seq == 0) {
+			csci->exec_seq = NextExecSeq();
+		}
+		return IMPORT_OK;
+	}
 	if (csci->tk != NULL && csci->ei == NULL && ExecScript(csci, NULL, &rvi) == -1) {
 		FreeValueList(rvi);
 		return IMPORT_ERROR;
@@ -364,17 +389,41 @@ static BOOL IsLibraryName(TCHAR *name)
 }
 
 /*
- * LoadLibraryPath - load a DLL located in a directory
+ * IsLibraryFileName - the name is a file name alone (no directory, no drive)
  */
-static HANDLE LoadLibraryPath(TCHAR *dir, TCHAR *FileName)
+static BOOL IsLibraryFileName(TCHAR *name)
+{
+	TCHAR *p;
+	BOOL dots = TRUE;
+
+	for (p = name; *p != TEXT('\0'); p++) {
+		if (*p == TEXT('\\') || *p == TEXT('/') || *p == TEXT(':')) {
+			return FALSE;
+		}
+		if (*p != TEXT('.') && *p != TEXT(' ')) {
+			dots = FALSE;
+		}
+	}
+	return (p != name && dots == FALSE);
+}
+
+/*
+ * LoadLibraryPath - load a DLL located in a directory (sub is a folder of the directory or NULL)
+ */
+static HANDLE LoadLibraryPath(TCHAR *dir, TCHAR *sub, TCHAR *FileName)
 {
 	TCHAR buf[MAX_PATH + 1];
+	TCHAR *p;
 
-	if (dir == NULL || *dir == TEXT('\0') || lstrlen(dir) + lstrlen(FileName) >= MAX_PATH) {
+	if (dir == NULL || *dir == TEXT('\0') ||
+		lstrlen(dir) + ((sub != NULL) ? lstrlen(sub) : 0) + lstrlen(FileName) >= MAX_PATH) {
 		return NULL;
 	}
-	lstrcpy(buf, dir);
-	lstrcat(buf, FileName);
+	p = str_cpy(buf, dir);
+	if (sub != NULL) {
+		p = str_cpy(p, sub);
+	}
+	str_cpy(p, FileName);
 	if (GetFileAttributes(buf) == INVALID_FILE_ATTRIBUTES) {
 		return NULL;
 	}
@@ -384,41 +433,24 @@ static HANDLE LoadLibraryPath(TCHAR *dir, TCHAR *FileName)
 /*
  * LoadLibraryFile - ライブラリを読み込む
  */
-static BOOL LoadLibraryFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *FileName)
+static BOOL LoadLibraryFile(SCRIPTINFO *sci, TCHAR *FileName)
 {
 	SCRIPTINFO *tsci = sci->sci_top;
 	EXECINFO ei;
 	LIBRARYINFO *lib, *pl;
-	HANDLE hModul = NULL;
+	HANDLE hModul;
 	TCHAR dir[MAX_PATH + 1];
-	BOOL absolute;
 
 	//ライブラリの読み込み
-	// search order:
-	// 1) directory of the importing script  2) current directory
-	// 3) directory of the program  4) default search order
-	absolute = (*FileName == TEXT('\\') || *FileName == TEXT('/') ||
-		(*FileName != TEXT('\0') && *(FileName + 1) == TEXT(':')));
-	if (absolute) {
-		hModul = LoadLibraryEx(FileName, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
-	} else {
-		if (path != NULL && *path != TEXT('\0')) {
-			hModul = LoadLibraryPath(path, FileName);
-		}
-		if (hModul == NULL) {
-			*dir = TEXT('\0');
-			if (GetCurrentDirectory(MAX_PATH, dir) != 0) {
-				lstrcat(dir, TEXT("\\"));
-				hModul = LoadLibraryPath(dir, FileName);
-			}
-		}
-		if (hModul == NULL) {
-			GetModuleDir(dir);
-			hModul = LoadLibraryPath(dir, FileName);
-		}
-		if (hModul == NULL) {
-			hModul = LoadLibrary(FileName);
-		}
+	// a library is a DLL placed with the program: its "lib" folder, then its folder
+	// (a DLL of any other place is not loaded, so a script can not bring its own code)
+	if (IsLibraryFileName(FileName) == FALSE) {
+		return FALSE;
+	}
+	GetModuleDir(dir);
+	hModul = LoadLibraryPath(dir, LIBRARY_DIR, FileName);
+	if (hModul == NULL) {
+		hModul = LoadLibraryPath(dir, NULL, FileName);
 	}
 	if (hModul == NULL) {
 		return FALSE;
@@ -606,6 +638,7 @@ static int ReadScriptCid(SCRIPTINFO *sci, TCHAR *cid)
 			return IMPORT_ERROR;
 		}
 		csci->buf = buf;
+		csci->callback = tsci->callback;
 		csci->sci_top = tsci;
 		csci->strict_val_op = tsci->strict_val_op;
 		csci->strict_val = tsci->strict_val_op;
@@ -687,9 +720,9 @@ static TCHAR *PreprocessorLine(SCRIPTINFO *sci, TCHAR *path, TCHAR *p)
 		GetModuleDir(mdir);
 		// search order:
 		// 1) relative to the script path (script)
-		// 2) relative to the current directory (script)
-		// 3) relative to the program directory (script)
-		// 4) library (a ".dll" name skips the script search)
+		// 2) relative to the program directory (script)
+		// 3) relative to the current directory (script)
+		// 4) library in the program directory (a ".dll" name skips the script search)
 		// ("cid:<cid>" is a script stored online)
 		// a script is read once however many times it is imported, and importing a script
 		// that is still being read is a circular import
@@ -702,15 +735,15 @@ static TCHAR *PreprocessorLine(SCRIPTINFO *sci, TCHAR *path, TCHAR *p)
 			ret = ReadScriptCid(sci, str + lstrlen(IMPORT_CID));
 		} else if (IsLibraryName(str) == FALSE) {
 			ret = ReadScriptFiles(sci, path, str);
-			if (ret == IMPORT_NOT_FOUND && *cdir != TEXT('\0')) {
-				ret = ReadScriptFiles(sci, cdir, str);
-			}
 			if (ret == IMPORT_NOT_FOUND && *mdir != TEXT('\0')) {
 				ret = ReadScriptFiles(sci, mdir, str);
 			}
+			if (ret == IMPORT_NOT_FOUND && *cdir != TEXT('\0')) {
+				ret = ReadScriptFiles(sci, cdir, str);
+			}
 		}
 		if (ret == IMPORT_NOT_FOUND) {
-			ret = (LoadLibraryFile(sci, path, str) == TRUE) ? IMPORT_OK : IMPORT_ERROR;
+			ret = (LoadLibraryFile(sci, str) == TRUE) ? IMPORT_OK : IMPORT_ERROR;
 		}
 		if (ret != IMPORT_OK) {
 #ifndef IGNORE_IMPORT_ERROR
@@ -724,7 +757,7 @@ static TCHAR *PreprocessorLine(SCRIPTINFO *sci, TCHAR *path, TCHAR *p)
 	} else if (str_cmp_ni(t, PREP_LIBRARY, lstrlen(PREP_LIBRARY)) == 0) {
 		sci->extension = TRUE;
 		// ライブラリの読み込み
-		if (LoadLibraryFile(sci, path, str) == FALSE) {
+		if (LoadLibraryFile(sci, str) == FALSE) {
 #ifndef IGNORE_IMPORT_ERROR
 			mem_free(&str);
 			ZeroMemory(&ei, sizeof(EXECINFO));

@@ -156,6 +156,7 @@ static void PrintValue(VALUEINFO *vi);
 static void LineExecLoop();
 static void ShowHelp(void);
 static void ShowVersion(void);
+static void stop_watchdog(HANDLE hWatchdog);
 static int ExecFile(TCHAR *path, int argc, TCHAR **argv);
 
 /*
@@ -571,6 +572,7 @@ static ACTION *parse_action(TCHAR *line)
 	TCHAR *p = line;
 	TCHAR *word;
 	TCHAR full[MAX_PATH + 1];
+	DWORD len;
 	BOOL ret = TRUE;
 
 	if ((word = next_word(&p)) == NULL || (act = mem_calloc(sizeof(ACTION))) == NULL) {
@@ -615,7 +617,8 @@ static ACTION *parse_action(TCHAR *line)
 		// 画像のパスは空白を含められるように行末までとする
 		act->type = ACT_SCREEN;
 		for (; *p == TEXT(' ') || *p == TEXT('\t'); p++);
-		if (*p == TEXT('\0') || GetFullPathName(p, MAX_PATH + 1, full, NULL) == 0) {
+		len = (*p == TEXT('\0')) ? 0 : GetFullPathName(p, MAX_PATH + 1, full, NULL);
+		if (len == 0 || len > MAX_PATH) {
 			ret = FALSE;
 		} else {
 			act->str = alloc_copy(full);
@@ -1169,6 +1172,27 @@ static void ShowVersion(void)
 }
 
 /*
+ * stop_watchdog - 実行時間の監視を止める (強制終了と同時に結果を出力しないように、止まるのを待つ)
+ */
+static void stop_watchdog(HANDLE hWatchdog)
+{
+	if (hDone != NULL) {
+		SetEvent(hDone);
+	}
+	EnterCriticalSection(&cs);
+	finished = TRUE;
+	LeaveCriticalSection(&cs);
+	if (hWatchdog != NULL) {
+		WaitForSingleObject(hWatchdog, INFINITE);
+		CloseHandle(hWatchdog);
+	}
+	if (hDone != NULL) {
+		CloseHandle(hDone);
+		hDone = NULL;
+	}
+}
+
+/*
  * ExecFile - スクリプトファイルの構文チェック、実行
  */
 static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
@@ -1185,6 +1209,10 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 	int ret;
 	int i;
 
+	if (lstrlen(path) >= MAX_PATH - 1) {
+		_ftprintf(stderr, TEXT("%s: the path is too long\n"), APP_NAME);
+		return EXIT_CODE_ERROR;
+	}
 	GetFilePathName(path, AppDir, fname);
 
 	if (*op_input != TEXT('\0')) {
@@ -1213,8 +1241,24 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 	}
 	InitializeScriptInfo(ScriptInfo, op_strict, !op_pg0);
 	ScriptInfo->sci_top = ScriptInfo;
+	// 構文チェックでは取り込んだスクリプトも実行しない
+	ScriptInfo->no_exec = op_check;
+
+	// 実行の制限 (取り込んだスクリプトは読み込み中に実行されるので、読み込みの前から数える)
+	start_tick = GetTickCount();
+	if (op_json == TRUE || op_timeout > 0 || op_max_steps > 0) {
+		ScriptInfo->callback = Callback;
+	}
+	hDone = CreateEvent(NULL, TRUE, FALSE, NULL);
+	if (hDone != NULL && op_timeout > 0 && op_check == FALSE) {
+		hWatchdog = CreateThread(NULL, 0, watchdog_thread, NULL, 0, &thId);
+	}
+
 	ReadScriptFile(ScriptInfo, AppDir, fname);
 	mode_pg05 = (ScriptInfo->extension == FALSE) ? FALSE : TRUE;
+	if (engine_error_count > 0 || ScriptInfo->prep_error == TRUE || ScriptInfo->buf == NULL || op_check == TRUE) {
+		stop_watchdog(hWatchdog);
+	}
 	if (engine_error_count > 0 || ScriptInfo->prep_error == TRUE || ScriptInfo->buf == NULL) {
 		// 構文エラー
 		if (op_json == TRUE) {
@@ -1267,18 +1311,10 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 		pvi->next->v->type = TYPE_INTEGER;
 	}
 
-	// 実行の制限と画面の操作
+	// 画面の操作
 	exec_phase = TRUE;
-	start_tick = GetTickCount();
-	if (op_json == TRUE || op_timeout > 0 || op_max_steps > 0) {
-		ScriptInfo->callback = Callback;
-	}
-	hDone = CreateEvent(NULL, TRUE, FALSE, NULL);
 	if (hDone != NULL && actions != NULL) {
 		hAction = CreateThread(NULL, 0, action_thread, NULL, 0, &thId);
-	}
-	if (hDone != NULL && op_timeout > 0) {
-		hWatchdog = CreateThread(NULL, 0, watchdog_thread, NULL, 0, &thId);
 	}
 
 	// 実行 (エラーで止まった場合も変数を取り出せるように、ExecScript を使わずに実行情報を保持する)
@@ -1315,17 +1351,7 @@ static int ExecFile(TCHAR *path, int argc, TCHAR **argv)
 	}
 
 	// 結果の出力 (強制終了と同時に出力しない)
-	EnterCriticalSection(&cs);
-	finished = TRUE;
-	LeaveCriticalSection(&cs);
-	if (hWatchdog != NULL) {
-		WaitForSingleObject(hWatchdog, INFINITE);
-		CloseHandle(hWatchdog);
-	}
-	if (hDone != NULL) {
-		CloseHandle(hDone);
-		hDone = NULL;
-	}
+	stop_watchdog(hWatchdog);
 	if (op_json == TRUE) {
 		write_result(status, rvi, ei->vi, TRUE);
 	} else if (status == RUN_OK && rvi != NULL && rvi->v != NULL) {

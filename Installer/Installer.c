@@ -15,6 +15,8 @@
 #include <shlobj.h>
 #include <exdisp.h>
 #include <shldisp.h>
+#include <sddl.h>
+#include <aclapi.h>
 
 #include "instinfo.h"
 #include "resource.h"
@@ -25,12 +27,21 @@
 #define MSG_SIZE					1024
 #define REG_TARGET_MAX				8
 #define LOG_BOM						0xfeff
+// パスの長さの確認で確保する余裕
+#define PATH_MARGIN					8
+// 一時フォルダのアクセス権 (Administrators, SYSTEM, 所有者のみ)
+#define TEMP_DIR_SDDL				TEXT("D:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;FA;;;OW)")
+#ifndef LOAD_LIBRARY_SEARCH_SYSTEM32
+#define LOAD_LIBRARY_SEARCH_SYSTEM32	0x00000800
+#endif
 
 /* Global Variables */
 static HINSTANCE hInst;
 // インストールするファイル
 static ZIP_ARCHIVE zip;
 static DWORD total_size;
+// インストールするファイルの相対パスの最大長
+static int payload_name_len;
 // バージョン文字列
 static TCHAR ver_str[BUF_SIZE];
 // メッセージボックスのタイトル
@@ -60,7 +71,8 @@ static void sb_free(STR_BUF *sb);
 static void get_module_dir(TCHAR *path);
 static BOOL create_dir(const TCHAR *path);
 static void delete_dir_tree(const TCHAR *path);
-static void remove_empty_dir(const TCHAR *path);
+static BOOL path_in_dir(const TCHAR *path, const TCHAR *dir_path);
+static void log_add(const TCHAR type, const TCHAR *path);
 static BOOL write_file(const HWND hWnd, const TCHAR *path, const BYTE *buf, const DWORD size);
 static BOOL is_running(void);
 static BOOL check_running(const HWND hWnd);
@@ -159,6 +171,123 @@ static void get_module_dir(TCHAR *path)
 }
 
 /*
+ * set_dll_dir - DLLの検索先をシステムフォルダに限定
+ */
+static void set_dll_dir(void)
+{
+	typedef BOOL (WINAPI *SET_DEFAULT_DLL_DIR)(DWORD);
+	SET_DEFAULT_DLL_DIR func;
+
+	// SetDefaultDllDirectories が無い環境ではカレントフォルダの除外のみ
+	func = (SET_DEFAULT_DLL_DIR)GetProcAddress(
+		GetModuleHandle(TEXT("kernel32.dll")), "SetDefaultDllDirectories");
+	if (func != NULL) {
+		func(LOAD_LIBRARY_SEARCH_SYSTEM32);
+	}
+	SetDllDirectory(TEXT(""));
+}
+
+/*
+ * trim_path - パスの末尾の空白と区切り文字を除去
+ */
+static void trim_path(TCHAR *path)
+{
+	TCHAR *p;
+
+	for (p = path + lstrlen(path);
+		p > path && (*(p - 1) == TEXT(' ') || *(p - 1) == TEXT('\\')); p--) {
+		*(p - 1) = TEXT('\0');
+	}
+}
+
+/*
+ * check_path_len - インストール先のパスの長さを確認
+ */
+static BOOL check_path_len(const TCHAR *path)
+{
+	static const TCHAR *name_list[] = { APP_EXE, UNINSTALL_EXE, UNINSTALL_LOG, OLD_INSTALL_LOG };
+	int len = payload_name_len;
+	int i;
+
+	for (i = 0; i < (int)(sizeof(name_list) / sizeof(name_list[0])); i++) {
+		if (lstrlen(name_list[i]) > len) {
+			len = lstrlen(name_list[i]);
+		}
+	}
+	// パス + 区切り文字 + 最も長い相対パス + 終端が MAX_PATH に収まること
+	return (lstrlen(path) + len + 2 + PATH_MARGIN <= MAX_PATH) ? TRUE : FALSE;
+}
+
+/*
+ * path_in_dir - フォルダの中のパスかどうか
+ */
+static BOOL path_in_dir(const TCHAR *path, const TCHAR *dir_path)
+{
+	const TCHAR *p, *r;
+	int len = lstrlen(dir_path);
+	BOOL dot;
+
+	if (len == 0 || lstrlen(path) <= len + 1 || lstrlen(path) >= MAX_PATH ||
+		CompareStringOrdinal(path, len, dir_path, len, TRUE) != CSTR_EQUAL ||
+		*(path + len) != TEXT('\\')) {
+		return FALSE;
+	}
+	// 空の要素、「.」と空白のみの要素 (「..」など)、「/」「:」を含む要素は不可
+	for (p = path + len + 1; ; p = r + 1) {
+		dot = TRUE;
+		for (r = p; *r != TEXT('\0') && *r != TEXT('\\'); r++) {
+			if (*r == TEXT('/') || *r == TEXT(':')) {
+				return FALSE;
+			}
+			if (*r != TEXT('.') && *r != TEXT(' ')) {
+				dot = FALSE;
+			}
+		}
+		if (dot == TRUE) {
+			return FALSE;
+		}
+		if (*r == TEXT('\0')) {
+			break;
+		}
+	}
+	return TRUE;
+}
+
+/*
+ * path_has_link - 途中のフォルダにリンク (再解析ポイント) があるかどうか
+ */
+static BOOL path_has_link(const TCHAR *path, const int base_len)
+{
+	TCHAR buf[MAX_PATH];
+	TCHAR *p;
+	DWORD attr;
+
+	lstrcpyn(buf, path, MAX_PATH);
+	for (p = buf + base_len + 1; *p != TEXT('\0'); p++) {
+		if (*p != TEXT('\\')) {
+			continue;
+		}
+		*p = TEXT('\0');
+		attr = GetFileAttributes(buf);
+		*p = TEXT('\\');
+		if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+/*
+ * make_dir - フォルダを1つ作成 (インストール先の中に作成したフォルダは記録)
+ */
+static void make_dir(const TCHAR *path)
+{
+	if (CreateDirectory(path, NULL) != FALSE && path_in_dir(path, install_path) == TRUE) {
+		log_add(TEXT('D'), path);
+	}
+}
+
+/*
  * create_dir - フォルダの作成 (親フォルダも作成)
  */
 static BOOL create_dir(const TCHAR *path)
@@ -176,23 +305,36 @@ static BOOL create_dir(const TCHAR *path)
 		}
 		*p = TEXT('\0');
 		if (GetFileAttributes(buf) == INVALID_FILE_ATTRIBUTES) {
-			CreateDirectory(buf, NULL);
+			make_dir(buf);
 		}
 		*p = TEXT('\\');
 	}
-	CreateDirectory(path, NULL);
+	make_dir(path);
 	return (GetFileAttributes(path) != INVALID_FILE_ATTRIBUTES) ? TRUE : FALSE;
 }
 
 /*
- * delete_dir_tree - フォルダを中身ごと削除
+ * delete_dir_tree - フォルダを中身ごと削除 (リンクの先はたどらない)
  */
 static void delete_dir_tree(const TCHAR *path)
 {
 	WIN32_FIND_DATA fd;
 	HANDLE hFind;
 	TCHAR buf[MAX_PATH];
+	DWORD attr;
 
+	if ((attr = GetFileAttributes(path)) == INVALID_FILE_ATTRIBUTES) {
+		return;
+	}
+	if ((attr & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
+		// リンク (再解析ポイント) はリンク自体を削除
+		if ((attr & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+			RemoveDirectory(path);
+		} else {
+			DeleteFile(path);
+		}
+		return;
+	}
 	if (lstrlen(path) + 3 > MAX_PATH) {
 		return;
 	}
@@ -208,6 +350,8 @@ static void delete_dir_tree(const TCHAR *path)
 			wsprintf(buf, TEXT("%s\\%s"), path, fd.cFileName);
 			if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
 				delete_dir_tree(buf);
+			} else if ((fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
+				DeleteFile(buf);
 			} else {
 				SetFileAttributes(buf, FILE_ATTRIBUTE_NORMAL);
 				DeleteFile(buf);
@@ -216,36 +360,6 @@ static void delete_dir_tree(const TCHAR *path)
 		FindClose(hFind);
 	}
 	RemoveDirectory(path);
-}
-
-/*
- * remove_empty_dir - 空のサブフォルダを削除
- */
-static void remove_empty_dir(const TCHAR *path)
-{
-	WIN32_FIND_DATA fd;
-	HANDLE hFind;
-	TCHAR buf[MAX_PATH];
-
-	if (lstrlen(path) + 3 > MAX_PATH) {
-		return;
-	}
-	wsprintf(buf, TEXT("%s\\*"), path);
-	if ((hFind = FindFirstFile(buf, &fd)) != INVALID_HANDLE_VALUE) {
-		do {
-			if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0 ||
-				lstrcmp(fd.cFileName, TEXT(".")) == 0 || lstrcmp(fd.cFileName, TEXT("..")) == 0) {
-				continue;
-			}
-			if (lstrlen(path) + lstrlen(fd.cFileName) + 2 > MAX_PATH) {
-				continue;
-			}
-			wsprintf(buf, TEXT("%s\\%s"), path, fd.cFileName);
-			remove_empty_dir(buf);
-			RemoveDirectory(buf);
-		} while (FindNextFile(hFind, &fd) != FALSE);
-		FindClose(hFind);
-	}
 }
 
 /*
@@ -337,23 +451,32 @@ static BOOL reg_get_string(const HKEY hKey, const TCHAR *name, TCHAR *buf, const
 		*buf = TEXT('\0');
 		return FALSE;
 	}
-	buf[size - 1] = TEXT('\0');
+	// 終端の無いデータもあるため、取得した長さで終端する
+	len /= sizeof(TCHAR);
+	buf[(len < size) ? len : size - 1] = TEXT('\0');
 	return TRUE;
 }
 
 /*
  * reg_is_pg0 - PG0の登録かどうか
  */
-static BOOL reg_is_pg0(const TCHAR *display_name)
+static BOOL reg_is_pg0(const HKEY hKey, const TCHAR *subkey)
 {
+	TCHAR buf[MAX_PATH];
 	int len = lstrlen(APP_NAME);
 
-	// 「PG0」または「PG0 」で始まる表示名を PG0 の登録とみなす
-	if (CompareString(LOCALE_INVARIANT, NORM_IGNORECASE,
-		display_name, len, APP_NAME, len) != CSTR_EQUAL) {
+	// 「PG0」または「PG0 」で始まる表示名
+	if (reg_get_string(hKey, TEXT("DisplayName"), buf, MAX_PATH) == FALSE ||
+		CompareString(LOCALE_INVARIANT, NORM_IGNORECASE, buf, len, APP_NAME, len) != CSTR_EQUAL ||
+		(*(buf + len) != TEXT('\0') && *(buf + len) != TEXT(' '))) {
 		return FALSE;
 	}
-	return (*(display_name + len) == TEXT('\0') || *(display_name + len) == TEXT(' ')) ? TRUE : FALSE;
+	// キー名か発行元が PG0 のインストーラのものに限る
+	if (lstrcmpi(subkey, UNINSTALL_SUBKEY) == 0) {
+		return TRUE;
+	}
+	return (reg_get_string(hKey, TEXT("Publisher"), buf, MAX_PATH) == TRUE &&
+		lstrcmp(buf, APP_PUBLISHER) == 0) ? TRUE : FALSE;
 }
 
 /*
@@ -385,8 +508,7 @@ static int reg_find_install(REG_TARGET *list, const int max_cnt, TCHAR *install_
 			if (RegOpenKeyEx(hKey, subkey, 0, KEY_READ | view_list[i], &hSubKey) != ERROR_SUCCESS) {
 				continue;
 			}
-			if (reg_get_string(hSubKey, TEXT("DisplayName"), buf, MAX_PATH) == TRUE &&
-				reg_is_pg0(buf) == TRUE) {
+			if (reg_is_pg0(hSubKey, subkey) == TRUE) {
 				(list + cnt)->root = root_list[i];
 				(list + cnt)->view = view_list[i];
 				lstrcpyn((list + cnt)->subkey, subkey, BUF_SIZE);
@@ -620,11 +742,9 @@ static BOOL exec_app(void)
 {
 	TCHAR path[MAX_PATH];
 
+	// 管理者権限のまま起動しないように、エクスプローラ経由でのみ起動する
 	wsprintf(path, TEXT("%s\\%s"), install_path, APP_EXE);
-	if (exec_as_user(path, install_path) == TRUE) {
-		return TRUE;
-	}
-	return ((INT_PTR)ShellExecute(NULL, NULL, path, NULL, install_path, SW_SHOWNORMAL) > 32) ? TRUE : FALSE;
+	return exec_as_user(path, install_path);
 }
 
 /*
@@ -648,11 +768,16 @@ static BOOL load_payload(void)
 	if (zip_open(data, size, &zip) == FALSE || zip.count == 0) {
 		return FALSE;
 	}
-	// インストールサイズの取得
+	// インストールサイズと相対パスの最大長の取得
 	total_size = 0;
+	payload_name_len = 0;
 	for (i = 0; i < zip.count; i++) {
-		if (zip_get_entry(&zip, i, &ze) == TRUE) {
-			total_size += ze.orig_size;
+		if (zip_get_entry(&zip, i, &ze) == FALSE) {
+			return FALSE;
+		}
+		total_size += ze.orig_size;
+		if (lstrlen(ze.name) > payload_name_len) {
+			payload_name_len = lstrlen(ze.name);
 		}
 	}
 	return TRUE;
@@ -667,6 +792,25 @@ static void log_add(const TCHAR type, const TCHAR *path)
 
 	wsprintf(buf, TEXT("%c%s\r\n"), type, path);
 	sb_add(&log_buf, buf);
+}
+
+/*
+ * log_next - 一覧から1件取得して次の位置を返す
+ */
+static const TCHAR *log_next(const TCHAR *p, TCHAR *type, TCHAR *path)
+{
+	const TCHAR *r;
+	int len;
+
+	*type = *(p++);
+	for (r = p; *p != TEXT('\0') && *p != TEXT('\r') && *p != TEXT('\n'); p++)
+		;
+	// MAX_PATH に収まらないパスは空にする
+	len = (int)(p - r);
+	lstrcpyn(path, r, (len < MAX_PATH) ? len + 1 : 1);
+	for (; *p == TEXT('\r') || *p == TEXT('\n'); p++)
+		;
+	return p;
 }
 
 /*
@@ -818,6 +962,34 @@ static BOOL shortcut_exists(const int csidl)
 }
 
 /*
+ * log_check - 一覧の項目がインストーラの削除対象かどうか
+ */
+static BOOL log_check(const TCHAR type, const TCHAR *path, const TCHAR *dir_path)
+{
+	static const int csidl_list[] = { CSIDL_COMMON_PROGRAMS, CSIDL_COMMON_DESKTOPDIRECTORY };
+	TCHAR buf[MAX_PATH];
+	int i;
+
+	if (type != TEXT('F') && type != TEXT('D')) {
+		return FALSE;
+	}
+	// インストール先の中のファイルとフォルダ
+	if (path_in_dir(path, dir_path) == TRUE) {
+		return (path_has_link(path, lstrlen(dir_path)) == FALSE) ? TRUE : FALSE;
+	}
+	if (type != TEXT('F')) {
+		return FALSE;
+	}
+	// インストーラが作成するショートカット
+	for (i = 0; i < (int)(sizeof(csidl_list) / sizeof(csidl_list[0])); i++) {
+		if (get_shortcut_path(csidl_list[i], buf) == TRUE && lstrcmpi(path, buf) == 0) {
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+/*
  * set_shortcut - ショートカットの作成と削除
  */
 static void set_shortcut(const int csidl, const BOOL create)
@@ -868,7 +1040,8 @@ static BOOL do_install(const HWND hDlg)
 	DWORD i;
 	TCHAR path[MAX_PATH];
 	TCHAR self[MAX_PATH];
-	TCHAR *old_log;
+	const TCHAR *old_log;
+	TCHAR type;
 	BOOL ret;
 
 	// PG0が起動中なら終了を促す
@@ -888,9 +1061,11 @@ static BOOL do_install(const HWND hDlg)
 	SendDlgItemMessage(hDlg, IDC_PROGRESS, PBM_SETRANGE32, 0, (LPARAM)zip.count);
 	for (i = 0; i < zip.count; i++) {
 		SendDlgItemMessage(hDlg, IDC_PROGRESS, PBM_SETPOS, (WPARAM)i, 0);
+		*ze.name = TEXT('\0');
 		if (zip_get_entry(&zip, i, &ze) == FALSE || path_is_safe(ze.name) == FALSE ||
 			lstrlen(install_path) + lstrlen(ze.name) + 2 > MAX_PATH) {
-			continue;
+			msg_box(hDlg, IDS_ERR_EXTRACT, MB_OK | MB_ICONEXCLAMATION, ze.name);
+			return FALSE;
 		}
 		wsprintf(path, TEXT("%s\\%s"), install_path, ze.name);
 		if (ze.is_dir == TRUE) {
@@ -946,9 +1121,12 @@ static BOOL do_install(const HWND hDlg)
 		return FALSE;
 	}
 
-	// インストールしたファイルの一覧を保存
-	if (old_log != NULL) {
-		sb_add(&log_buf, old_log);
+	// インストールしたファイルの一覧を保存 (前回の一覧は削除対象の項目のみ引き継ぐ)
+	while (old_log != NULL && *old_log != TEXT('\0')) {
+		old_log = log_next(old_log, &type, path);
+		if (log_check(type, path, install_path) == TRUE) {
+			log_add(type, path);
+		}
 	}
 	log_save();
 	return TRUE;
@@ -1086,7 +1264,7 @@ static INT_PTR CALLBACK dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
 {
 	TCHAR buf[MSG_SIZE];
 	TCHAR fmt[MSG_SIZE];
-	TCHAR *p;
+	DWORD len;
 
 	switch (msg) {
 	case WM_INITDIALOG:
@@ -1158,14 +1336,23 @@ static INT_PTR CALLBACK dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
 				break;
 			}
 			GetDlgItemText(hDlg, IDC_EDIT_PATH, install_path, MAX_PATH);
-			for (p = install_path + lstrlen(install_path);
-				p > install_path && (*(p - 1) == TEXT(' ') || *(p - 1) == TEXT('\\')); p--) {
-				*(p - 1) = TEXT('\0');
-			}
+			trim_path(install_path);
 			if (*install_path == TEXT('\0')) {
 				msg_box(hDlg, IDS_ERR_PATH_EMPTY, MB_OK | MB_ICONEXCLAMATION, NULL);
 				break;
 			}
+			// 絶対パスに変換して長さを確認
+			len = GetFullPathName(install_path, MSG_SIZE, buf, NULL);
+			if (len == 0 || len >= MSG_SIZE) {
+				msg_box(hDlg, IDS_ERR_CREATE_DIR, MB_OK | MB_ICONEXCLAMATION, install_path);
+				break;
+			}
+			trim_path(buf);
+			if (check_path_len(buf) == FALSE) {
+				msg_box(hDlg, IDS_ERR_PATH_LONG, MB_OK | MB_ICONEXCLAMATION, NULL);
+				break;
+			}
+			lstrcpy(install_path, buf);
 			SetDlgItemText(hDlg, IDC_EDIT_PATH, install_path);
 
 			enable_ctrl(hDlg, FALSE);
@@ -1202,40 +1389,37 @@ static INT_PTR CALLBACK dlg_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lPar
 }
 
 /*
- * do_uninstall - アンインストールの実行
+ * remove_log_dir - 空のフォルダを削除 (空になった親フォルダもインストール先の直下まで削除)
  */
-static void do_uninstall(const TCHAR *dir_path, const DWORD pid, const BOOL delete_data)
+static void remove_log_dir(TCHAR *path, const TCHAR *dir_path)
 {
-	HANDLE hProcess;
-	TCHAR *log;
-	TCHAR *p, *r;
+	TCHAR *p;
+
+	while (path_in_dir(path, dir_path) == TRUE && RemoveDirectory(path) != FALSE) {
+		for (p = path + lstrlen(path); p > path && *p != TEXT('\\'); p--)
+			;
+		*p = TEXT('\0');
+	}
+}
+
+/*
+ * delete_install_files - インストールしたファイルとフォルダの削除
+ */
+static void delete_install_files(const TCHAR *dir_path)
+{
+	const TCHAR *log;
+	const TCHAR *p;
+	TCHAR *r;
 	TCHAR path[MAX_PATH];
 	TCHAR type;
-	TCHAR wk;
-	int i;
 
-	// 呼び出し元の終了を待つ
-	if (pid != 0 && (hProcess = OpenProcess(SYNCHRONIZE, FALSE, pid)) != NULL) {
-		WaitForSingleObject(hProcess, 30000);
-		CloseHandle(hProcess);
-	}
-	// インストールしたファイルの削除
-	if ((log = log_load(dir_path)) != NULL) {
-		for (p = log; *p != TEXT('\0');) {
-			type = *(p++);
-			for (r = p; *p != TEXT('\0') && *p != TEXT('\r') && *p != TEXT('\n'); p++)
-				;
-			wk = *p;
-			*p = TEXT('\0');
-			if (type == TEXT('F')) {
-				SetFileAttributes(r, FILE_ATTRIBUTE_NORMAL);
-				DeleteFile(r);
-			} else if (type == TEXT('D')) {
-				RemoveDirectory(r);
-			}
-			*p = wk;
-			for (; *p == TEXT('\r') || *p == TEXT('\n'); p++)
-				;
+	// 一覧のファイルの削除 (インストール先の中とショートカットのみ)
+	log = log_load(dir_path);
+	for (p = log; p != NULL && *p != TEXT('\0');) {
+		p = log_next(p, &type, path);
+		if (type == TEXT('F') && log_check(type, path, dir_path) == TRUE) {
+			SetFileAttributes(path, FILE_ATTRIBUTE_NORMAL);
+			DeleteFile(path);
 		}
 	}
 	// アンインストーラの削除
@@ -1245,8 +1429,39 @@ static void do_uninstall(const TCHAR *dir_path, const DWORD pid, const BOOL dele
 	wsprintf(path, TEXT("%s\\%s"), dir_path, UNINSTALL_EXE);
 	SetFileAttributes(path, FILE_ATTRIBUTE_NORMAL);
 	DeleteFile(path);
-	remove_empty_dir(dir_path);
+	// インストール時に作成したフォルダと、ファイルを配置したフォルダが空の場合は削除
+	for (p = log; p != NULL && *p != TEXT('\0');) {
+		p = log_next(p, &type, path);
+		if (path_in_dir(path, dir_path) == FALSE || log_check(type, path, dir_path) == FALSE) {
+			continue;
+		}
+		if (type == TEXT('F')) {
+			for (r = path + lstrlen(path); r > path && *r != TEXT('\\'); r--)
+				;
+			*r = TEXT('\0');
+		}
+		remove_log_dir(path, dir_path);
+	}
 	RemoveDirectory(dir_path);
+}
+
+/*
+ * do_uninstall - アンインストールの実行
+ */
+static void do_uninstall(const TCHAR *dir_path, const DWORD pid, const BOOL delete_data)
+{
+	HANDLE hProcess;
+	TCHAR *r;
+	TCHAR path[MAX_PATH];
+	DWORD len;
+	int i;
+
+	// 呼び出し元の終了を待つ
+	if (pid != 0 && (hProcess = OpenProcess(SYNCHRONIZE, FALSE, pid)) != NULL) {
+		WaitForSingleObject(hProcess, 30000);
+		CloseHandle(hProcess);
+	}
+	delete_install_files(dir_path);
 
 	// アプリの一覧から削除
 	reg_target_cnt = reg_find_install(reg_target, REG_TARGET_MAX, NULL);
@@ -1264,8 +1479,19 @@ static void do_uninstall(const TCHAR *dir_path, const DWORD pid, const BOOL dele
 	msg_box(NULL, IDS_UNINSTALL_COMPLETE, MB_OK | MB_ICONINFORMATION, NULL);
 
 	// 一時フォルダにコピーした自分自身を削除
-	GetModuleFileName(NULL, path, MAX_PATH);
+	len = GetModuleFileName(NULL, path, MAX_PATH);
+	if (len == 0 || len >= MAX_PATH) {
+		return;
+	}
 	MoveFileEx(path, NULL, MOVEFILE_DELAY_UNTIL_REBOOT);
+	// 実行用に作成した一時フォルダも削除
+	get_module_dir(path);
+	for (r = path + lstrlen(path); r > path && *(r - 1) != TEXT('\\'); r--)
+		;
+	i = lstrlen(TEMP_DIR_PREFIX);
+	if (lstrlen(r) > i && CompareStringOrdinal(r, i, TEMP_DIR_PREFIX, i, TRUE) == CSTR_EQUAL) {
+		MoveFileEx(path, NULL, MOVEFILE_DELAY_UNTIL_REBOOT);
+	}
 }
 
 /*
@@ -1274,21 +1500,106 @@ static void do_uninstall(const TCHAR *dir_path, const DWORD pid, const BOOL dele
 static BOOL get_uninstall_dir(TCHAR *dir_path)
 {
 	TCHAR path[MAX_PATH];
+	TCHAR *p;
 
 	// 実行ファイルと同じ場所にファイルの一覧があるか
 	get_module_dir(dir_path);
-	wsprintf(path, TEXT("%s\\%s"), dir_path, UNINSTALL_LOG);
-	if (GetFileAttributes(path) != INVALID_FILE_ATTRIBUTES) {
-		return TRUE;
+	if (check_path_len(dir_path) == TRUE) {
+		wsprintf(path, TEXT("%s\\%s"), dir_path, UNINSTALL_LOG);
+		if (GetFileAttributes(path) != INVALID_FILE_ATTRIBUTES) {
+			return TRUE;
+		}
 	}
 	// 登録されているインストール先を使用する
 	reg_target_cnt = reg_find_install(reg_target, REG_TARGET_MAX, path);
-	if (reg_target_cnt > 0 && *path != TEXT('\0') &&
+	// コマンドラインに渡せるように末尾の区切り文字を除去し、引用符を含むパスは使用しない
+	trim_path(path);
+	for (p = path; *p != TEXT('\0') && *p != TEXT('"'); p++)
+		;
+	if (reg_target_cnt > 0 && *path != TEXT('\0') && *p == TEXT('\0') &&
+		check_path_len(path) == TRUE &&
 		GetFileAttributes(path) != INVALID_FILE_ATTRIBUTES) {
 		lstrcpyn(dir_path, path, MAX_PATH);
 		return TRUE;
 	}
 	return FALSE;
+}
+
+/*
+ * is_own_dir - 自分のプロセスが所有するフォルダかどうか
+ */
+static BOOL is_own_dir(const HANDLE hDir)
+{
+	PSECURITY_DESCRIPTOR sd = NULL;
+	PSID owner = NULL;
+	HANDLE hToken;
+	BYTE buf[sizeof(TOKEN_OWNER) + SECURITY_MAX_SID_SIZE];
+	DWORD len;
+	BOOL ret = FALSE;
+
+	if (GetSecurityInfo(hDir, SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION,
+		&owner, NULL, NULL, NULL, &sd) != ERROR_SUCCESS) {
+		return FALSE;
+	}
+	if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &hToken) != FALSE) {
+		if (owner != NULL &&
+			GetTokenInformation(hToken, TokenOwner, buf, sizeof(buf), &len) != FALSE &&
+			EqualSid(owner, ((TOKEN_OWNER *)buf)->Owner) != FALSE) {
+			ret = TRUE;
+		}
+		CloseHandle(hToken);
+	}
+	LocalFree(sd);
+	return ret;
+}
+
+/*
+ * create_temp_dir - 他のユーザが書き込めない一時フォルダを新規に作成 (開いたハンドルを返す)
+ */
+static HANDLE create_temp_dir(TCHAR *path)
+{
+	SECURITY_ATTRIBUTES sa;
+	GUID guid;
+	HANDLE hDir;
+	TCHAR name[64];
+	DWORD len;
+	BOOL ret;
+
+	// 推測できない名前にする
+	len = GetTempPath(MAX_PATH, path);
+	if (len == 0 || len >= MAX_PATH ||
+		FAILED(CoCreateGuid(&guid)) || StringFromGUID2(&guid, name, 64) == 0 ||
+		len + lstrlen(TEMP_DIR_PREFIX) + lstrlen(name) + lstrlen(UNINSTALL_EXE) + 2 > MAX_PATH) {
+		return INVALID_HANDLE_VALUE;
+	}
+	lstrcat(path, TEMP_DIR_PREFIX);
+	lstrcat(path, name);
+
+	// 既にある場合は使用しない
+	sa.nLength = sizeof(SECURITY_ATTRIBUTES);
+	sa.bInheritHandle = FALSE;
+	if (ConvertStringSecurityDescriptorToSecurityDescriptor(TEMP_DIR_SDDL,
+		SDDL_REVISION_1, &sa.lpSecurityDescriptor, NULL) == FALSE) {
+		return INVALID_HANDLE_VALUE;
+	}
+	ret = CreateDirectory(path, &sa);
+	LocalFree(sa.lpSecurityDescriptor);
+	if (ret == FALSE) {
+		return INVALID_HANDLE_VALUE;
+	}
+	// 名前の変更や削除で別のフォルダに置き換えられないように開いたままにする
+	hDir = CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+		OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, NULL);
+	if (hDir == INVALID_HANDLE_VALUE) {
+		RemoveDirectory(path);
+		return INVALID_HANDLE_VALUE;
+	}
+	// 開いたフォルダが作成したフォルダであること
+	if (is_own_dir(hDir) == FALSE) {
+		CloseHandle(hDir);
+		return INVALID_HANDLE_VALUE;
+	}
+	return hDir;
 }
 
 /*
@@ -1298,11 +1609,15 @@ static BOOL start_uninstall(void)
 {
 	STARTUPINFO si;
 	PROCESS_INFORMATION pi;
+	HANDLE hDir;
 	TCHAR dir_path[MAX_PATH];
 	TCHAR self[MAX_PATH];
+	TCHAR temp_dir[MAX_PATH];
 	TCHAR temp_path[MAX_PATH];
 	TCHAR cmd[MAX_PATH * 3];
+	DWORD len;
 	BOOL delete_data = FALSE;
+	BOOL ret;
 
 	if (get_uninstall_dir(dir_path) == FALSE) {
 		msg_box(NULL, IDS_ERR_NOT_INSTALLED, MB_OK | MB_ICONEXCLAMATION, NULL);
@@ -1318,11 +1633,16 @@ static BOOL start_uninstall(void)
 	if (msg_box(NULL, IDS_CONFIRM_DELETE_DATA, MB_YESNO | MB_ICONQUESTION, NULL) == IDYES) {
 		delete_data = TRUE;
 	}
-	// 実行中のファイルを削除できるように一時フォルダから実行する
-	GetModuleFileName(NULL, self, MAX_PATH);
-	GetTempPath(MAX_PATH, temp_path);
-	wsprintf(temp_path + lstrlen(temp_path), TEXT("pg0_uninst_%08x.exe"), GetTickCount());
-	if (CopyFile(self, temp_path, FALSE) == FALSE) {
+	// 実行中のファイルを削除できるように、新規に作成した一時フォルダにコピーして実行する
+	len = GetModuleFileName(NULL, self, MAX_PATH);
+	if (len == 0 || len >= MAX_PATH ||
+		(hDir = create_temp_dir(temp_dir)) == INVALID_HANDLE_VALUE) {
+		return FALSE;
+	}
+	wsprintf(temp_path, TEXT("%s\\%s"), temp_dir, UNINSTALL_EXE);
+	if (CopyFile(self, temp_path, TRUE) == FALSE) {
+		CloseHandle(hDir);
+		RemoveDirectory(temp_dir);
 		return FALSE;
 	}
 	wsprintf(cmd, TEXT("\"%s\" %s \"%s\" %s%u"),
@@ -1333,8 +1653,11 @@ static BOOL start_uninstall(void)
 	}
 	ZeroMemory(&si, sizeof(STARTUPINFO));
 	si.cb = sizeof(STARTUPINFO);
-	if (CreateProcess(NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi) == FALSE) {
+	ret = CreateProcess(temp_path, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi);
+	CloseHandle(hDir);
+	if (ret == FALSE) {
 		DeleteFile(temp_path);
+		RemoveDirectory(temp_dir);
 		return FALSE;
 	}
 	CloseHandle(pi.hThread);
@@ -1357,6 +1680,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	int mode = 0;
 	BOOL delete_data = FALSE;
 
+	set_dll_dir();
 	hInst = hInstance;
 	set_language();
 	wsprintf(ver_str, TEXT("%d.%d.%d"), INST_VER_MAJOR, INST_VER_MINOR, INST_VER_REVISION);
@@ -1368,8 +1692,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				mode = 1;
 			} else if (lstrcmpi(*(argv + i), CMD_UNINSTALL_RUN) == 0) {
 				mode = 2;
-				if (i + 1 < argc) {
-					lstrcpyn(dir_path, *(argv + (++i)), MAX_PATH);
+				if (i + 1 < argc && lstrlen(*(argv + (++i))) < MAX_PATH) {
+					lstrcpy(dir_path, *(argv + i));
 				}
 			} else if (lstrcmpi(*(argv + i), CMD_DELETE_DATA) == 0) {
 				delete_data = TRUE;
@@ -1393,7 +1717,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		break;
 
 	case 2:
-		if (*dir_path != TEXT('\0')) {
+		trim_path(dir_path);
+		if (*dir_path != TEXT('\0') && check_path_len(dir_path) == TRUE) {
 			do_uninstall(dir_path, pid, delete_data);
 		}
 		break;
@@ -1413,7 +1738,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 			lstrcpyn(install_path, buf, MAX_PATH);
 		} else {
 			if (FAILED(SHGetFolderPath(NULL, CSIDL_PROGRAM_FILES, NULL,
-				SHGFP_TYPE_CURRENT, install_path))) {
+				SHGFP_TYPE_CURRENT, install_path)) ||
+				lstrlen(install_path) + lstrlen(DEFAULT_FOLDER) + 2 > MAX_PATH) {
 				lstrcpy(install_path, TEXT("C:\\Program Files"));
 			}
 			lstrcat(install_path, TEXT("\\"));

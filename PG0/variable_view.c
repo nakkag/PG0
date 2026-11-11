@@ -857,7 +857,7 @@ static LRESULT CALLBACK VariableProc(HWND hWnd, UINT message, WPARAM wParam, LPA
 
 #ifdef OP_XP_STYLE
 		// XP
-		if ((bf->hModThemes = LoadLibrary(TEXT("uxtheme.dll"))) != NULL) {
+		if ((bf->hModThemes = LoadLibraryEx(TEXT("uxtheme.dll"), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32)) != NULL) {
 			if (_OpenThemeData == NULL) {
 				_OpenThemeData = GetProcAddress(bf->hModThemes, "OpenThemeData");
 			}

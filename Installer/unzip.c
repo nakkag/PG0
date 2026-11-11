@@ -120,7 +120,7 @@ static int inflate_stored(INFLATE_STATE *s)
 	s->bit_buf = 0;
 	s->bit_cnt = 0;
 
-	if (s->in_cnt + 4 > s->in_len) {
+	if (s->in_len - s->in_cnt < 4) {
 		return -1;
 	}
 	len = get_word(s->in + s->in_cnt);
@@ -129,7 +129,7 @@ static int inflate_stored(INFLATE_STATE *s)
 	}
 	s->in_cnt += 4;
 
-	if (s->in_cnt + len > s->in_len || s->out_cnt + len > s->out_len) {
+	if (len > s->in_len - s->in_cnt || len > s->out_len - s->out_cnt) {
 		return -1;
 	}
 	CopyMemory(s->out + s->out_cnt, s->in + s->in_cnt, len);
@@ -267,7 +267,7 @@ static int inflate_codes(INFLATE_STATE *s, const HUFFMAN *lencode, const HUFFMAN
 			return -1;
 		}
 		dist = dists[symbol] + bits;
-		if ((DWORD)dist > s->out_cnt || s->out_cnt + len > s->out_len) {
+		if ((DWORD)dist > s->out_cnt || (DWORD)len > s->out_len - s->out_cnt) {
 			return -1;
 		}
 		for (; len > 0; len--) {
@@ -501,28 +501,34 @@ BOOL zip_open(const BYTE *data, const DWORD size, ZIP_ARCHIVE *za)
  */
 BOOL zip_get_entry(const ZIP_ARCHIVE *za, const DWORD index, ZIP_ENTRY *ze)
 {
-	const BYTE *p = za->central;
-	DWORD name_len, extra_len, comment_len;
+	const BYTE *p;
+	DWORD offset = (DWORD)(za->central - za->data);
+	DWORD name_len;
+	DWORD len;
 	DWORD i;
 	TCHAR *tp;
 
 	if (index >= za->count) {
 		return FALSE;
 	}
-	for (i = 0; i < index; i++) {
-		if ((DWORD)(p - za->data) + 46 > za->size || get_dword(p) != SIG_CENTRAL) {
+	for (i = 0; ; i++) {
+		// ヘッダと可変長の部分がZIPの範囲内にあること
+		if (offset > za->size || za->size - offset < 46) {
 			return FALSE;
 		}
-		p += 46 + get_word(p + 28) + get_word(p + 30) + get_word(p + 32);
-	}
-	if ((DWORD)(p - za->data) + 46 > za->size || get_dword(p) != SIG_CENTRAL) {
-		return FALSE;
-	}
-	name_len = get_word(p + 28);
-	extra_len = get_word(p + 30);
-	comment_len = get_word(p + 32);
-	if ((DWORD)(p - za->data) + 46 + name_len + extra_len + comment_len > za->size) {
-		return FALSE;
+		p = za->data + offset;
+		if (get_dword(p) != SIG_CENTRAL) {
+			return FALSE;
+		}
+		name_len = get_word(p + 28);
+		len = 46 + name_len + get_word(p + 30) + get_word(p + 32);
+		if (len > za->size - offset) {
+			return FALSE;
+		}
+		if (i == index) {
+			break;
+		}
+		offset += len;
 	}
 
 	ze->method = get_word(p + 10);
@@ -533,9 +539,11 @@ BOOL zip_get_entry(const ZIP_ARCHIVE *za, const DWORD index, ZIP_ENTRY *ze)
 
 	// 格納パスの取得
 	ZeroMemory(ze->name, sizeof(ze->name));
-	if (name_len > 0) {
+	if (name_len == 0 ||
 		MultiByteToWideChar((get_word(p + 8) & 0x0800) ? CP_UTF8 : CP_OEMCP, 0,
-			(const char *)(p + 46), name_len, ze->name, MAX_PATH - 1);
+			(const char *)(p + 46), name_len, ze->name, MAX_PATH - 1) == 0) {
+		// 変換できない、または MAX_PATH に収まらない
+		return FALSE;
 	}
 	if (ze->name[0] == TEXT('\0')) {
 		return FALSE;
@@ -560,6 +568,7 @@ int zip_extract(const ZIP_ARCHIVE *za, const ZIP_ENTRY *ze, BYTE **buf, DWORD *b
 	const BYTE *p;
 	const BYTE *data;
 	BYTE *out;
+	DWORD len;
 
 	*buf = NULL;
 	*buf_size = 0;
@@ -570,17 +579,20 @@ int zip_extract(const ZIP_ARCHIVE *za, const ZIP_ENTRY *ze, BYTE **buf, DWORD *b
 		return UNZIP_ERR_METHOD;
 	}
 	// ローカルヘッダから実データの位置を取得
-	if (ze->local_offset + 30 > za->size) {
+	if (ze->local_offset > za->size || za->size - ze->local_offset < 30) {
 		return UNZIP_ERR_FORMAT;
 	}
 	p = za->data + ze->local_offset;
 	if (get_dword(p) != SIG_LOCAL) {
 		return UNZIP_ERR_FORMAT;
 	}
-	data = p + 30 + get_word(p + 26) + get_word(p + 28);
-	if ((DWORD)(data - za->data) + ze->comp_size > za->size) {
+	// ヘッダの可変長の部分と圧縮データがZIPの範囲内にあること
+	len = 30 + get_word(p + 26) + get_word(p + 28);
+	if (len > za->size - ze->local_offset ||
+		ze->comp_size > za->size - ze->local_offset - len) {
 		return UNZIP_ERR_FORMAT;
 	}
+	data = p + len;
 
 	if ((out = (BYTE *)HeapAlloc(GetProcessHeap(), 0, (ze->orig_size == 0) ? 1 : ze->orig_size)) == NULL) {
 		return UNZIP_ERR_MEMORY;

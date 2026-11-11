@@ -610,6 +610,9 @@ BOOL lib_get_app_data_dir(TCHAR *path, int size)
 	if (FAILED(SHGetFolderPath(NULL, CSIDL_LOCAL_APPDATA | CSIDL_FLAG_CREATE, NULL, 0, path))) {
 		return FALSE;
 	}
+	if (lstrlen(path) + lstrlen(TEXT("\\pg0")) >= size) {
+		return FALSE;
+	}
 	lstrcat(path, TEXT("\\pg0"));
 	CreateDirectory(path, NULL);
 	return TRUE;

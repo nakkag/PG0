@@ -252,6 +252,16 @@ static BOOL default_output(TCHAR *out, const TCHAR *dir, const TCHAR *fname)
 }
 
 /*
+ * is_exe_name - ファイル名の拡張子が .exe か
+ */
+static BOOL is_exe_name(const TCHAR *path)
+{
+	int len = lstrlen(path);
+
+	return (len > 4 && str_cmp_i((TCHAR *)path + len - 4, TEXT(".exe")) == 0);
+}
+
+/*
  * copy_libraries - 組み込み以外のライブラリの DLL を出力先にコピーする
  */
 static BOOL copy_libraries(SCRIPTINFO *sci, const TCHAR *out)
@@ -314,6 +324,10 @@ static BOOL generate(SCRIPTINFO *sci, const TCHAR *tmpl, const TCHAR *out, const
 		(online != NULL && UpdateResource(hUpdate, RT_RCDATA, IMAGE_ONLINE_RESOURCE_NAME, MAKELANGID(LANG_NEUTRAL, SUBLANG_NEUTRAL),
 			(LPVOID)online, sizeof(TCHAR) * lstrlen(online)) == FALSE) ||
 		EndUpdateResource(hUpdate, FALSE) == FALSE) {
+		if (hUpdate != NULL) {
+			// 成功した EndUpdateResource の後では失敗するだけなので、途中で失敗した場合の更新を破棄する
+			EndUpdateResource(hUpdate, TRUE);
+		}
 		_tprintf(msg_text(TEXT("解析木の埋め込みに失敗しました: %s\n"), TEXT("Failed to embed the parse tree: %s\n")), out);
 		DeleteFile(out);
 		mem_free(&image);
@@ -430,16 +444,27 @@ int _tmain(int argc, TCHAR **argv)
 		return -1;
 	}
 
+	if (lstrlen(argv[i]) >= MAX_PATH - 1) {
+		_tprintf(msg_text(TEXT("パスが長すぎます。\n"), TEXT("The path is too long.\n")));
+		return -1;
+	}
 	GetFilePathName(argv[i], AppDir, fname);
 	i++;
 
 	//出力ファイル
 	if (argc > i) {
 		if (lstrlen(argv[i]) >= MAX_PATH) {
+			_tprintf(msg_text(TEXT("パスが長すぎます。\n"), TEXT("The path is too long.\n")));
 			return -1;
 		}
 		lstrcpy(out, argv[i]);
 	} else if (default_output(out, AppDir, fname) == FALSE) {
+		_tprintf(msg_text(TEXT("パスが長すぎます。\n"), TEXT("The path is too long.\n")));
+		return -1;
+	}
+	// 実行ファイル以外 (スクリプトなど) は上書きしない
+	if (is_exe_name(out) == FALSE) {
+		_tprintf(msg_text(TEXT("出力ファイルの拡張子は .exe にしてください: %s\n"), TEXT("The output file must have the .exe extension: %s\n")), out);
 		return -1;
 	}
 
@@ -453,6 +478,8 @@ int _tmain(int argc, TCHAR **argv)
 	}
 	InitializeScriptInfo(ScriptInfo, op_strict, !op_pg0);
 	ScriptInfo->sci_top = ScriptInfo;
+	// 取り込んだスクリプトは解析だけ行う (実行は作成した実行ファイルが行う)
+	ScriptInfo->no_exec = TRUE;
 	ReadScriptFile(ScriptInfo, AppDir, fname);
 	if (ScriptInfo->tk == NULL) {
 		FreeScriptInfo(ScriptInfo);

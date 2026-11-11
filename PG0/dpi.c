@@ -162,7 +162,7 @@ void UnScalePoint(POINT* pPoint)
  */
 void InitDpi()
 {
-	if ((hModThemes = LoadLibrary(TEXT("shcore.dll"))) == NULL) {
+	if ((hModThemes = LoadLibraryEx(TEXT("shcore.dll"), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32)) == NULL) {
 		return;
 	}
 	if ((_GetDpiForMonitor = GetProcAddress(hModThemes, "GetDpiForMonitor")) == NULL) {

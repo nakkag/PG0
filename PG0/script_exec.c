@@ -25,6 +25,8 @@
 #define LIB_FUNC_HEAD			TEXT("_lib_func_")
 #define ARGUMENT_ADDRESS		TEXT('&')
 #define ARGUMENT_VARIABLE		TEXT("arg")
+// 実行の深さの上限 (ブロックと関数呼び出しの入れ子)
+#define EXEC_DEPTH_MAX			2000
 
 /* Global Variables */
 TCHAR err_jp[][BUF_SIZE] = {
@@ -45,6 +47,7 @@ TCHAR err_jp[][BUF_SIZE] = {
 	TEXT("関数が見つかりません"),
 	TEXT("関数実行中にエラーが発生しました"),
 	TEXT("スクリプトの取り込みが循環しています"),
+	TEXT("入れ子または再帰が深すぎます"),
 };
 
 TCHAR err_en[][BUF_SIZE] = {
@@ -65,6 +68,7 @@ TCHAR err_en[][BUF_SIZE] = {
 	TEXT("Function not Found"),
 	TEXT("Function error"),
 	TEXT("Circular import"),
+	TEXT("Nesting or recursion is too deep"),
 };
 
 /* Local Function Prototypes */
@@ -82,6 +86,8 @@ static VALUEINFO *FloatCalcValue(EXECINFO *ei, VALUEINFO *v1, VALUEINFO *v2, int
 static VALUEINFO *StringCalcValue(EXECINFO *ei, VALUEINFO *v1, VALUEINFO *v2, int c);
 static VALUEINFO *ArrayCalcValue(EXECINFO *ei, VALUEINFO *v1, VALUEINFO *v2, int c);
 static VALUEINFO *CalcValue(EXECINFO *ei, VALUEINFO *v1, VALUEINFO *v2, int c);
+static BOOL CheckOperand(SYM_TYPE type, VALUEINFO *stack);
+static int ExecTokens(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **retstack);
 
 /*
  * InitializeScript - スクリプトの初期化
@@ -376,6 +382,16 @@ static int ToInt32(double d)
 		d -= 4294967296.0;
 	}
 	return (int)d;
+}
+
+/*
+ * NextExecSeq - スクリプトを実行した順番
+ */
+int NextExecSeq(void)
+{
+	static int exec_count = 0;
+
+	return ++exec_count;
 }
 
 /*
@@ -758,8 +774,7 @@ static VALUEINFO *UnaryCalcValueFloat(EXECINFO *ei, VALUEINFO *vi, int c)
 			Error(ei, ERR_ALLOC, ei->err, NULL);
 			return NULL;
 		}
-		mem_free(&vret->v);
-		vret->v = vi->v;
+		RefValue(vret, vi->v);
 
 		switch (c) {
 		case SYM_BINC:
@@ -834,8 +849,7 @@ static VALUEINFO *UnaryCalcValue(EXECINFO *ei, VALUEINFO *vi, int c)
 			Error(ei, ERR_ALLOC, ei->err, NULL);
 			return NULL;
 		}
-		mem_free(&vret->v);
-		vret->v = vi->v;
+		RefValue(vret, vi->v);
 
 		switch (c) {
 		case SYM_BINC:
@@ -1233,9 +1247,95 @@ static BOOL PostfixValue(EXECINFO *ei)
 }
 
 /*
+ * CheckOperand - 演算の対象が値か (引数開始位置は値が空で、関数呼び出し以外の対象にできない)
+ */
+static BOOL CheckOperand(SYM_TYPE type, VALUEINFO *stack)
+{
+	int n;
+
+	switch (type) {
+	case SYM_BOPEN:
+	case SYM_BOPEN_PRIMARY:
+	case SYM_BCLOSE:
+	case SYM_DAMMY:
+	case SYM_LINEEND:
+	case SYM_LINESEP:
+	case SYM_WORDEND:
+	case SYM_JUMP:
+	case SYM_BREAK:
+	case SYM_CONTINUE:
+	case SYM_CASE:
+	case SYM_DEFAULT:
+	case SYM_CMPSTART:
+	case SYM_ELSE:
+	case SYM_CMPEND:
+	case SYM_LOOPSTART:
+	case SYM_LOOPEND:
+	case SYM_ARGSTART:
+	case SYM_FUNC:
+	case SYM_DECLVARIABLE:
+	case SYM_VARIABLE:
+	case SYM_CONST_INT:
+	case SYM_CONST_FLOAT:
+	case SYM_CONST_STRING:
+		return TRUE;
+
+	case SYM_JZE:
+	case SYM_JNZ:
+	case SYM_RETURN:
+	case SYM_EXIT:
+	case SYM_CMP:
+	case SYM_SWITCH:
+	case SYM_LOOP:
+	case SYM_NOT:
+	case SYM_BITNOT:
+	case SYM_PLUS:
+	case SYM_MINS:
+	case SYM_INC:
+	case SYM_DEC:
+	case SYM_BINC:
+	case SYM_BDEC:
+		n = 1;
+		break;
+
+	default:
+		n = 2;
+		break;
+	}
+	for (; n > 0 && stack != NULL; n--, stack = stack->next) {
+		if (stack->v == NULL) {
+			return FALSE;
+		}
+	}
+	return TRUE;
+}
+
+/*
  * ExecSentense - 解析木の実行
  */
 int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **retstack)
+{
+	static __declspec(thread) int depth = 0;
+	int ret;
+
+	if (depth >= EXEC_DEPTH_MAX) {
+		if (cu_tk != NULL) {
+			ei->err = cu_tk->err;
+			ei->line = cu_tk->line;
+		}
+		Error(ei, ERR_NEST, ei->err, NULL);
+		return RET_ERROR;
+	}
+	depth++;
+	ret = ExecTokens(ei, cu_tk, retvi, retstack);
+	depth--;
+	return ret;
+}
+
+/*
+ * ExecTokens - 解析木の実行 (本体)
+ */
+static int ExecTokens(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **retstack)
 {
 	EXECINFO cei;
 	VALUEINFO *vi, *v1, *v2;
@@ -1247,6 +1347,11 @@ int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **rets
 	while (cu_tk != NULL && cu_tk->sym_type != ei->to_tk) {
 		ei->err = cu_tk->err;
 		ei->line = cu_tk->line;
+		if (CheckOperand(cu_tk->sym_type, stack) == FALSE) {
+			Error(ei, ERR_SENTENCE, ei->err, NULL);
+			RetSt = RET_ERROR;
+			break;
+		}
 		if (ei->sci->callback != NULL) {
 			if (ei->sci->callback(ei, cu_tk) != 0) {
 				RetSt = RET_EXIT;
@@ -1537,6 +1642,12 @@ int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **rets
 				vi->next = v1;
 				v1 = vi;
 			}
+			if (stack == NULL) {
+				FreeValueList(v1);
+				Error(ei, ERR_SENTENCE, ei->err, NULL);
+				RetSt = RET_ERROR;
+				break;
+			}
 			//引数開始位置の解放
 			vi = stack;
 			stack = stack->next;
@@ -1575,8 +1686,7 @@ int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **rets
 				RetSt = RET_ERROR;
 				break;
 			}
-			mem_free(&vi->v);
-			vi->v = v1->v;
+			RefValue(vi, v1->v);
 			vi->next = stack;
 			stack = vi;
 			break;
@@ -1608,8 +1718,7 @@ int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **rets
 				vi->name = alloc_copy(v1->name);
 				vi->name_hash = v1->name_hash;
 			}
-			mem_free(&vi->v);
-			vi->v = v1->v;
+			RefValue(vi, v1->v);
 			vi->next = stack;
 			stack = vi;
 			break;
@@ -1626,7 +1735,7 @@ int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **rets
 			v2 = stack;
 			stack = stack->next;
 
-			vi = GetArrayValue(ei, v2->v->vi, v1->v);
+			vi = GetArrayValue(ei, v2, v1->v);
 			if (vi == NULL) {
 				FreeValue(v1);
 				FreeValue(v2);
@@ -1647,8 +1756,7 @@ int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **rets
 				SetValue(v1->v, vi->v);
 			} else {
 				//変数内の値の参照
-				mem_free(&v1->v);
-				v1->v = vi->v;
+				RefValue(v1, vi->v);
 			}
 			v1->next = stack;
 			stack = v1;
@@ -1813,6 +1921,11 @@ int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **rets
 			// スタックに左辺のコピーを追加
 			v1 = stack->next;
 			vi = AllocValue();
+			if (vi == NULL) {
+				Error(ei, ERR_ALLOC, ei->err, NULL);
+				RetSt = RET_ERROR;
+				break;
+			}
 			SetValue(vi->v, v1->v);
 			if (retstack != NULL) {
 				vi->name = alloc_copy(v1->name);
@@ -1910,6 +2023,12 @@ int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **rets
 		if (RetSt != RET_SUCCESS) {
 			break;
 		}
+		if (IsValueNestError() == TRUE) {
+			// 配列の入れ子が上限を超えた
+			Error(ei, ERR_NEST, ei->err, NULL);
+			RetSt = RET_ERROR;
+			break;
+		}
 		cu_tk = cu_tk->next;
 	}
 
@@ -1922,6 +2041,11 @@ int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **rets
 		while (stack != NULL) {
 			vi = stack;
 			stack = stack->next;
+			if (vi->v == NULL) {
+				// 引数開始位置は返さない
+				FreeValue(vi);
+				continue;
+			}
 			vi->next = *retstack;
 			*retstack = vi;
 		}
@@ -1951,8 +2075,7 @@ static TOKEN *ExpandArgument(EXECINFO *ei, TOKEN *tk, VALUEINFO *param)
 			if (vi == NULL) {
 				return NULL;
 			}
-			mem_free(&vi->v);
-			vi->v = param->v;
+			RefValue(vi, param->v);
 		} else {
 			vi = DeclVariable(ei, tk->buf, tk->err);
 			if (vi == NULL) {
@@ -2189,7 +2312,6 @@ SCRIPT_EXPORT VALUEINFO *ExecFunction(EXECINFO *ei, TCHAR *name, VALUEINFO *para
  */
 int ExecScript(SCRIPTINFO *sci, VALUEINFO *arg_vi, VALUEINFO **ret_vi)
 {
-	static int exec_count = 0;
 	EXECINFO *ei;
 	int ret;
 
@@ -2211,7 +2333,7 @@ int ExecScript(SCRIPTINFO *sci, VALUEINFO *arg_vi, VALUEINFO **ret_vi)
 		sci->callback(ei, NULL);
 	}
 	sci->ei = ei;
-	sci->exec_seq = ++exec_count;
+	sci->exec_seq = NextExecSeq();
 	return 0;
 }
 /* End of source */

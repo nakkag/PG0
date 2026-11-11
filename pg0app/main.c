@@ -220,6 +220,21 @@ static void get_module_dir(TCHAR *dir)
 }
 
 /*
+ * is_file_name - 名前がファイル名だけか (フォルダやドライブを含まない)
+ */
+static BOOL is_file_name(const TCHAR *name)
+{
+	const TCHAR *p;
+
+	for (p = name; *p != TEXT('\0'); p++) {
+		if (*p == TEXT('\\') || *p == TEXT('/') || *p == TEXT(':')) {
+			return FALSE;
+		}
+	}
+	return (p != name);
+}
+
+/*
  * load_libraries - 組み込み以外のライブラリを DLL として読み込む
  */
 static BOOL load_libraries(SCRIPTINFO *sci, const BYTE *image, DWORD size)
@@ -244,18 +259,15 @@ static BOOL load_libraries(SCRIPTINFO *sci, const BYTE *image, DWORD size)
 		if (lib_static_is_builtin(name) == TRUE) {
 			continue;
 		}
-		// 実行ファイルのフォルダ、その lib フォルダ、通常の検索順
+		// 実行ファイルのフォルダ、その lib フォルダ (名前はファイル名だけ)
 		hModule = NULL;
-		if (lstrlen(dir) + lstrlen(name) + 4 < MAX_PATH) {
+		if (is_file_name(name) == TRUE && lstrlen(dir) + lstrlen(name) + 4 < MAX_PATH) {
 			wsprintf(path, TEXT("%s%s"), dir, name);
 			hModule = LoadLibraryEx(path, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
 			if (hModule == NULL) {
 				wsprintf(path, TEXT("%slib\\%s"), dir, name);
 				hModule = LoadLibraryEx(path, NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
 			}
-		}
-		if (hModule == NULL) {
-			hModule = LoadLibrary(name);
 		}
 		if (hModule == NULL) {
 			wsprintf(buf, msg_text(TEXT("ライブラリが読み込めません: %s"), TEXT("The library could not be loaded: %s")), name);

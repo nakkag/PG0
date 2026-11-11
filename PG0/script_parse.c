@@ -19,6 +19,7 @@
 #define IS_SPACE(c)				(c == TEXT(' ') || c == TEXT('\t') || c == TEXT('\r'))
 
 #define BRACKET_UNIT			32		/* 開き括弧のスタックを増やす単位 */
+#define PARSE_DEPTH_MAX			90		/* 式とブロックの入れ子の上限 (配列の入れ子の上限より小さくする) */
 
 /* Global Variables */
 /* 閉じていない開き括弧 */
@@ -44,6 +45,7 @@ typedef struct _PARSEINFO {
 	int bracket_size;
 	int level;
 	int line;
+	int depth;				/* 式とブロックの入れ子の深さ */
 } PARSEINFO;
 
 /* Local Function Prototypes */
@@ -61,6 +63,7 @@ static TOKEN *CreateToken(int type, TCHAR *p, int line);
 static TOKEN *Primary(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *Array(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *UnaryOperator(PARSEINFO *pi, TOKEN *cu_tk);
+static TOKEN *UnaryOperatorNest(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *Multiplicative(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *Additive(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *Shift(PARSEINFO *pi, TOKEN *cu_tk);
@@ -94,6 +97,7 @@ static TOKEN *VarDecl(PARSEINFO *pi, TOKEN *cu_tk);
 
 //構文
 static TOKEN *CompoundStatement(PARSEINFO *pi, TOKEN *cu_tk);
+static TOKEN *CompoundStatementNest(PARSEINFO *pi, TOKEN *cu_tk);
 static TOKEN *StatementList(PARSEINFO *pi, TOKEN *cu_tk);
 
 /*
@@ -1085,6 +1089,21 @@ static TOKEN *Array(PARSEINFO *pi, TOKEN *cu_tk)
  * UnaryOperator - 単項演算子
  */
 static TOKEN *UnaryOperator(PARSEINFO *pi, TOKEN *cu_tk)
+{
+	if (pi->depth >= PARSE_DEPTH_MAX) {
+		Error(pi->ei, ERR_NEST, pi->p, NULL);
+		return NULL;
+	}
+	pi->depth++;
+	cu_tk = UnaryOperatorNest(pi, cu_tk);
+	pi->depth--;
+	return cu_tk;
+}
+
+/*
+ * UnaryOperatorNest - 単項演算子 (本体)
+ */
+static TOKEN *UnaryOperatorNest(PARSEINFO *pi, TOKEN *cu_tk)
 {
 	TOKEN *tk;
 #ifdef DEBUG_SET
@@ -2513,6 +2532,10 @@ static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
 
 	// 引数
 	cu_tk = VarDeclList(pi, cu_tk);
+	if (cu_tk == NULL) {
+		FreeToken(tk);
+		return NULL;
+	}
 
 	// )
 	if (pi->type != SYM_CLOSE) {
@@ -2555,6 +2578,21 @@ static TOKEN *FuncDecl(PARSEINFO *pi, TOKEN *cu_tk)
  * CompoundStatement - ブロック
  */
 static TOKEN *CompoundStatement(PARSEINFO *pi, TOKEN *cu_tk)
+{
+	if (pi->depth >= PARSE_DEPTH_MAX) {
+		Error(pi->ei, ERR_NEST, pi->p, NULL);
+		return NULL;
+	}
+	pi->depth++;
+	cu_tk = CompoundStatementNest(pi, cu_tk);
+	pi->depth--;
+	return cu_tk;
+}
+
+/*
+ * CompoundStatementNest - ブロック (本体)
+ */
+static TOKEN *CompoundStatementNest(PARSEINFO *pi, TOKEN *cu_tk)
 {
 	TOKEN *tk, ttk;
 
