@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * script_struct.h
@@ -20,7 +20,7 @@
 typedef int (SFUNC *LIBFUNC)();
 
 /* Struct */
-// ƒGƒ‰[ƒ^ƒCƒv
+// ã‚¨ãƒ©ãƒ¼ã‚¿ã‚¤ãƒ—
 typedef enum {
 	ERR_SENTENCE = 0,
 	ERR_SENTENCE_PREV,
@@ -41,7 +41,7 @@ typedef enum {
 	ERR_IMPORT_CIRCULAR,
 } ERROR_CODE;
 
-// –ß‚è’lƒ^ƒCƒv
+// æˆ»ã‚Šå€¤ã‚¿ã‚¤ãƒ—
 typedef enum {
 	RET_RETURN = -3,
 	RET_EXIT = -2,
@@ -51,14 +51,14 @@ typedef enum {
 	RET_CONTINUE
 } RET_TYPE;
 
-// ŠÖ”ƒ^ƒCƒv
+// é–¢æ•°ã‚¿ã‚¤ãƒ—
 typedef enum {
 	FUNC_NONE = 0,
 	FUNC_SCRIPT,
 	FUNC_LIBRARY
 } FUNCTION_TYPE;
 
-// •Ï”ƒ^ƒCƒv
+// å¤‰æ•°ã‚¿ã‚¤ãƒ—
 typedef enum {
 	TYPE_INTEGER = 0,
 	TYPE_FLOAT,
@@ -66,7 +66,7 @@ typedef enum {
 	TYPE_ARRAY
 } VALUE_TYPE;
 
-//ƒVƒ“ƒ{ƒ‹
+//ã‚·ãƒ³ãƒœãƒ«
 typedef enum {
 	SYM_NONE = 0,
 	SYM_EOF,				// '\0'
@@ -111,12 +111,12 @@ typedef enum {
 	SYM_PLUS,				// +
 	SYM_MINS,				// -
 
-	SYM_CONST_INT,			// ”’l’è”
-	SYM_DECLVARIABLE,		// •Ï”’è‹`
-	SYM_VARIABLE,			// •Ï”
-	SYM_ARRAY,				// ”z—ñ
+	SYM_CONST_INT,			// æ•°å€¤å®šæ•°
+	SYM_DECLVARIABLE,		// å¤‰æ•°å®šç¾©
+	SYM_VARIABLE,			// å¤‰æ•°
+	SYM_ARRAY,				// é…åˆ—
 
-	//—\–ñŒê
+	//äºˆç´„èª
 	SYM_VAR,				// var
 	SYM_IF,					// if
 	SYM_ELSE,				// else
@@ -149,11 +149,11 @@ typedef enum {
 
 	SYM_INC,				// ++
 	SYM_DEC,				// --
-	SYM_BINC,				// ++ (Œã’u)
-	SYM_BDEC,				// -- (Œã’u)
+	SYM_BINC,				// ++ (å¾Œç½®)
+	SYM_BDEC,				// -- (å¾Œç½®)
 
-	SYM_CONST_FLOAT,		// ’è”(À”)
-	SYM_CONST_STRING,		// •¶š—ñ’è”
+	SYM_CONST_FLOAT,		// å®šæ•°(å®Ÿæ•°)
+	SYM_CONST_STRING,		// æ–‡å­—åˆ—å®šæ•°
 
 	SYM_FOR,				// for
 	SYM_DO,					// do
@@ -171,28 +171,28 @@ typedef enum {
 	SYM_RETURN,				// return
 } SYM_TYPE;
 
-//ƒg[ƒNƒ“
+//ãƒˆãƒ¼ã‚¯ãƒ³
 typedef struct _TOKEN {
 	SYM_TYPE sym_type;
 	TCHAR *buf;
 	int i;
 	double f;
 
-	//ƒGƒ‰[ˆÊ’u (link)
+	//ã‚¨ãƒ©ãƒ¼ä½ç½® (link)
 	TCHAR *err;
 
-	//Ÿ‚Ìƒg[ƒNƒ“
+	//æ¬¡ã®ãƒˆãƒ¼ã‚¯ãƒ³
 	struct _TOKEN *next;
-	//ƒuƒƒbƒN
+	//ãƒ–ãƒ­ãƒƒã‚¯
 	struct _TOKEN *target;
-	//SYM_JUMP‚ÌƒŠƒ“ƒNæ
+	//SYM_JUMPã®ãƒªãƒ³ã‚¯å…ˆ
 	struct _TOKEN *link;
 
-	// s”Ô†
+	// è¡Œç•ªå·
 	int line;
 } TOKEN;
 
-// ’l
+// å€¤
 typedef struct _VALUE {
 	union {
 		struct _VALUEINFO *array;
@@ -201,27 +201,27 @@ typedef struct _VALUE {
 		double fValue;
 	} u;
 	VALUE_TYPE type;
-	// –{‘Ì
+	// æœ¬ä½“
 	struct _VALUEINFO *vi;
 } VALUE;
 
-// ’lî•ñ
+// å€¤æƒ…å ±
 typedef struct _VALUEINFO {
-	// –¼‘O
+	// åå‰
 	TCHAR *name;
 	TCHAR *org_name;
 	int name_hash;
 
-	// ’l
+	// å€¤
 	struct _VALUE *v;
 
-	//ƒŠƒXƒg
+	//ãƒªã‚¹ãƒˆ
 	struct _VALUEINFO *next;
 } VALUEINFO;
 
-// ŠÖ”ƒAƒhƒŒƒXî•ñ
+// é–¢æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹æƒ…å ±
 typedef struct _FUNCADDRINFO {
-	//ŠÖ”–¼
+	//é–¢æ•°å
 	TCHAR *name;
 	int name_hash;
 
@@ -232,30 +232,30 @@ typedef struct _FUNCADDRINFO {
 	struct _FUNCADDRINFO *next;
 } FUNCADDRINFO;
 
-//Àsî•ñ
+//å®Ÿè¡Œæƒ…å ±
 typedef struct _EXECINFO {
 	TCHAR *name;
 	TCHAR *err;
 
-	//•Ï”éŒ¾ƒtƒ‰ƒO
+	//å¤‰æ•°å®£è¨€ãƒ•ãƒ©ã‚°
 	BOOL decl;
-	//ˆÊ’uw’èÀs
+	//ä½ç½®æŒ‡å®šå®Ÿè¡Œ
 	SYM_TYPE to_tk;
 
-	//ƒXƒNƒŠƒvƒgî•ñ
+	//ã‚¹ã‚¯ãƒªãƒ—ãƒˆæƒ…å ±
 	struct _SCRIPTINFO *sci;
-	//ƒ[ƒJƒ‹•Ï”
+	//ãƒ­ãƒ¼ã‚«ãƒ«å¤‰æ•°
 	struct _VALUEINFO *vi;
-	// ŠÖ”ƒAƒhƒŒƒXî•ñ
+	// é–¢æ•°ã‚¢ãƒ‰ãƒ¬ã‚¹æƒ…å ±
 	struct _FUNCADDRINFO *funcaddr;
-	//e
+	//è¦ª
 	struct _EXECINFO *parent;
 
-	//Œã’u
+	//å¾Œç½®
 	struct _VALUEINFO *inc_vi;
 	struct _VALUEINFO *dec_vi;
 
-	// EXITƒtƒ‰ƒO
+	// EXITãƒ•ãƒ©ã‚°
 	BOOL exit;
 	BOOL line_mode;
 
@@ -263,47 +263,47 @@ typedef struct _EXECINFO {
 	int line;
 } EXECINFO;
 
-//ŠÖ”î•ñ
+//é–¢æ•°æƒ…å ±
 typedef struct _FUNCINFO {
-	//ŠÖ”–¼
+	//é–¢æ•°å
 	TCHAR *name;
 	int name_hash;
-	//‰ğÍ–Ø (link)
+	//è§£ææœ¨ (link)
 	struct _TOKEN *tk;
 
 	struct _FUNCINFO *next;
 } FUNCINFO;
 
-//ƒ‰ƒCƒuƒ‰ƒŠî•ñ
+//ãƒ©ã‚¤ãƒ–ãƒ©ãƒªæƒ…å ±
 typedef struct _LIBRARYINFO {
 	HANDLE hModul;
 
 	struct _LIBRARYINFO *next;
 } LIBRARYINFO;
 
-//ƒXƒNƒŠƒvƒgî•ñ
+//ã‚¹ã‚¯ãƒªãƒ—ãƒˆæƒ…å ±
 typedef struct _SCRIPTINFO {
-	//ƒtƒ@ƒCƒ‹–¼
+	//ãƒ•ã‚¡ã‚¤ãƒ«å
 	TCHAR *name;
 	TCHAR *path;
 	TCHAR *buf;
 
-	//ƒIƒvƒVƒ‡ƒ“
+	//ã‚ªãƒ—ã‚·ãƒ§ãƒ³
 	BOOL strict_val_op;
 	BOOL strict_val;
 	BOOL extension;
 
-	//‰ğÍ–Ø
+	//è§£ææœ¨
 	struct _TOKEN *tk;
-	//ŠÖ”ƒŠƒXƒg
+	//é–¢æ•°ãƒªã‚¹ãƒˆ
 	struct _FUNCINFO *fi;
-	//ƒ‰ƒCƒuƒ‰ƒŠ
+	//ãƒ©ã‚¤ãƒ–ãƒ©ãƒª
 	struct _LIBRARYINFO *lib;
-	//Àsî•ñ
+	//å®Ÿè¡Œæƒ…å ±
 	struct _EXECINFO *ei;
-	//ƒR[ƒ‹ƒoƒbƒN
+	//ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	LIBFUNC callback;
-	//ƒXƒNƒŠƒvƒgî•ñ‚ÌƒŠƒXƒg
+	//ã‚¹ã‚¯ãƒªãƒ—ãƒˆæƒ…å ±ã®ãƒªã‚¹ãƒˆ
 	struct _SCRIPTINFO *sci_top;
 	struct _SCRIPTINFO *next;
 

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * PG0
  *
  * variable_view.h
@@ -26,7 +26,7 @@
 #define VARIABLE_WND_CLASS		TEXT("VariableViewClass")
 #endif
 
-//�m�ۂ���T�C�Y
+//確保するサイズ
 #ifndef DEF_RESERVE
 #define DEF_RESERVE
 #define RESERVE_SZIE			4096
@@ -40,22 +40,22 @@
 #define MSG_NOTIFY_OFFSET		WM_APP + 500
 #endif
 
-//������̒ǉ�
+//文字列の追加
 #define WM_VIEW_ADDTEXT			(MSG_OFFSET + 0)
-//struct _BUFFER �̎擾
+//struct _BUFFER の取得
 #define WM_VIEW_GETBUFFERINFO	(MSG_OFFSET + 1)
-//�e�L�X�g�F�Ɣw�i�F�̐ݒ� (wParam - TextColor, lParam - BackColor)
+//テキスト色と背景色の設定 (wParam - TextColor, lParam - BackColor)
 #define WM_VIEW_SETCOLOR		(MSG_OFFSET + 2)
-//�s�Ԃ̐ݒ� (wParam - �s�Ԃ̃h�b�g��)
+//行間の設定 (wParam - 行間のドット数)
 #define WM_VIEW_SETSPACING		(MSG_OFFSET + 4)
-//�_���s�������̐ݒ�
+//論理行数制限の設定
 #define WM_VIEW_SETLINELIMIT	(MSG_OFFSET + 5)
-//�t�H���g��s�ԕύX�̔��f
+//フォントや行間変更の反映
 #define WM_VIEW_REFLECT			(MSG_OFFSET + 6)
-//�X�N���[���̃��b�N (wPrama - 0�ŃX�N���[���ʒu�Œ�A1�ŕ\���ʒu�Œ�)
+//スクロールのロック (wPrama - 0でスクロール位置固定、1で表示位置固定)
 #define WM_VIEW_IS_SELECTION	(MSG_OFFSET + 7)
 
-//�ϐ��̒ǉ�
+//変数の追加
 #define WM_VIEW_SETVARIABLE		(MSG_OFFSET + 10)
 
 #define WM_VIEW_SET_SEPSIZE		(MSG_OFFSET + 11)
@@ -66,7 +66,7 @@
 
 #define WM_VIEW_SET_HEX_MODE	(MSG_OFFSET + 15)
 
-//���������R�[�h
+//文字装飾コード
 #ifndef DEF_ORN
 #define DEF_ORN
 #define ORN_COLOR				0x03
@@ -76,7 +76,7 @@
 #define ORN_ITALIC				0x14
 #endif
 
-//�X�^�C���}�X�N
+//スタイルマスク
 #ifndef DEF_STYLE
 #define DEF_STYLE
 #define STYLE_TEXTCOLOR			1
@@ -89,7 +89,7 @@
 #endif
 
 /* Struct */
-//�l���
+//値情報
 typedef struct _VALUE_VIEW_INFO {
 	VALUEINFO *vi;
 	TCHAR *name;
@@ -111,52 +111,52 @@ typedef struct _VALUE_VIEW_INFO {
 #ifndef DECL_VARIABLE_BUFFER
 #define DECL_VARIABLE_BUFFER
 typedef struct _VARIABLE_BUFFER {
-	//�s�� (�\���s)
+	//行数 (表示行)
 	int view_line;
 	int draw_width;
-	//�E�B���h�E�̕�
+	//ウィンドウの幅
 	int width;
-	//�w�b�_�[�̍���
+	//ヘッダーの高さ
 	int header_height;
 	long sep_size;
 
-	//�X�N���[�� �o�[�̂܂݂̌��݂̈ʒu
+	//スクロール バーのつまみの現在の位置
 	int pos_x;
-	//�X�N���[�� �o�[�̌��݂̂܂݂̈ʒu�̍ő�l
+	//スクロール バーの現在のつまみの位置の最大値
 	int max_x;
-	//�X�N���[�� �o�[�̂܂݂̌��݂̈ʒu
+	//スクロール バーのつまみの現在の位置
 	int pos_y;
-	//�X�N���[�� �o�[�̌��݂̂܂݂̈ʒu�̍ő�l
+	//スクロール バーの現在のつまみの位置の最大値
 	int max_y;
 
-	//���}�[�W��
+	//左マージン
 	int LeftMargin;
-	//�E�}�[�W��
+	//右マージン
 	int RightMargin;
-	//�s��
+	//行間
 	int Spacing;
 
-	//�`��p���
+	//描画用情報
 	HDC mdc;
 	HBITMAP hBmp;
 	HBITMAP hRetBmp;
 
-	//�t�H���g���
+	//フォント情報
 	LOGFONT lf;
-	//�t�H���g�̍���
+	//フォントの高さ
 	int FontHeight;
-	//1�����̃t�H���g�̕�
+	//1文字のフォントの幅
 	int CharWidth;
-	//�Œ�s�b�` - TRUE, �σs�b�` - FALSE
+	//固定ピッチ - TRUE, 可変ピッチ - FALSE
 	BOOL Fixed;
-	//�L�����N�^�Z�b�g (default - SHIFTJIS_CHARSET)
+	//キャラクタセット (default - SHIFTJIS_CHARSET)
 	BYTE CharSet;
 
-	//�e�L�X�g�̐F
+	//テキストの色
 	COLORREF TextColor;
-	//�w�i�F
+	//背景色
 	COLORREF BackClolor;
-	//�w�i�F�̃u���V
+	//背景色のブラシ
 	HBRUSH hBkBrush;
 
 	TCHAR header_name[BUF_SIZE];

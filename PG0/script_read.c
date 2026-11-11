@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * script_read.c
@@ -57,7 +57,7 @@ static HANDLE LoadLibraryPath(TCHAR *dir, TCHAR *FileName);
 static BOOL LoadLibraryFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *FileName);
 
 /*
- * GetFilePathName - ƒpƒX‚©‚çƒtƒ@ƒCƒ‹–¼‚ÆƒfƒBƒŒƒNƒgƒŠƒpƒX‚ğæ“¾
+ * GetFilePathName - ãƒ‘ã‚¹ã‹ã‚‰ãƒ•ã‚¡ã‚¤ãƒ«åã¨ãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒªãƒ‘ã‚¹ã‚’å–å¾—
  */
 void GetFilePathName(TCHAR *path, TCHAR *dir, TCHAR *name)
 {
@@ -95,7 +95,7 @@ void GetFilePathName(TCHAR *path, TCHAR *dir, TCHAR *name)
 }
 
 /*
- * read_file - ƒtƒ@ƒCƒ‹‚Ì“Ç‚İ‚İ
+ * read_file - ãƒ•ã‚¡ã‚¤ãƒ«ã®èª­ã¿è¾¼ã¿
  */
 TCHAR *read_file(TCHAR *path)
 {
@@ -106,7 +106,7 @@ TCHAR *read_file(TCHAR *path)
 	DWORD ret;
 	DWORD errcode;
 
-	// ƒtƒ@ƒCƒ‹‚ğŠJ‚­
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚’é–‹ã
 	hFile = CreateFile(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile == NULL || hFile == (HANDLE)-1) {
 		return NULL;
@@ -123,7 +123,7 @@ TCHAR *read_file(TCHAR *path)
 		SetLastError(errcode);
 		return NULL;
 	}
-	// ƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚Ş
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã‚€
 	if (ReadFile(hFile, buf, fSizeLow, &ret, NULL) == FALSE) {
 		errcode = GetLastError();
 		mem_free(&buf);
@@ -153,11 +153,11 @@ static TCHAR *Utf8ToText(BYTE *buf)
 	int len;
 	int bom = 0;
 
-	// BOM‚ğƒXƒLƒbƒv
+	// BOMã‚’ã‚¹ã‚­ãƒƒãƒ—
 	if (*buf == 0xEF && *(buf + 1) == 0xBB && *(buf + 2) == 0xBF) {
 		bom = 3;
 	}
-	// UTF-8‚©‚çUTF-16‚É•ÏŠ·
+	// UTF-8ã‹ã‚‰UTF-16ã«å¤‰æ›
 	len = MultiByteToWideChar(CP_UTF8, 0, buf + bom, -1, NULL, 0);
 	if ((wbuf = (WCHAR *)mem_alloc(sizeof(WCHAR) * len)) == NULL) {
 		return NULL;
@@ -167,7 +167,7 @@ static TCHAR *Utf8ToText(BYTE *buf)
 #ifdef UNICODE
 	return wbuf;
 #else
-	// UTF-16‚©‚çASCII‚É•ÏŠ·
+	// UTF-16ã‹ã‚‰ASCIIã«å¤‰æ›
 	len = WideCharToMultiByte(CP_ACP, 0, wbuf, -1, NULL, 0, NULL, NULL);
 	if ((abuf = (BYTE *)mem_alloc(sizeof(BYTE) * len)) == NULL) {
 		errcode = GetLastError();
@@ -182,7 +182,7 @@ static TCHAR *Utf8ToText(BYTE *buf)
 }
 
 /*
- * ReadScriptFile - ƒXƒNƒŠƒvƒgƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚Ş
+ * ReadScriptFile - ã‚¹ã‚¯ãƒªãƒ—ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã‚€
  */
 SCRIPTINFO *ReadScriptFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *name)
 {
@@ -205,7 +205,7 @@ SCRIPTINFO *ReadScriptFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *name)
 		}
 	}
 	if (csci->buf != NULL) {
-		//ƒŠƒXƒg‚Ìì¬
+		//ãƒªã‚¹ãƒˆã®ä½œæˆ
 		for (;; csci = csci->next) {
 			if (*full != TEXT('\0') && IsSameScriptFile(csci, full) == TRUE) {
 				return csci;
@@ -232,7 +232,7 @@ SCRIPTINFO *ReadScriptFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *name)
 	csci->strict_val = sci->strict_val_op;
 	csci->extension = sci->extension;
 
-	//ƒtƒ@ƒCƒ‹‚Ì“Ç‚İ‚İ
+	//ãƒ•ã‚¡ã‚¤ãƒ«ã®èª­ã¿è¾¼ã¿
 	lstrcat(fpath, name);
 	csci->buf = read_file(fpath);
 	if (csci->buf == NULL) {
@@ -241,7 +241,7 @@ SCRIPTINFO *ReadScriptFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *name)
 		Error(&ei, ERR_FILEOPEN, fpath, NULL);
 		return NULL;
 	}
-	//\•¶‰ğÍ
+	//æ§‹æ–‡è§£æ
 	ZeroMemory(&ei, sizeof(EXECINFO));
 	ei.name = csci->name;
 	ei.sci = csci;
@@ -382,7 +382,7 @@ static HANDLE LoadLibraryPath(TCHAR *dir, TCHAR *FileName)
 }
 
 /*
- * LoadLibraryFile - ƒ‰ƒCƒuƒ‰ƒŠ‚ğ“Ç‚İ‚Ş
+ * LoadLibraryFile - ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã‚’èª­ã¿è¾¼ã‚€
  */
 static BOOL LoadLibraryFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *FileName)
 {
@@ -393,7 +393,7 @@ static BOOL LoadLibraryFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *FileName)
 	TCHAR dir[MAX_PATH + 1];
 	BOOL absolute;
 
-	//ƒ‰ƒCƒuƒ‰ƒŠ‚Ì“Ç‚İ‚İ
+	//ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®èª­ã¿è¾¼ã¿
 	// search order:
 	// 1) directory of the importing script  2) current directory
 	// 3) directory of the program  4) default search order
@@ -449,7 +449,7 @@ static BOOL LoadLibraryFile(SCRIPTINFO *sci, TCHAR *path, TCHAR *FileName)
 }
 
 /*
- * ReadScriptFiles - ƒXƒNƒŠƒvƒgƒtƒ@ƒCƒ‹‚ğŒŸõ‚µ‚Ä“Ç‚İ‚Ş
+ * ReadScriptFiles - ã‚¹ã‚¯ãƒªãƒ—ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ã‚’æ¤œç´¢ã—ã¦èª­ã¿è¾¼ã‚€
  */
 static int ReadScriptFiles(SCRIPTINFO *sci, TCHAR *path, TCHAR *name)
 {
@@ -466,7 +466,7 @@ static int ReadScriptFiles(SCRIPTINFO *sci, TCHAR *path, TCHAR *name)
 		return IMPORT_NOT_FOUND;
 	}
 
-	// ‘Š‘ÎƒpƒX‚ğŒ‹‡
+	// ç›¸å¯¾ãƒ‘ã‚¹ã‚’çµåˆ
 	p = str_cpy(buf, path);
 	p = str_cpy(p, name);
 	for (p = r = buf; *p != TEXT('\0'); p++) {
@@ -499,7 +499,7 @@ static int ReadScriptFiles(SCRIPTINFO *sci, TCHAR *path, TCHAR *name)
 			SCRIPTINFO *csci;
 			if (*self != TEXT('\0') && GetScriptFullPath(sPath, FindData.cFileName, full) == TRUE &&
 				str_cmp_i(self, full) == 0) {
-				// “¯ˆêƒtƒ@ƒCƒ‹‚Í“Ç‚İ‚Ü‚È‚¢
+				// åŒä¸€ãƒ•ã‚¡ã‚¤ãƒ«ã¯èª­ã¿è¾¼ã¾ãªã„
 				continue;
 			}
 			csci = ReadScriptFile(sci->sci_top, sPath, FindData.cFileName);
@@ -611,7 +611,7 @@ static int ReadScriptCid(SCRIPTINFO *sci, TCHAR *cid)
 		csci->strict_val = tsci->strict_val_op;
 		csci->extension = tsci->extension;
 		last->next = csci;
-		//\•¶‰ğÍ
+		//æ§‹æ–‡è§£æ
 		ZeroMemory(&ei, sizeof(EXECINFO));
 		ei.name = csci->name;
 		ei.sci = csci;
@@ -623,7 +623,7 @@ static int ReadScriptCid(SCRIPTINFO *sci, TCHAR *cid)
 }
 
 /*
- * Preprocessor - ƒvƒŠƒvƒƒZƒbƒT
+ * Preprocessor - ãƒ—ãƒªãƒ—ãƒ­ã‚»ãƒƒã‚µ
  */
 TCHAR *Preprocessor(SCRIPTINFO *sci, TCHAR *path, TCHAR *p)
 {
@@ -693,11 +693,11 @@ static TCHAR *PreprocessorLine(SCRIPTINFO *sci, TCHAR *path, TCHAR *p)
 		// ("cid:<cid>" is a script stored online)
 		// a script is read once however many times it is imported, and importing a script
 		// that is still being read is a circular import
-		// ƒXƒNƒŠƒvƒgƒtƒ@ƒCƒ‹‚Ü‚½‚Íƒ‰ƒCƒuƒ‰ƒŠ‚ÌƒCƒ“ƒ|[ƒg
-		// ŒŸõ‡˜‚ÍˆÈ‰º
-		// 1) ƒXƒNƒŠƒvƒgƒpƒX‚©‚ç‚Ì‘Š‘ÎƒpƒX(ƒXƒNƒŠƒvƒg)
-		// 2) ƒJƒŒƒ“ƒgƒfƒBƒŒƒNƒgƒŠ‚©‚ç‚Ì‘Š‘ÎƒpƒX(ƒXƒNƒŠƒvƒg)
-		// 3) ƒ‰ƒCƒuƒ‰ƒŠ
+		// ã‚¹ã‚¯ãƒªãƒ—ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ã¾ãŸã¯ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®ã‚¤ãƒ³ãƒãƒ¼ãƒˆ
+		// æ¤œç´¢é †åºã¯ä»¥ä¸‹
+		// 1) ã‚¹ã‚¯ãƒªãƒ—ãƒˆãƒ‘ã‚¹ã‹ã‚‰ã®ç›¸å¯¾ãƒ‘ã‚¹(ã‚¹ã‚¯ãƒªãƒ—ãƒˆ)
+		// 2) ã‚«ãƒ¬ãƒ³ãƒˆãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒªã‹ã‚‰ã®ç›¸å¯¾ãƒ‘ã‚¹(ã‚¹ã‚¯ãƒªãƒ—ãƒˆ)
+		// 3) ãƒ©ã‚¤ãƒ–ãƒ©ãƒª
 		if (str_cmp_ni(str, IMPORT_CID, lstrlen(IMPORT_CID)) == 0) {
 			ret = ReadScriptCid(sci, str + lstrlen(IMPORT_CID));
 		} else if (IsLibraryName(str) == FALSE) {
@@ -723,7 +723,7 @@ static TCHAR *PreprocessorLine(SCRIPTINFO *sci, TCHAR *path, TCHAR *p)
 		}
 	} else if (str_cmp_ni(t, PREP_LIBRARY, lstrlen(PREP_LIBRARY)) == 0) {
 		sci->extension = TRUE;
-		// ƒ‰ƒCƒuƒ‰ƒŠ‚Ì“Ç‚İ‚İ
+		// ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã®èª­ã¿è¾¼ã¿
 		if (LoadLibraryFile(sci, path, str) == FALSE) {
 #ifndef IGNORE_IMPORT_ERROR
 			mem_free(&str);
@@ -734,15 +734,15 @@ static TCHAR *PreprocessorLine(SCRIPTINFO *sci, TCHAR *path, TCHAR *p)
 #endif
 		}
 	} else if (str_cmp_ni(t, PREP_OPTION, lstrlen(PREP_OPTION)) == 0) {
-		//ƒIƒvƒVƒ‡ƒ“
+		//ã‚ªãƒ—ã‚·ãƒ§ãƒ³
 		if (str_cmp_i(str, TEXT("pg0.5")) == 0) {
 			// PG0.5
 			sci->extension = TRUE;
 		} else if (str_cmp_i(str, TEXT("strict")) == 0) {
-			// –¾¦“I‚È•Ï”éŒ¾‚Ì‹­§
+			// æ˜ç¤ºçš„ãªå¤‰æ•°å®£è¨€ã®å¼·åˆ¶
 			sci->strict_val = TRUE;
 		} else {
-			// •s³‚È¯•Êq
+			// ä¸æ­£ãªè­˜åˆ¥å­
 			mem_free(&str);
 			ZeroMemory(&ei, sizeof(EXECINFO));
 			ei.sci = sci;
@@ -750,7 +750,7 @@ static TCHAR *PreprocessorLine(SCRIPTINFO *sci, TCHAR *path, TCHAR *p)
 			return NULL;
 		}
 	} else {
-		// •s³‚È¯•Êq
+		// ä¸æ­£ãªè­˜åˆ¥å­
 		mem_free(&str);
 		ZeroMemory(&ei, sizeof(EXECINFO));
 		ei.sci = sci;

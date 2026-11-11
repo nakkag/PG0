@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * func_std.c
@@ -24,7 +24,7 @@
 /* Local Function Prototypes */
 
 /*
- * _lib_func_istype - Œ^‚Ì”»’è
+ * _lib_func_istype - å‹ã®åˆ¤å®š
  */
 int SFUNC _lib_func_istype(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -37,7 +37,7 @@ int SFUNC _lib_func_istype(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR
 }
 
 /*
- * _lib_func_length - ’·‚³‚ğæ“¾
+ * _lib_func_length - é•·ã•ã‚’å–å¾—
  */
 int SFUNC _lib_func_length(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -69,7 +69,7 @@ int SFUNC _lib_func_length(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR
 }
 
 /*
- * StringToValueList - •¶š—ñ‚ğ”z—ñ‚É•ÏŠ·
+ * StringToValueList - æ–‡å­—åˆ—ã‚’é…åˆ—ã«å¤‰æ›
  */
 static VALUEINFO *StringToValueList(TCHAR *str)
 {
@@ -91,7 +91,7 @@ static VALUEINFO *StringToValueList(TCHAR *str)
 }
 
 /*
- * _lib_func_array - ”z—ñ‚É•ÏŠ·
+ * _lib_func_array - é…åˆ—ã«å¤‰æ›
  */
 int SFUNC _lib_func_array(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -118,7 +118,7 @@ int SFUNC _lib_func_array(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * ValueListToString - ”z—ñ‚ğ•¶š—ñ‚É•ÏŠ·
+ * ValueListToString - é…åˆ—ã‚’æ–‡å­—åˆ—ã«å¤‰æ›
  */
 TCHAR *ValueListToString(VALUEINFO *From)
 {
@@ -157,7 +157,7 @@ TCHAR *ValueListToString(VALUEINFO *From)
 }
 
 /*
- * _lib_func_string - •¶š—ñ‚É•ÏŠ·
+ * _lib_func_string - æ–‡å­—åˆ—ã«å¤‰æ›
  */
 int SFUNC _lib_func_string(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -174,7 +174,7 @@ int SFUNC _lib_func_string(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR
 }
 
 /*
- * StringToNumber - •¶š—ñ‚ğ”’l‚É•ÏŠ·
+ * StringToNumber - æ–‡å­—åˆ—ã‚’æ•°å€¤ã«å¤‰æ›
  */
 void StringToNumber(TCHAR *buf, VALUEINFO *ret)
 {
@@ -191,7 +191,7 @@ void StringToNumber(TCHAR *buf, VALUEINFO *ret)
 }
 
 /*
- * _lib_func_number - ”’l‚É•ÏŠ·
+ * _lib_func_number - æ•°å€¤ã«å¤‰æ›
  */
 int SFUNC _lib_func_number(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -222,7 +222,7 @@ int SFUNC _lib_func_number(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR
 }
 
 /*
- * _lib_func_int - ®”‚É•ÏŠ·
+ * _lib_func_int - æ•´æ•°ã«å¤‰æ›
  */
 int SFUNC _lib_func_int(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -249,7 +249,7 @@ int SFUNC _lib_func_int(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *E
 }
 
 /*
-* indexToChar - w’èƒCƒ“ƒfƒbƒNƒX‚Ì•¶š‚ğæ“¾
+* indexToChar - æŒ‡å®šã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã®æ–‡å­—ã‚’å–å¾—
 */
 static TCHAR *indexToChar(TCHAR *p, int index)
 {
@@ -258,7 +258,7 @@ static TCHAR *indexToChar(TCHAR *p, int index)
 }
 
 /*
- * _lib_func_code - 1•¶š–Ú‚Ì•¶šƒR[ƒhæ“¾
+ * _lib_func_code - 1æ–‡å­—ç›®ã®æ–‡å­—ã‚³ãƒ¼ãƒ‰å–å¾—
  */
 int SFUNC _lib_func_code(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -304,7 +304,7 @@ int SFUNC _lib_func_code(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *
 }
 
 /*
- * _lib_func_char - •¶šƒR[ƒh‚ğ•¶š‚É•ÏŠ·
+ * _lib_func_char - æ–‡å­—ã‚³ãƒ¼ãƒ‰ã‚’æ–‡å­—ã«å¤‰æ›
  */
 int SFUNC _lib_func_char(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -335,8 +335,8 @@ int SFUNC _lib_func_char(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *
 }
 
 /*
- * _lib_func_getkey - ”z—ñ‚ÌƒL[–¼‚ğæ“¾
- * getkey(”z—ñ, ƒCƒ“ƒfƒbƒNƒX) ¨ ƒL[–¼
+ * _lib_func_getkey - é…åˆ—ã®ã‚­ãƒ¼åã‚’å–å¾—
+ * getkey(é…åˆ—, ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹) â†’ ã‚­ãƒ¼å
  */
 int SFUNC _lib_func_getkey(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -379,8 +379,8 @@ int SFUNC _lib_func_getkey(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR
 }
 
 /*
-* _lib_func_setkey - ”z—ñ‚ÌƒL[–¼‚ğİ’è
-* setkey(”z—ñ, ƒCƒ“ƒfƒbƒNƒX, ƒL[–¼)
+* _lib_func_setkey - é…åˆ—ã®ã‚­ãƒ¼åã‚’è¨­å®š
+* setkey(é…åˆ—, ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹, ã‚­ãƒ¼å)
 */
 int SFUNC _lib_func_setkey(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {

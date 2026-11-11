@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * main.c
@@ -53,12 +53,12 @@
 #define EXEC_SPEED_MID					250
 #define EXEC_SPEED_LOW					500
 
-// ƒ^ƒCƒ}[ID
+// ã‚¿ã‚¤ãƒãƒ¼ID
 #define TIMER_SEP						1
 #define TIMER_CONFIRM_TUTORIAL			2
 #define TIMER_FILE_WATCH				3
 
-// ŠJ‚¢‚Ä‚¢‚éƒtƒ@ƒCƒ‹‚Ì•ÏX‚ğŠm”F‚·‚éŠÔŠu (ƒ~ƒŠ•b)
+// é–‹ã„ã¦ã„ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ã®å¤‰æ›´ã‚’ç¢ºèªã™ã‚‹é–“éš” (ãƒŸãƒªç§’)
 #define FILE_WATCH_INTERVAL				500
 
 /* Global Variables */
@@ -90,20 +90,20 @@ typedef struct _OPTION_DATA {
 } OPTION_DATA;
 static OPTION_DATA op;
 
-// ƒtƒ@ƒCƒ‹‚ÌXV“ú‚ÆƒTƒCƒY
+// ãƒ•ã‚¡ã‚¤ãƒ«ã®æ›´æ–°æ—¥æ™‚ã¨ã‚µã‚¤ã‚º
 typedef struct _FILE_STAMP {
 	FILETIME time;
 	DWORD size_high;
 	DWORD size_low;
 } FILE_STAMP;
-// ŠJ‚¢‚Ä‚¢‚éƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚İA•Û‘¶‚µ‚½“_‚Ìó‘Ô (‚Ù‚©‚ÌƒvƒƒOƒ‰ƒ€‚É‚æ‚é•ÏX‚ÌŒŸo—p)
+// é–‹ã„ã¦ã„ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã¿ã€ä¿å­˜ã—ãŸæ™‚ç‚¹ã®çŠ¶æ…‹ (ã»ã‹ã®ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã«ã‚ˆã‚‹å¤‰æ›´ã®æ¤œå‡ºç”¨)
 static FILE_STAMP file_stamp;
 static BOOL file_stamp_valid;
-// •ÏX‚ğŒŸo‚µ‚½“_‚Ìó‘Ô (‘‚«‚İ‚ÌŠ®—¹‚ğ‘Ò‚Â)
+// å¤‰æ›´ã‚’æ¤œå‡ºã—ãŸæ™‚ç‚¹ã®çŠ¶æ…‹ (æ›¸ãè¾¼ã¿ã®å®Œäº†ã‚’å¾…ã¤)
 static FILE_STAMP file_pending;
 static BOOL file_pending_valid;
 static BOOL file_checking;
-// ‚Ù‚©‚ÌƒvƒƒOƒ‰ƒ€‚É‚æ‚é•ÏX‚ğ“Ç‚İ‚Ş‘O‚Ì“à—e (•ÏX‚Ì•\¦—p)
+// ã»ã‹ã®ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã«ã‚ˆã‚‹å¤‰æ›´ã‚’èª­ã¿è¾¼ã‚€å‰ã®å†…å®¹ (å¤‰æ›´ã®è¡¨ç¤ºç”¨)
 static TCHAR *reload_base_text;
 
 static HANDLE hThread;
@@ -150,7 +150,7 @@ static BOOL InitApplication(HINSTANCE hInstance);
 static HWND InitInstance(HINSTANCE hInstance, int CmdShow);
 
 /*
- * _lib_func_error - ƒGƒ‰[o—Í
+ * _lib_func_error - ã‚¨ãƒ©ãƒ¼å‡ºåŠ›
  */
 int SFUNC _lib_func_error(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -176,7 +176,7 @@ int SFUNC _lib_func_error(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * _lib_func_print - •W€o—Í
+ * _lib_func_print - æ¨™æº–å‡ºåŠ›
  */
 int SFUNC _lib_func_print(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -205,7 +205,7 @@ int SFUNC _lib_func_print(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * _lib_func_input - •W€“ü—Í
+ * _lib_func_input - æ¨™æº–å…¥åŠ›
  */
 int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -231,7 +231,7 @@ int SFUNC _lib_func_input(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR 
 }
 
 /*
- * Callback - Às‚ÌƒR[ƒ‹ƒoƒbƒN
+ * Callback - å®Ÿè¡Œæ™‚ã®ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
  */
 static int SFUNC Callback(EXECINFO *ei, TOKEN *cu_tk)
 {
@@ -241,19 +241,19 @@ static int SFUNC Callback(EXECINFO *ei, TOKEN *cu_tk)
 	LeaveCriticalSection(&cs);
 	if (_ed.stop_flag == TRUE) {
 		if (_ed.exec_speed <= 0 && _ed.step_flag == FALSE) {
-			// •Ï”‚Ì‚İXV
+			// å¤‰æ•°ã®ã¿æ›´æ–°
 			SendMessage(hVariableView, WM_VIEW_SETVARIABLE, 0, (LPARAM)ei);
 		}
 		return -1;
 	}
 	if (cu_tk == NULL) {
-		// •Ï”‚Ì‚İXV
+		// å¤‰æ•°ã®ã¿æ›´æ–°
 		SendMessage(hVariableView, WM_VIEW_SETVARIABLE, 0, (LPARAM)ei);
 		return 0;
 	}
 
 	if (_ed.stop_line >= 0) {
-		// ƒJ[ƒ\ƒ‹s‚Ü‚ÅÀs
+		// ã‚«ãƒ¼ã‚½ãƒ«è¡Œã¾ã§å®Ÿè¡Œ
 		if (cu_tk->line < 0 || exec_line == cu_tk->line) {
 			return 0;
 		}
@@ -269,26 +269,26 @@ static int SFUNC Callback(EXECINFO *ei, TOKEN *cu_tk)
 		LeaveCriticalSection(&cs);
 	}
 	if (_ed.exec_speed <= 0 && _ed.step_flag == FALSE) {
-		// Às‚Ì‚İ
+		// å®Ÿè¡Œã®ã¿
 		exec_line = cu_tk->line;
 		return 0;
 	}
 	if (exec_line != -1) {
 		if (cu_tk->line < 0 || exec_line == cu_tk->line) {
-			// “¯ˆês‚ÍXV‚µ‚È‚¢
+			// åŒä¸€è¡Œã¯æ›´æ–°ã—ãªã„
 			return 0;
 		}
-		// •Ï”‚ÌXV
+		// å¤‰æ•°ã®æ›´æ–°
 		SendMessage(hVariableView, WM_VIEW_SETVARIABLE, 0, (LPARAM)ei);
 	}
-	// Às‚µ‚Ä‚¢‚és‚ÌXV
+	// å®Ÿè¡Œã—ã¦ã„ã‚‹è¡Œã®æ›´æ–°
 	exec_line = cu_tk->line;
 	if (exec_line == -1) {
 		return 0;
 	}
 	SendMessage(hEdit, WM_SET_HIGHLIGHT_LINE, 0, (LPARAM)exec_line);
 	if (_ed.step_flag == TRUE) {
-		// ƒXƒeƒbƒvÀs
+		// ã‚¹ãƒ†ãƒƒãƒ—å®Ÿè¡Œ
 		while (1) {
 			EnterCriticalSection(&cs);
 			if (ed.step_next_flag == TRUE) {
@@ -308,7 +308,7 @@ static int SFUNC Callback(EXECINFO *ei, TOKEN *cu_tk)
 }
 
 /*
- * GetDateTimeString - ŠÔ‚ğ‘®‰»‚µ‚½•¶š—ñ‚Ìæ“¾
+ * GetDateTimeString - æ™‚é–“ã‚’æ›¸å¼åŒ–ã—ãŸæ–‡å­—åˆ—ã®å–å¾—
  */
 static TCHAR *GetTimeString(TCHAR *ret)
 {
@@ -317,7 +317,7 @@ static TCHAR *GetTimeString(TCHAR *ret)
 }
 
 /*
- * OutputTime - ŠÔo—Í
+ * OutputTime - æ™‚é–“å‡ºåŠ›
  */
 static void OutputTime(HWND hWnd)
 {
@@ -330,7 +330,7 @@ static void OutputTime(HWND hWnd)
 }
 
 /*
- * DebugToken - ‰ğÍ–Ø‚ÌƒfƒoƒbƒO•\¦
+ * DebugToken - è§£ææœ¨ã®ãƒ‡ãƒãƒƒã‚°è¡¨ç¤º
  */
 #ifdef _DEBUG_TOKEN
 static void DebugToken(TOKEN *tk, int lv)
@@ -366,7 +366,7 @@ static void DebugToken(TOKEN *tk, int lv)
 #endif
 
 /*
- * StartScript - ƒXƒNƒŠƒvƒg‚ÌÀs
+ * StartScript - ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®å®Ÿè¡Œ
  */
 static unsigned int CALLBACK StartScript(const HWND hWnd)
 {
@@ -429,14 +429,14 @@ static unsigned int CALLBACK StartScript(const HWND hWnd)
 	}
 
 	SetEnableWindow(hWnd);
-	// ŠJnƒƒbƒZ[ƒW
+	// é–‹å§‹ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸
 	OutputTime(hConsoleView);
 	SendMessage(hConsoleView, WM_VIEW_ADDTEXT, 0, (LPARAM)TEXT(" \x03")TEXT("12"));
 	SendMessage(hConsoleView, WM_VIEW_ADDTEXT, 0, (LPARAM)GetResMessage(IDS_STRING_CONSOLE_START));
 	first_io = TRUE;
 	exec_line = -1;
 
-	//\•¶‰ğÍ
+	//æ§‹æ–‡è§£æ
 	ZeroMemory(&ei, sizeof(EXECINFO));
 	ei.sci = sci;
 	sci->tk = ParseSentence(&ei, sci->buf, 0);
@@ -447,7 +447,7 @@ static unsigned int CALLBACK StartScript(const HWND hWnd)
 		LeaveCriticalSection(&cs);
 		hThread = NULL;
 
-		// I—¹ƒƒbƒZ[ƒW
+		// çµ‚äº†ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸
 		OutputTime(hConsoleView);
 		SendMessage(hConsoleView, WM_VIEW_ADDTEXT, 0, (LPARAM)TEXT(" \x03")TEXT("12"));
 		SendMessage(hConsoleView, WM_VIEW_ADDTEXT, 0, (LPARAM)GetResMessage(IDS_STRING_CONSOLE_END));
@@ -466,17 +466,17 @@ static unsigned int CALLBACK StartScript(const HWND hWnd)
 	EnterCriticalSection(&cs);
 	if (ed.stop_flag == FALSE) {
 		LeaveCriticalSection(&cs);
-		// I—¹ƒƒbƒZ[ƒW
+		// çµ‚äº†ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸
 		SendMessage(hConsoleView, WM_VIEW_ADDTEXT, 0, (LPARAM)GetResMessage(IDS_STRING_CONSOLE_END));
 	} else {
 		LeaveCriticalSection(&cs);
-		// ’â~ƒƒbƒZ[ƒW
+		// åœæ­¢ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸
 		SendMessage(hConsoleView, WM_VIEW_ADDTEXT, 0, (LPARAM)GetResMessage(IDS_STRING_CONSOLE_STOP));
 	}
 	EnterCriticalSection(&cs);
 	if(ret != -1 && ed.stop_flag == FALSE && rvi != NULL && rvi->v != NULL){
 		TCHAR msg[BUF_SIZE];
-		// –ß‚è’l‚Ìo—Í
+		// æˆ»ã‚Šå€¤ã®å‡ºåŠ›
 		LeaveCriticalSection(&cs);
 		OutputTime(hConsoleView);
 		SendMessage(hConsoleView, WM_VIEW_ADDTEXT, 0, (LPARAM)TEXT(" \x03")TEXT("12"));
@@ -531,11 +531,11 @@ static unsigned int CALLBACK StartScript(const HWND hWnd)
 }
 
 /*
- * ExecScriptThread - ƒXƒNƒŠƒvƒgÀsƒXƒŒƒbƒh
+ * ExecScriptThread - ã‚¹ã‚¯ãƒªãƒ—ãƒˆå®Ÿè¡Œã‚¹ãƒ¬ãƒƒãƒ‰
  */
 /*
- * ExportOnline - ƒIƒ“ƒ‰ƒCƒ“‚ÌƒXƒNƒŠƒvƒg‚Ì cid ‚ÆƒGƒfƒBƒ^‚ÌƒvƒƒOƒ‰ƒ€‚ÌƒnƒbƒVƒ…‚ğA‚±‚ê‚©‚ç“®‚©‚·ƒXƒNƒŠƒvƒg‚É“n‚·
- *                (lib/net.pg0 ‚ª“¯‚¶ƒXƒNƒŠƒvƒg“¯m‚ğ‚Â‚È‚®‚Ì‚Ég‚¤)
+ * ExportOnline - ã‚ªãƒ³ãƒ©ã‚¤ãƒ³ã®ã‚¹ã‚¯ãƒªãƒ—ãƒˆã® cid ã¨ã‚¨ãƒ‡ã‚£ã‚¿ã®ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã®ãƒãƒƒã‚·ãƒ¥ã‚’ã€ã“ã‚Œã‹ã‚‰å‹•ã‹ã™ã‚¹ã‚¯ãƒªãƒ—ãƒˆã«æ¸¡ã™
+ *                (lib/net.pg0 ãŒåŒã˜ã‚¹ã‚¯ãƒªãƒ—ãƒˆåŒå£«ã‚’ã¤ãªãã®ã«ä½¿ã†)
  */
 static void ExportOnline(void)
 {
@@ -562,7 +562,7 @@ static void ExecScriptThread(const HWND hWnd)
 }
 
 /*
- * GetErrorMessage - ƒGƒ‰[’l‚©‚çƒƒbƒZ[ƒW‚ğæ“¾
+ * GetErrorMessage - ã‚¨ãƒ©ãƒ¼å€¤ã‹ã‚‰ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’å–å¾—
  */
 static BOOL GetErrorMessage(const int err_code, TCHAR *err_str)
 {
@@ -575,7 +575,7 @@ static BOOL GetErrorMessage(const int err_code, TCHAR *err_str)
 }
 
 /*
- * GetResMessage - ƒŠƒ\[ƒX‚©‚çƒƒbƒZ[ƒW‚ğæ“¾
+ * GetResMessage - ãƒªã‚½ãƒ¼ã‚¹ã‹ã‚‰ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’å–å¾—
  */
 static TCHAR *GetResMessage(const UINT id)
 {
@@ -587,13 +587,13 @@ static TCHAR *GetResMessage(const UINT id)
 }
 
 /*
- * SelectFont - ƒtƒHƒ“ƒg‚Ì‘I‘ğ
+ * SelectFont - ãƒ•ã‚©ãƒ³ãƒˆã®é¸æŠ
  */
 static HFONT SelectFont(const HWND hWnd)
 {
 	CHOOSEFONT cf;
 
-	// ƒtƒHƒ“ƒg‘I‘ğƒ_ƒCƒAƒƒO‚ğ•\¦
+	// ãƒ•ã‚©ãƒ³ãƒˆé¸æŠãƒ€ã‚¤ã‚¢ãƒ­ã‚°ã‚’è¡¨ç¤º
 	ZeroMemory(&cf, sizeof(CHOOSEFONT));
 	cf.lStructSize = sizeof(CHOOSEFONT);
 	cf.hwndOwner = hWnd;
@@ -610,7 +610,7 @@ static HFONT SelectFont(const HWND hWnd)
 }
 
 /*
- * GetIni - İ’è“Ç‚İ‚İ
+ * GetIni - è¨­å®šèª­ã¿è¾¼ã¿
  */
 static void GetIni(const HWND hWnd, const TCHAR *ini_path)
 {
@@ -708,7 +708,7 @@ static void GetIni(const HWND hWnd, const TCHAR *ini_path)
 }
 
 /*
- * PutIni - İ’è‘‚«‚İ
+ * PutIni - è¨­å®šæ›¸ãè¾¼ã¿
  */
 static void PutIni(const HWND hWnd, const TCHAR *ini_path)
 {
@@ -750,7 +750,7 @@ static void PutIni(const HWND hWnd, const TCHAR *ini_path)
 }
 
 /*
- * ReadScriptfile - ƒtƒ@ƒCƒ‹‚Ì“Ç‚İ‚İ
+ * ReadScriptfile - ãƒ•ã‚¡ã‚¤ãƒ«ã®èª­ã¿è¾¼ã¿
  */
 static BOOL ReadScriptfile(const HWND hWnd, TCHAR *path)
 {
@@ -773,7 +773,7 @@ static BOOL ReadScriptfile(const HWND hWnd, TCHAR *path)
 			return FALSE;
 		}
 	}
-	// ƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚Ş
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã‚€
 	buf = read_file(path);
 	if (buf == NULL) {
 		GetErrorMessage(GetLastError(), err_str);
@@ -782,13 +782,13 @@ static BOOL ReadScriptfile(const HWND hWnd, TCHAR *path)
 	}
 	SendMessage(hEdit, WM_SETMEM, sizeof(TCHAR) * lstrlen(buf), (LPARAM)buf);
 	mem_free(&buf);
-	// EDIT ‚Ì•ÏXƒtƒ‰ƒO‚ğœ‹‚·‚é
+	// EDIT ã®å¤‰æ›´ãƒ•ãƒ©ã‚°ã‚’é™¤å»ã™ã‚‹
 	SendMessage(hEdit, EM_SETMODIFY, (WPARAM)FALSE, 0);
 	return TRUE;
 }
 
 /*
- * GetFileStamp - ƒtƒ@ƒCƒ‹‚ÌXV“ú‚ÆƒTƒCƒY‚ğæ“¾
+ * GetFileStamp - ãƒ•ã‚¡ã‚¤ãƒ«ã®æ›´æ–°æ—¥æ™‚ã¨ã‚µã‚¤ã‚ºã‚’å–å¾—
  */
 static BOOL GetFileStamp(const TCHAR *path, FILE_STAMP *fs)
 {
@@ -804,20 +804,20 @@ static BOOL GetFileStamp(const TCHAR *path, FILE_STAMP *fs)
 }
 
 /*
- * SetFileStamp - ŠJ‚¢‚Ä‚¢‚éƒtƒ@ƒCƒ‹‚ÌŒ»İ‚Ìó‘Ô‚ğ‹L˜^‚·‚é (“Ç‚İ‚İA•Û‘¶AV‹Kì¬‚ÌŒã‚ÉŒÄ‚Ô)
- * ˆÈ~‚Ì‚Ù‚©‚ÌƒvƒƒOƒ‰ƒ€‚É‚æ‚é•ÏX‚ÍA‚±‚Ìó‘Ô‚Æ‚Ìˆá‚¢‚ÅŒŸo‚·‚é
+ * SetFileStamp - é–‹ã„ã¦ã„ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ã®ç¾åœ¨ã®çŠ¶æ…‹ã‚’è¨˜éŒ²ã™ã‚‹ (èª­ã¿è¾¼ã¿ã€ä¿å­˜ã€æ–°è¦ä½œæˆã®å¾Œã«å‘¼ã¶)
+ * ä»¥é™ã®ã»ã‹ã®ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã«ã‚ˆã‚‹å¤‰æ›´ã¯ã€ã“ã®çŠ¶æ…‹ã¨ã®é•ã„ã§æ¤œå‡ºã™ã‚‹
  */
 static void SetFileStamp(void)
 {
 	file_stamp_valid = (*file_path != TEXT('\0')) ? GetFileStamp(file_path, &file_stamp) : FALSE;
 	file_pending_valid = FALSE;
-	// •ÏX‚Ì•\¦‚ÍA—˜—pÒ‚ªŠJ‚¢‚½A•Û‘¶‚µ‚½“à—e‚©‚ç‚Ì•ÏX‚Æ‚·‚é
+	// å¤‰æ›´ã®è¡¨ç¤ºã¯ã€åˆ©ç”¨è€…ãŒé–‹ã„ãŸã€ä¿å­˜ã—ãŸå†…å®¹ã‹ã‚‰ã®å¤‰æ›´ã¨ã™ã‚‹
 	mem_free(&reload_base_text);
 }
 
 /*
- * FindChangedLine - Å‰‚É“à—e‚ªˆá‚¤s (‰üsƒR[ƒh‚Ìˆá‚¢‚Í–³‹‚·‚é)
- * ˆá‚¢‚ª–³‚¢ê‡‚Í -1 ‚ğ•Ô‚·
+ * FindChangedLine - æœ€åˆã«å†…å®¹ãŒé•ã†è¡Œ (æ”¹è¡Œã‚³ãƒ¼ãƒ‰ã®é•ã„ã¯ç„¡è¦–ã™ã‚‹)
+ * é•ã„ãŒç„¡ã„å ´åˆã¯ -1 ã‚’è¿”ã™
  */
 static int FindChangedLine(const TCHAR *old_text, const TCHAR *new_text)
 {
@@ -840,8 +840,8 @@ static int FindChangedLine(const TCHAR *old_text, const TCHAR *new_text)
 }
 
 /*
- * CheckFileChange - ŠJ‚¢‚Ä‚¢‚éƒtƒ@ƒCƒ‹‚ª‚Ù‚©‚ÌƒvƒƒOƒ‰ƒ€ (AI ƒG[ƒWƒFƒ“ƒg‚È‚Ç) ‚Å•ÏX‚³‚ê‚Ä‚¢‚½‚ç“Ç‚İ‚İ’¼‚·
- * •ÒW’†‚Ì“à—e‚ª‚ ‚éê‡‚ÍA“Ç‚İ‚İ’¼‚·‚©‚ğŠm”F‚·‚é
+ * CheckFileChange - é–‹ã„ã¦ã„ã‚‹ãƒ•ã‚¡ã‚¤ãƒ«ãŒã»ã‹ã®ãƒ—ãƒ­ã‚°ãƒ©ãƒ  (AI ã‚¨ãƒ¼ã‚¸ã‚§ãƒ³ãƒˆãªã©) ã§å¤‰æ›´ã•ã‚Œã¦ã„ãŸã‚‰èª­ã¿è¾¼ã¿ç›´ã™
+ * ç·¨é›†ä¸­ã®å†…å®¹ãŒã‚ã‚‹å ´åˆã¯ã€èª­ã¿è¾¼ã¿ç›´ã™ã‹ã‚’ç¢ºèªã™ã‚‹
  */
 static void CheckFileChange(const HWND hWnd)
 {
@@ -854,20 +854,20 @@ static void CheckFileChange(const HWND hWnd)
 		IsWindowEnabled(hWnd) == FALSE) {
 		return;
 	}
-	// Às’†‚ÍI—¹‚µ‚Ä‚©‚çŠm”F‚·‚é
+	// å®Ÿè¡Œä¸­ã¯çµ‚äº†ã—ã¦ã‹ã‚‰ç¢ºèªã™ã‚‹
 	EnterCriticalSection(&cs);
 	exec = ed.exec_flag;
 	LeaveCriticalSection(&cs);
 	if (exec == TRUE) {
 		return;
 	}
-	// íœ‚³‚ê‚½ê‡‚Í‰½‚à‚µ‚È‚¢
+	// å‰Šé™¤ã•ã‚ŒãŸå ´åˆã¯ä½•ã‚‚ã—ãªã„
 	if (GetFileStamp(file_path, &fs) == FALSE ||
 		(CompareFileTime(&fs.time, &file_stamp.time) == 0 && fs.size_high == file_stamp.size_high && fs.size_low == file_stamp.size_low)) {
 		file_pending_valid = FALSE;
 		return;
 	}
-	// ‘‚«‚İ‚Ì“r’†‚Å“Ç‚İ‚Ü‚È‚¢‚æ‚¤‚ÉAŸ‚ÌŠm”F‚Ü‚Å“¯‚¶ó‘Ô‚ª‘±‚¢‚Ä‚©‚ç“Ç‚İ‚Ş
+	// æ›¸ãè¾¼ã¿ã®é€”ä¸­ã§èª­ã¿è¾¼ã¾ãªã„ã‚ˆã†ã«ã€æ¬¡ã®ç¢ºèªã¾ã§åŒã˜çŠ¶æ…‹ãŒç¶šã„ã¦ã‹ã‚‰èª­ã¿è¾¼ã‚€
 	if (file_pending_valid == FALSE ||
 		CompareFileTime(&fs.time, &file_pending.time) != 0 || fs.size_high != file_pending.size_high || fs.size_low != file_pending.size_low) {
 		file_pending = fs;
@@ -880,7 +880,7 @@ static void CheckFileChange(const HWND hWnd)
 	}
 	file_stamp = fs;
 
-	// “à—e‚ª“¯‚¶ê‡‚Í“Ç‚İ‚İ’¼‚³‚È‚¢
+	// å†…å®¹ãŒåŒã˜å ´åˆã¯èª­ã¿è¾¼ã¿ç›´ã•ãªã„
 	len = (int)SendMessage(hEdit, WM_GETTEXTLENGTH, 0, 0);
 	if ((old_text = (TCHAR *)mem_alloc(sizeof(TCHAR) * (len + 1))) == NULL) {
 		mem_free(&new_text);
@@ -894,7 +894,7 @@ static void CheckFileChange(const HWND hWnd)
 		return;
 	}
 	if (SendMessage(hEdit, EM_GETMODIFY, 0, 0) == TRUE) {
-		// Šm”F‚Ì•\¦’†‚ÍŸ‚ÌŠm”F‚ğs‚í‚È‚¢
+		// ç¢ºèªã®è¡¨ç¤ºä¸­ã¯æ¬¡ã®ç¢ºèªã‚’è¡Œã‚ãªã„
 		file_checking = TRUE;
 		ret = MessageBox(hWnd, GetResMessage(IDS_STRING_MSG_FILE_CHANGED), window_title, MB_ICONEXCLAMATION | MB_YESNO);
 		file_checking = FALSE;
@@ -905,7 +905,7 @@ static void CheckFileChange(const HWND hWnd)
 		}
 	}
 
-	// “Ç‚İ‚İ’¼‚µ‚ÄAÅ‰‚É•ÏX‚³‚ê‚½s‚ğ•\¦‚·‚é
+	// èª­ã¿è¾¼ã¿ç›´ã—ã¦ã€æœ€åˆã«å¤‰æ›´ã•ã‚ŒãŸè¡Œã‚’è¡¨ç¤ºã™ã‚‹
 	SendMessage(hEdit, WM_SETMEM, sizeof(TCHAR) * lstrlen(new_text), (LPARAM)new_text);
 	SendMessage(hEdit, EM_SETMODIFY, (WPARAM)FALSE, 0);
 	if ((pos = (int)SendMessage(hEdit, EM_LINEINDEX, line, 0)) >= 0) {
@@ -913,14 +913,14 @@ static void CheckFileChange(const HWND hWnd)
 		SendMessage(hEdit, EM_SCROLLCARET, 0, 0);
 	}
 	mem_free(&new_text);
-	// ‘±‚¯‚Ä•ÏX‚³‚ê‚½ê‡‚àAÅ‰‚Ì•ÏX‚Ì‘O‚Ì“à—e‚©‚ç‚Ì•ÏX‚ğ•\¦‚Å‚«‚é‚æ‚¤‚É‚·‚é
+	// ç¶šã‘ã¦å¤‰æ›´ã•ã‚ŒãŸå ´åˆã‚‚ã€æœ€åˆã®å¤‰æ›´ã®å‰ã®å†…å®¹ã‹ã‚‰ã®å¤‰æ›´ã‚’è¡¨ç¤ºã§ãã‚‹ã‚ˆã†ã«ã™ã‚‹
 	if (reload_base_text == NULL) {
 		reload_base_text = old_text;
 	} else {
 		mem_free(&old_text);
 	}
 	if (SendMessage(hConsoleView, WM_GETTEXTLENGTH, 0, 0) > 0) {
-		// Às‚Æ“¯‚¶‹æØ‚èü
+		// å®Ÿè¡Œæ™‚ã¨åŒã˜åŒºåˆ‡ã‚Šç·š
 		SendMessage(hConsoleView, WM_VIEW_ADDTEXT, 0, (LPARAM)TEXT("\r\n--"));
 	}
 	OutputTime(hConsoleView);
@@ -929,7 +929,7 @@ static void CheckFileChange(const HWND hWnd)
 }
 
 /*
- * ShowReloadDiff - ‚Ù‚©‚ÌƒvƒƒOƒ‰ƒ€‚É‚æ‚é•ÏX‚ğA•ÏX—š—ğ‚Æ“¯‚¶·•ª‚Ì‰æ–Ê‚Å•\¦‚·‚é
+ * ShowReloadDiff - ã»ã‹ã®ãƒ—ãƒ­ã‚°ãƒ©ãƒ ã«ã‚ˆã‚‹å¤‰æ›´ã‚’ã€å¤‰æ›´å±¥æ­´ã¨åŒã˜å·®åˆ†ã®ç”»é¢ã§è¡¨ç¤ºã™ã‚‹
  */
 static void ShowReloadDiff(const HWND hWnd)
 {
@@ -954,7 +954,7 @@ static void ShowReloadDiff(const HWND hWnd)
 }
 
 /*
- * SaveFile - ƒtƒ@ƒCƒ‹‚Ì•Û‘¶
+ * SaveFile - ãƒ•ã‚¡ã‚¤ãƒ«ã®ä¿å­˜
  */
 static BOOL SaveFile(const HWND hWnd, TCHAR *path)
 {
@@ -978,13 +978,13 @@ static BOOL SaveFile(const HWND hWnd, TCHAR *path)
 	if (WriteScriptFile(hWnd, path) == FALSE) {
 		return FALSE;
 	}
-	// EDIT ‚Ì•ÏXƒtƒ‰ƒO‚ğœ‹‚·‚é
+	// EDIT ã®å¤‰æ›´ãƒ•ãƒ©ã‚°ã‚’é™¤å»ã™ã‚‹
 	SendMessage(hEdit, EM_SETMODIFY, (WPARAM)FALSE, 0);
 	return TRUE;
 }
 
 /*
- * WriteScriptFile - •ÒW’†‚ÌƒXƒNƒŠƒvƒg‚ğƒtƒ@ƒCƒ‹‚É‘‚«‚Ş (UTF-8)
+ * WriteScriptFile - ç·¨é›†ä¸­ã®ã‚¹ã‚¯ãƒªãƒ—ãƒˆã‚’ãƒ•ã‚¡ã‚¤ãƒ«ã«æ›¸ãè¾¼ã‚€ (UTF-8)
  */
 static BOOL WriteScriptFile(const HWND hWnd, const TCHAR *path)
 {
@@ -996,7 +996,7 @@ static BOOL WriteScriptFile(const HWND hWnd, const TCHAR *path)
 	DWORD ret;
 	int len;
 
-	// ƒtƒ@ƒCƒ‹‚ğŠJ‚­
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚’é–‹ã
 	hFile = CreateFile(path, GENERIC_READ | GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile == NULL || hFile == (HANDLE)-1) {
 		GetErrorMessage(GetLastError(), err_str);
@@ -1013,11 +1013,11 @@ static BOOL WriteScriptFile(const HWND hWnd, const TCHAR *path)
 	}
 	SendMessage(hEdit, WM_GETTEXT, len + 1, (LPARAM)buf);
 	
-	// ƒtƒ@ƒCƒ‹‚É‘‚«‚Ş
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã«æ›¸ãè¾¼ã‚€
 #ifdef UNICODE
 	wbuf = buf;
 #else
-	// ASCII‚©‚çUTF-16‚É•ÏŠ·
+	// ASCIIã‹ã‚‰UTF-16ã«å¤‰æ›
 	len = MultiByteToWideChar(CP_ACP, 0, buf, -1, NULL, 0);
 	if ((wbuf = (WCHAR *)mem_alloc(sizeof(WCHAR) * len)) == NULL) {
 		GetErrorMessage(GetLastError(), err_str);
@@ -1029,7 +1029,7 @@ static BOOL WriteScriptFile(const HWND hWnd, const TCHAR *path)
 	MultiByteToWideChar(CP_ACP, 0, buf, -1, wbuf, len);
 	mem_free(&buf);
 #endif
-	// UTF-16‚©‚çUTF-8‚É•ÏŠ·
+	// UTF-16ã‹ã‚‰UTF-8ã«å¤‰æ›
 	len = WideCharToMultiByte(CP_UTF8, 0, wbuf, -1, NULL, 0, NULL, NULL);
 	if ((cbuf = (BYTE *)mem_alloc(sizeof(BYTE) * len)) == NULL) {
 		GetErrorMessage(GetLastError(), err_str);
@@ -1054,7 +1054,7 @@ static BOOL WriteScriptFile(const HWND hWnd, const TCHAR *path)
 }
 
 /*
- * SaveConfirm - •ÏX‚Ì•Û‘¶Šm”F
+ * SaveConfirm - å¤‰æ›´ã®ä¿å­˜ç¢ºèª
  */
 static BOOL SaveConfirm(const HWND hWnd)
 {
@@ -1111,7 +1111,7 @@ static UINT SpeedMenuId(const int speed)
 }
 
 /*
- * ReplaceExtension - Šg’£q‚ğ’u‚«Š·‚¦‚é
+ * ReplaceExtension - æ‹¡å¼µå­ã‚’ç½®ãæ›ãˆã‚‹
  */
 static void ReplaceExtension(TCHAR *path, const TCHAR *ext)
 {
@@ -1131,7 +1131,7 @@ static void ReplaceExtension(TCHAR *path, const TCHAR *ext)
 }
 
 /*
- * GenerateExe - •ÒW’†‚ÌƒXƒNƒŠƒvƒg‚ğˆêƒtƒ@ƒCƒ‹‚É‘‚«o‚µApg0gen.exe ‚ÅÀsƒtƒ@ƒCƒ‹‚ğì¬‚·‚é
+ * GenerateExe - ç·¨é›†ä¸­ã®ã‚¹ã‚¯ãƒªãƒ—ãƒˆã‚’ä¸€æ™‚ãƒ•ã‚¡ã‚¤ãƒ«ã«æ›¸ãå‡ºã—ã€pg0gen.exe ã§å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã‚’ä½œæˆã™ã‚‹
  */
 static BOOL GenerateExe(const HWND hWnd)
 {
@@ -1153,7 +1153,7 @@ static BOOL GenerateExe(const HWND hWnd)
 		return FALSE;
 	}
 
-	// o—Íƒtƒ@ƒCƒ‹‚Ì‘I‘ğ (Šù’è‚ÍƒXƒNƒŠƒvƒg‚Æ“¯‚¶êŠ‚Ì .exe)
+	// å‡ºåŠ›ãƒ•ã‚¡ã‚¤ãƒ«ã®é¸æŠ (æ—¢å®šã¯ã‚¹ã‚¯ãƒªãƒ—ãƒˆã¨åŒã˜å ´æ‰€ã® .exe)
 	GetFilePathName(file_path, path, name);
 	if (*name != TEXT('\0') && lstrlen(path) + lstrlen(name) + 5 < MAX_PATH) {
 		lstrcpy(out, path);
@@ -1171,7 +1171,7 @@ static BOOL GenerateExe(const HWND hWnd)
 	of.lpstrFilter = TEXT("*.exe\0*.exe\0*.*\0*.*\0\0");
 	of.lpstrTitle = GetResMessage(IDS_STRING_GEN_EXE_TITLE);
 	of.lpstrFile = out;
-	// ƒXƒNƒŠƒvƒg‚ÌƒtƒHƒ‹ƒ_‚ÅŠJ‚­ (lpstrInitialDir ‚ª NULL ‚¾‚Æ‘O‰ñ‚ÌêŠ‚ª—Dæ‚³‚ê‚é)
+	// ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®ãƒ•ã‚©ãƒ«ãƒ€ã§é–‹ã (lpstrInitialDir ãŒ NULL ã ã¨å‰å›ã®å ´æ‰€ãŒå„ªå…ˆã•ã‚Œã‚‹)
 	of.lpstrInitialDir = (*path != TEXT('\0')) ? path : NULL;
 	of.nMaxFile = MAX_PATH - 1;
 	of.lpstrDefExt = TEXT("exe");
@@ -1180,7 +1180,7 @@ static BOOL GenerateExe(const HWND hWnd)
 		return FALSE;
 	}
 
-	// ƒXƒNƒŠƒvƒg‚ğˆêƒtƒ@ƒCƒ‹‚É‘‚«o‚· (ƒtƒ@ƒCƒ‹–¼‚ÍƒGƒ‰[•\¦‚Ég‚í‚ê‚é‚Ì‚ÅƒXƒNƒŠƒvƒg‚Ì–¼‘O‚É‚·‚é)
+	// ã‚¹ã‚¯ãƒªãƒ—ãƒˆã‚’ä¸€æ™‚ãƒ•ã‚¡ã‚¤ãƒ«ã«æ›¸ãå‡ºã™ (ãƒ•ã‚¡ã‚¤ãƒ«åã¯ã‚¨ãƒ©ãƒ¼è¡¨ç¤ºã«ä½¿ã‚ã‚Œã‚‹ã®ã§ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®åå‰ã«ã™ã‚‹)
 	if (*name == TEXT('\0')) {
 		GetFilePathName(out, tmp, name);
 		ReplaceExtension(name, TEXT(".pg0"));
@@ -1195,7 +1195,7 @@ static BOOL GenerateExe(const HWND hWnd)
 		return FALSE;
 	}
 
-	// pg0.exe ‚Æ“¯‚¶ƒtƒHƒ‹ƒ_‚Ì pg0gen.exe ‚ğÀs‚·‚é (#import ‚ÍƒXƒNƒŠƒvƒg‚ÌƒtƒHƒ‹ƒ_‚ğŠî€‚É‚·‚é)
+	// pg0.exe ã¨åŒã˜ãƒ•ã‚©ãƒ«ãƒ€ã® pg0gen.exe ã‚’å®Ÿè¡Œã™ã‚‹ (#import ã¯ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®ãƒ•ã‚©ãƒ«ãƒ€ã‚’åŸºæº–ã«ã™ã‚‹)
 	if (GetModuleFileName(NULL, gen, MAX_PATH) == 0) {
 		DeleteFile(tmp);
 		return FALSE;
@@ -1220,10 +1220,10 @@ static BOOL GenerateExe(const HWND hWnd)
 #endif
 		(op.strict_val == 0) ? TEXT("") : TEXT("s"), tmp, out);
 
-	// ƒIƒ“ƒ‰ƒCƒ“‚ÌƒXƒNƒŠƒvƒg‚Ì cid ‚ÆƒnƒbƒVƒ… (’ÊMƒ‰ƒCƒuƒ‰ƒŠ‚ğg‚¤ƒXƒNƒŠƒvƒg‚ÍÀsƒtƒ@ƒCƒ‹‚ÉŠÜ‚ß‚é)
+	// ã‚ªãƒ³ãƒ©ã‚¤ãƒ³ã®ã‚¹ã‚¯ãƒªãƒ—ãƒˆã® cid ã¨ãƒãƒƒã‚·ãƒ¥ (é€šä¿¡ãƒ©ã‚¤ãƒ–ãƒ©ãƒªã‚’ä½¿ã†ã‚¹ã‚¯ãƒªãƒ—ãƒˆã¯å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ«ã«å«ã‚ã‚‹)
 	ExportOnline();
 
-	// o—Í‚ğƒpƒCƒv‚Åó‚¯æ‚é
+	// å‡ºåŠ›ã‚’ãƒ‘ã‚¤ãƒ—ã§å—ã‘å–ã‚‹
 	ZeroMemory(&sa, sizeof(sa));
 	sa.nLength = sizeof(sa);
 	sa.bInheritHandle = TRUE;
@@ -1277,7 +1277,7 @@ static BOOL GenerateExe(const HWND hWnd)
 	CloseHandle(hRead);
 	DeleteFile(tmp);
 
-	// o—Í (pg0gen.exe ‚ÌƒR[ƒhƒy[ƒW) ‚ğ•¶š—ñ‚É‚·‚é
+	// å‡ºåŠ› (pg0gen.exe ã®ã‚³ãƒ¼ãƒ‰ãƒšãƒ¼ã‚¸) ã‚’æ–‡å­—åˆ—ã«ã™ã‚‹
 	if (cbuf != NULL) {
 		*(cbuf + len) = '\0';
 		size = MultiByteToWideChar(CP_ACP, 0, cbuf, -1, NULL, 0);
@@ -1293,10 +1293,10 @@ static BOOL GenerateExe(const HWND hWnd)
 		result = alloc_copy(TEXT(""));
 	}
 
-	// o—Í‚ğÀsŒ‹‰Ê‚É•\¦‚·‚é
+	// å‡ºåŠ›ã‚’å®Ÿè¡Œçµæœã«è¡¨ç¤ºã™ã‚‹
 	if (result != NULL && *result != TEXT('\0')) {
 		if (SendMessage(hConsoleView, WM_GETTEXTLENGTH, 0, 0) > 0) {
-			// Às‚Æ“¯‚¶‹æØ‚èü
+			// å®Ÿè¡Œæ™‚ã¨åŒã˜åŒºåˆ‡ã‚Šç·š
 			SendMessage(hConsoleView, WM_VIEW_ADDTEXT, 0, (LPARAM)TEXT("\r\n--"));
 		}
 		OutputTime(hConsoleView);
@@ -1319,7 +1319,7 @@ static BOOL GenerateExe(const HWND hWnd)
 }
 
 /*
- * SetEnableWindow - ƒƒjƒ…[€–Ú‚Ìg—p‰Â”\¤ g—p•s”\‚ğİ’è
+ * SetEnableWindow - ãƒ¡ãƒ‹ãƒ¥ãƒ¼é …ç›®ã®ä½¿ç”¨å¯èƒ½ï½¤ ä½¿ç”¨ä¸èƒ½ã‚’è¨­å®š
  */
 static void SetEnableWindow(const HWND hWnd)
 {
@@ -1337,7 +1337,7 @@ static void SetEnableWindow(const HWND hWnd)
 }
 
 /*
- * Resize - ƒŠƒTƒCƒY
+ * Resize - ãƒªã‚µã‚¤ã‚º
  */
 static void Resize(const HWND hWnd)
 {
@@ -1376,7 +1376,7 @@ static void Resize(const HWND hWnd)
 }
 
 /*
- * MainProc - ƒƒCƒ“ƒEƒBƒ“ƒhƒEƒvƒƒV[ƒWƒƒ
+ * MainProc - ãƒ¡ã‚¤ãƒ³ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒ—ãƒ­ã‚·ãƒ¼ã‚¸ãƒ£
  */
 static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
@@ -1392,17 +1392,17 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 		lstrcpy(window_title, APP_NAME);
 		ZeroMemory(&ed, sizeof(EXEC_DATA));
 		ed.stop_line = -1;
-		//“¯ŠúƒIƒuƒWƒFƒNƒg
+		//åŒæœŸã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆ
 		InitializeCriticalSection(&cs);
 
-		// ŒŸõ—pƒƒbƒZ[ƒW‚Ì“o˜^
+		// æ¤œç´¢ç”¨ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã®ç™»éŒ²
 		uFindMsg = RegisterWindowMessage(FINDMSGSTRING);
 		fr.lpstrFindWhat = NULL;
 
-		// ƒc[ƒ‹ƒo[
+		// ãƒ„ãƒ¼ãƒ«ãƒãƒ¼
 		toolbar_create(hInst, hWnd, IDR_TOOLBAR);
 
-		// EDITì¬
+		// EDITä½œæˆ
 		hEdit = CreateWindowEx(WS_EX_CLIENTEDGE, NEDIT_WND_CLASS, TEXT(""),
 			WS_TABSTOP | WS_VISIBLE | WS_CHILD | WS_VSCROLL | WS_HSCROLL | ES_MULTILINE | ES_NOHIDESEL,
 			0, 0, 0, 0,
@@ -1425,7 +1425,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 		SetEnableWindow(hWnd);
 		hFocusWnd = hEdit;
 
-		// INIƒtƒ@ƒCƒ‹
+		// INIãƒ•ã‚¡ã‚¤ãƒ«
 		if (SUCCEEDED(SHGetFolderPath(NULL, CSIDL_LOCAL_APPDATA | CSIDL_FLAG_CREATE, NULL, 0, ini_path))) {
 			lstrcat(ini_path, TEXT("\\pg0"));
 			CreateDirectory(ini_path, NULL);
@@ -1433,7 +1433,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 			GetIni(hWnd, ini_path);
 		}
 
-		// ƒRƒ}ƒ“ƒhƒ‰ƒCƒ“
+		// ã‚³ãƒãƒ³ãƒ‰ãƒ©ã‚¤ãƒ³
 		if (*cmd_line != TEXT('\0') && ReadScriptfile(hWnd, cmd_line) == TRUE) {
 			lstrcpy(file_path, cmd_line);
 			SetFileStamp();
@@ -1461,7 +1461,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 		break;
 
 	case WM_LBUTTONDOWN:
-		// ‹«ŠE‚ÌˆÚ“®
+		// å¢ƒç•Œã®ç§»å‹•
 		if (GetForegroundWindow() != hWnd) {
 			break;
 		}
@@ -1508,7 +1508,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 
 	case WM_TIMER:
 		switch (wParam) {
-		// ‹«ŠE‚ÌˆÚ“®
+		// å¢ƒç•Œã®ç§»å‹•
 		case TIMER_SEP:
 			if (hWnd != GetForegroundWindow() || GetAsyncKeyState(VK_ESCAPE) < 0 || GetAsyncKeyState(VK_RBUTTON) < 0) {
 				SendMessage(hWnd, WM_LBUTTONUP, 0, 0);
@@ -1540,7 +1540,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 		break;
 
 	case WM_EXITSIZEMOVE:
-		// ƒTƒCƒY•ÏXŠ®—¹
+		// ã‚µã‚¤ã‚ºå¤‰æ›´å®Œäº†
 		if (IsWindowVisible(hWnd) != 0 && IsIconic(hWnd) == 0 && IsZoomed(hWnd) == 0) {
 			GetWindowRect(hWnd, (LPRECT)&op.window_rect);
 			op.window_rect.right -= op.window_rect.left;
@@ -1651,7 +1651,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 		break;
 
 	case WM_NOTIFY:
-		// ƒc[ƒ‹ƒo[
+		// ãƒ„ãƒ¼ãƒ«ãƒãƒ¼
 		if (((NMHDR *)lParam)->code == TTN_NEEDTEXT) {
 			((TOOLTIPTEXT*)lParam)->hinst = hInst;
 			((TOOLTIPTEXT*)lParam)->lpszText = MAKEINTRESOURCE(((NMHDR *)lParam)->idFrom);
@@ -2034,7 +2034,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 
 				lang = PRIMARYLANGID(LANGIDFROMLCID(GetThreadLocale()));
 				if (lang == LANG_JAPANESE) {
-					// ƒAƒvƒŠƒP[ƒVƒ‡ƒ“‚ÌƒpƒX‚ğæ“¾
+					// ã‚¢ãƒ—ãƒªã‚±ãƒ¼ã‚·ãƒ§ãƒ³ã®ãƒ‘ã‚¹ã‚’å–å¾—
 					GetModuleFileName(hInst, app_path, MAX_PATH - 1);
 					for (p = r = app_path; *p != TEXT('\0'); p++) {
 #ifndef UNICODE
@@ -2059,7 +2059,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 			break;
 
 		case ID_MENUITEM_ABOUT:
-			// ƒo[ƒWƒ‡ƒ“î•ñ
+			// ãƒãƒ¼ã‚¸ãƒ§ãƒ³æƒ…å ±
 			{
 				TCHAR var_msg[BUF_SIZE];
 				TCHAR path[MAX_PATH];
@@ -2104,7 +2104,7 @@ static LRESULT CALLBACK MainProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPar
 }
 
 /*
- * InitApplication - ƒEƒBƒ“ƒhƒEƒNƒ‰ƒX‚Ì“o˜^
+ * InitApplication - ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¯ãƒ©ã‚¹ã®ç™»éŒ²
  */
 static BOOL InitApplication(HINSTANCE hInstance)
 {
@@ -2120,18 +2120,18 @@ static BOOL InitApplication(HINSTANCE hInstance)
 	wc.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICON_MAIN));
 	wc.hbrBackground = (HBRUSH)COLOR_BTNSHADOW;
 	wc.lpszClassName = MAIN_WND_CLASS;
-	// ƒEƒBƒ“ƒhƒEƒNƒ‰ƒX‚Ì“o˜^
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¯ãƒ©ã‚¹ã®ç™»éŒ²
 	return RegisterClass(&wc);
 }
 
 /*
- * InitInstance - ƒEƒBƒ“ƒhƒE‚Ìì¬
+ * InitInstance - ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ä½œæˆ
  */
 static HWND InitInstance(HINSTANCE hInstance, int CmdShow)
 {
 	HWND hWnd =  NULL;
 
-	// ƒEƒBƒ“ƒhƒE‚Ìì¬
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ä½œæˆ
 	hWnd = CreateWindowEx(WS_EX_ACCEPTFILES,
 		MAIN_WND_CLASS,
 		APP_NAME,
@@ -2145,14 +2145,14 @@ static HWND InitInstance(HINSTANCE hInstance, int CmdShow)
 		return NULL;
 	}
 
-	// ƒEƒBƒ“ƒhƒE‚Ì•\¦
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®è¡¨ç¤º
 	ShowWindow(hWnd, (op.window_state == SW_MAXIMIZE) ? SW_MAXIMIZE : CmdShow);
 	UpdateWindow(hWnd);
 	return hWnd;
 }
 
 /*
- * _tWinMain - ƒƒCƒ“
+ * _tWinMain - ãƒ¡ã‚¤ãƒ³
  */
 int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdLine, int nCmdShow)
 {
@@ -2174,13 +2174,13 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdL
 		lstrcpy(cmd_line, lpCmdLine);
 	}
 
-	// DPI‚Ì‰Šú‰»
+	// DPIã®åˆæœŸåŒ–
 	InitDpi();
 
-	// ƒXƒNƒŠƒvƒg‚Ì‰Šú‰»
+	// ã‚¹ã‚¯ãƒªãƒ—ãƒˆã®åˆæœŸåŒ–
 	InitializeScript();
 
-	// ƒEƒBƒ“ƒhƒEƒNƒ‰ƒX‚Ì“o˜^
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã‚¯ãƒ©ã‚¹ã®ç™»éŒ²
 	if (RegisterNedit(hInstance) == FALSE) {
 		return 0;
 	}
@@ -2196,14 +2196,14 @@ int WINAPI _tWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPTSTR lpCmdL
 	if (InitApplication(hInstance) == FALSE) {
 		return 0;
 	}
-	// ƒEƒBƒ“ƒhƒE‚Ìì¬
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ã®ä½œæˆ
 	if ((hWnd = InitInstance(hInstance, nCmdShow)) == NULL) {
 		return 0;
 	}
 
-	// ƒŠƒ\[ƒX‚©‚çƒAƒNƒZƒ‰ƒŒ[ƒ^‚ğƒ[ƒh
+	// ãƒªã‚½ãƒ¼ã‚¹ã‹ã‚‰ã‚¢ã‚¯ã‚»ãƒ©ãƒ¬ãƒ¼ã‚¿ã‚’ãƒ­ãƒ¼ãƒ‰
 	hAccel = LoadAccelerators(hInstance, MAKEINTRESOURCE(IDR_ACCELERATOR));
-	// ƒEƒBƒ“ƒhƒEƒƒbƒZ[ƒWˆ—
+	// ã‚¦ã‚£ãƒ³ãƒ‰ã‚¦ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸å‡¦ç†
 	while (GetMessage(&msg, NULL, 0, 0)) {
 		if (hFindWnd != NULL && IsDialogMessage(hFindWnd, &msg)) {
 			continue;

@@ -1,4 +1,4 @@
-/*
+﻿/*
  * PG0
  *
  * script_utility.h

@@ -1,6 +1,6 @@
-//{{NO_DEPENDENCIES}}
-// Microsoft Visual C++ �Ő������ꂽ�C���N���[�h �t�@�C���B
-// pg0edit.rc �Ŏg�p
+﻿//{{NO_DEPENDENCIES}}
+// Microsoft Visual C++ で生成されたインクルード ファイル。
+// pg0edit.rc で使用
 //
 #define IDS_STRING_OPEN_TITLE           10
 #define IDS_STRING_SAVE_TITLE           11

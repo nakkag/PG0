@@ -1,4 +1,4 @@
-/*
+﻿/*
  * PG0
  *
  * script_string.c
@@ -19,9 +19,9 @@
 
 /* Define */
 #define BUF_SIZE				256
-// JavaScript �� String(���l) �̍ő�̒��� ("-0.000001234567890123456" �Ȃ�)
+// JavaScript の String(数値) の最大の長さ ("-0.000001234567890123456" など)
 #define JS_NUMBER_LENGTH		32
-// 2^53 (�����菬���������͎����Ő��m�ɕ\����)
+// 2^53 (これより小さい整数は実数で正確に表せる)
 #define EXACT_INT_MAX			9007199254740992.0
 
 #define ToLower(c)				((c >= TEXT('A') && c <= TEXT('Z')) ? (c - TEXT('A') + TEXT('a')) : c)
@@ -31,7 +31,7 @@
 /* Local Function Prototypes */
 
 /*
-* tchar2char - ���������m�ۂ��� char �� char �ɕϊ�����
+* tchar2char - メモリを確保して char を char に変換する
 */
 char *tchar2char(const TCHAR *str)
 {
@@ -55,7 +55,7 @@ char *tchar2char(const TCHAR *str)
 }
 
 /*
- * char2tchar - ���������m�ۂ��� char �� char �ɕϊ�����
+ * char2tchar - メモリを確保して char を char に変換する
  */
 TCHAR *char2tchar(const char *str)
 {
@@ -79,7 +79,7 @@ TCHAR *char2tchar(const char *str)
 }
 
 /*
- * str_cpy - ��������R�s�[���čŌ�̕����̃A�h���X��Ԃ�
+ * str_cpy - 文字列をコピーして最後の文字のアドレスを返す
  */
 TCHAR *str_cpy(TCHAR *ret, const TCHAR *buf)
 {
@@ -93,7 +93,7 @@ TCHAR *str_cpy(TCHAR *ret, const TCHAR *buf)
 }
 
 /*
- * str_cpy_n - �w�肳�ꂽ�������܂ŕ�������R�s�[����
+ * str_cpy_n - 指定された文字数まで文字列をコピーする
  */
 TCHAR *str_cpy_n(TCHAR *ret, TCHAR *buf, const int len)
 {
@@ -114,7 +114,7 @@ TCHAR *str_cpy_n(TCHAR *ret, TCHAR *buf, const int len)
 }
 
 /*
- * str_cmp_n - �Q�̕�����𕶎�������r���s��
+ * str_cmp_n - ２つの文字列を文字数分比較を行う
  */
 int str_cmp_n(const TCHAR *buf1, const TCHAR *buf2, const int len)
 {
@@ -125,7 +125,7 @@ int str_cmp_n(const TCHAR *buf1, const TCHAR *buf2, const int len)
 }
 
 /*
- * str_cmp_i - ������̑啶������������ʂ��Ȃ���r���s��
+ * str_cmp_i - 文字列の大文字小文字を区別しない比較を行う
  */
 int str_cmp_i(const TCHAR *buf1, const TCHAR *buf2)
 {
@@ -134,7 +134,7 @@ int str_cmp_i(const TCHAR *buf1, const TCHAR *buf2)
 }
 
 /*
- * str_cmp_ni - �Q�̕������啶���A����������ʂ��Ȃ��Ŕ�r���s��
+ * str_cmp_ni - ２つの文字列を大文字、小文字を区別しないで比較を行う
  */
 int str_cmp_ni(const TCHAR *buf1, const TCHAR *buf2, const int len)
 {
@@ -145,8 +145,8 @@ int str_cmp_ni(const TCHAR *buf1, const TCHAR *buf2, const int len)
 }
 
 /*
- * next_decimal - %.*e �� "d.ddde+XX" ���A���������łЂƂ�̒l�ɂ��� (�����̌��� 1 ���₵�A
- *                9.99e+2 �� 1.00e+3 �̂悤�ɌJ��グ��)
+ * next_decimal - %.*e の "d.ddde+XX" を、同じ桁数でひとつ上の値にする (末尾の桁を 1 増やし、
+ *                9.99e+2 は 1.00e+3 のように繰り上げる)
  */
 static void next_decimal(TCHAR *tmp, const int size)
 {
@@ -168,14 +168,14 @@ static void next_decimal(TCHAR *tmp, const int size)
 		}
 		*p = TEXT('0');
 	}
-	// �擪����J��オ����: 1 �̂��Ƃ� 0 �����сA�w�����ЂƂオ��
+	// 先頭から繰り上がった: 1 のあとに 0 が並び、指数がひとつ上がる
 	*tmp = TEXT('1');
 	_stprintf_s(e, size - (int)(e - tmp), TEXT("e%+03d"), exp + 1);
 }
 
 /*
- * js_number_string - ������ JavaScript �� String(���l) �Ɠ����\�L�ɂ���
- *                    (���̒l�ɖ߂���ł��Z�������A1e21 �ȏ�� 1e-6 �����͎w���\�L)
+ * js_number_string - 実数を JavaScript の String(数値) と同じ表記にする
+ *                    (元の値に戻せる最も短い桁数、1e21 以上と 1e-6 未満は指数表記)
  */
 static void js_number_string(TCHAR *buf, const double f)
 {
@@ -204,22 +204,22 @@ static void js_number_string(TCHAR *buf, const double f)
 		return;
 	}
 	if (a < EXACT_INT_MAX && a == floor(a)) {
-		// ���m�ɕ\���鐮���͂��̂܂܂̌�
+		// 正確に表せる整数はそのままの桁
 		_ui64tot_s((unsigned __int64)a, r, JS_NUMBER_LENGTH - 1, 10);
 		return;
 	}
 
-	// ���̒l�ɖ߂���ł��Z���L������
+	// 元の値に戻せる最も短い有効桁数
 	if (a >= DBL_MIN) {
-		// 15 ���̍��݂͌��̒l�ɖ߂��镝���L���̂ŁA15 ���Ŗ߂���΂��̖����� 0 �����������̂��ŒZ�B
-		// �߂��Ȃ���� 16 ���A17 �� (17 ���Ȃ�K���߂���)
+		// 15 桁の刻みは元の値に戻せる幅より広いので、15 桁で戻せればその末尾の 0 を除いたものが最短。
+		// 戻せなければ 16 桁、17 桁 (17 桁なら必ず戻せる)
 		for (k = 15; k <= 17; k++) {
 			_stprintf_s(tmp, JS_NUMBER_LENGTH, TEXT("%.*e"), k - 1, a);
 			if (k == 17 || _tcstod(tmp, NULL) == a) {
 				break;
 			}
-			// 2 �̙p��͂������̎����Ƃ̊Ԋu��������Ƃ̔����Ȃ̂ŁA�ł��߂� k ���̒l��
-			// �߂��Ȃ��Ă��A���̂ЂƂ�� k ���̒l�͖߂��邱�Ƃ����� (JavaScript �͂����I��)
+			// 2 の冪乗はすぐ下の実数との間隔がすぐ上との半分なので、最も近い k 桁の値が
+			// 戻せなくても、そのひとつ上の k 桁の値は戻せることがある (JavaScript はそれを選ぶ)
 			if (frexp(a, &ex) == 0.5) {
 				next_decimal(tmp, JS_NUMBER_LENGTH);
 				if (_tcstod(tmp, NULL) == a) {
@@ -228,7 +228,7 @@ static void js_number_string(TCHAR *buf, const double f)
 			}
 		}
 	} else {
-		// �񐳋K�����͗L���������Ȃ��̂ŁA������񕪒T������ (�����𑝂₹�ΕK���߂���)
+		// 非正規化数は有効桁が少ないので、桁数を二分探索する (桁数を増やせば必ず戻せる)
 		low = 1;
 		high = 17;
 		while (low < high) {
@@ -242,7 +242,7 @@ static void js_number_string(TCHAR *buf, const double f)
 		}
 		_stprintf_s(tmp, JS_NUMBER_LENGTH, TEXT("%.*e"), low - 1, a);
 	}
-	// tmp �� "d.ddde+XX"�B�����̕��� (������ 0 ������) �ƁA�l = 0.���� �~ 10^n �� n �ɂ���
+	// tmp は "d.ddde+XX"。数字の並び (末尾の 0 を除く) と、値 = 0.数字 × 10^n の n にする
 	for (k = 0, p = tmp; *p != TEXT('\0') && *p != TEXT('e'); p++) {
 		if (*p != TEXT('.')) {
 			digits[k++] = *p;
@@ -253,12 +253,12 @@ static void js_number_string(TCHAR *buf, const double f)
 	n = (*p == TEXT('e')) ? _ttoi(p + 1) + 1 : 1;
 
 	if (k <= n && n <= 21) {
-		// ����: �����̂��Ƃ� 0 ��₤
+		// 整数: 数字のあとに 0 を補う
 		for (i = 0; i < n; i++) {
 			*(r++) = (i < k) ? digits[i] : TEXT('0');
 		}
 	} else if (0 < n && n <= 21) {
-		// n ���ڂ̂��Ƃɏ����_
+		// n 桁目のあとに小数点
 		for (i = 0; i < k; i++) {
 			if (i == n) {
 				*(r++) = TEXT('.');
@@ -276,7 +276,7 @@ static void js_number_string(TCHAR *buf, const double f)
 			*(r++) = digits[i];
 		}
 	} else {
-		// �w���\�L: d.ddde+XX
+		// 指数表記: d.ddde+XX
 		*(r++) = digits[0];
 		if (k > 1) {
 			*(r++) = TEXT('.');
@@ -291,7 +291,7 @@ static void js_number_string(TCHAR *buf, const double f)
 }
 
 /*
- * parse_int_string - JavaScript �� parseInt(������) �Ɠ������擪�̐�����ǂ� (������������� NaN)
+ * parse_int_string - JavaScript の parseInt(文字列) と同じく先頭の整数を読む (数字が無ければ NaN)
  */
 static double parse_int_string(const TCHAR *str)
 {
@@ -318,8 +318,8 @@ static double parse_int_string(const TCHAR *str)
 }
 
 /*
- * js_parse_int - ������ JavaScript �� parseInt(���l) �Ɠ����������ɂ���
- *                (String(���l) �̐擪�̐����Ȃ̂ŁA�w���\�L�� 1.5e-7 �� 1 �ɂȂ�BNaN �Ɩ������ NaN)
+ * js_parse_int - 実数を JavaScript の parseInt(数値) と同じく整数にする
+ *                (String(数値) の先頭の整数なので、指数表記の 1.5e-7 は 1 になる。NaN と無限大は NaN)
  */
 double js_parse_int(const double f)
 {
@@ -330,8 +330,8 @@ double js_parse_int(const double f)
 }
 
 /*
- * float_to_string - ������ Web�� (ScriptExec.getValueString) �Ɠ����\�L�ɂ���
- *                   (String(���l) �������_�ȉ� 16 ���܂� 0 �Ŗ��߂�Bbuf �� FLOAT_LENGTH ����)
+ * float_to_string - 実数を Web版 (ScriptExec.getValueString) と同じ表記にする
+ *                   (String(数値) を小数点以下 16 桁まで 0 で埋める。buf は FLOAT_LENGTH 文字)
  */
 void float_to_string(TCHAR *buf, const double f)
 {
@@ -347,7 +347,7 @@ void float_to_string(TCHAR *buf, const double f)
 		lstrcat(buf, TEXT(".0000000000000000"));
 		return;
 	}
-	// String(parseInt(���l)) �̒����Ə����_�̂��Ƃ� 16 ��
+	// String(parseInt(数値)) の長さと小数点のあとに 16 桁
 	js_number_string(ip, parse_int_string(buf));
 	len = lstrlen(ip) + 1 + 16;
 	lstrcat(buf, TEXT("0000000000000000"));
@@ -357,7 +357,7 @@ void float_to_string(TCHAR *buf, const double f)
 }
 
 /*
- * f2a - ������10�i�\�L�̕�����ɕϊ�����
+ * f2a - 実数を10進表記の文字列に変換する
  */
 TCHAR *f2a(const double f)
 {
@@ -372,7 +372,7 @@ TCHAR *f2a(const double f)
 }
 
 /*
- * i2a - ������10�i�\�L�̕�����ɕϊ�����
+ * i2a - 整数を10進表記の文字列に変換する
  */
 TCHAR *i2a(const int i)
 {
@@ -387,7 +387,7 @@ TCHAR *i2a(const int i)
 }
 
 /*
- * x2d - 16�i�\�L�̕�����𐔒l�ɕϊ�����
+ * x2d - 16進表記の文字列を数値に変換する
  */
 int x2d(const TCHAR *str)
 {
@@ -410,7 +410,7 @@ int x2d(const TCHAR *str)
 }
 
 /*
- * o2d - 8�i�\�L�̕�����𐔒l�ɕϊ�����
+ * o2d - 8進表記の文字列を数値に変換する
  */
 int o2d(const TCHAR *str)
 {
@@ -429,7 +429,7 @@ int o2d(const TCHAR *str)
 }
 
 /*
- * conv_ctrl - ���䕶����ϊ�
+ * conv_ctrl - 制御文字を変換
  */
 BOOL conv_ctrl(TCHAR *buf)
 {
@@ -444,13 +444,13 @@ BOOL conv_ctrl(TCHAR *buf)
 	while (*p != TEXT('\0')) {
 #ifndef UNICODE
 		if (IsDBCSLeadByte((BYTE)*p) == TRUE && *(p + 1) != TEXT('\0')) {
-			//2�o�C�g�R�[�h���X�L�b�v
+			//2バイトコードをスキップ
 			p += 2;
 			continue;
 		}
 #endif
 		if (*p == TEXT('\\') && *(p + 1) != TEXT('\0')) {
-			//���䕶���̕ϊ�
+			//制御文字の変換
 			r = p + 1;
 			switch (*r) {
 			case TEXT('r'):
@@ -466,13 +466,13 @@ BOOL conv_ctrl(TCHAR *buf)
 				break;
 
 			case TEXT('t'):
-				//�^�u
+				//タブ
 				r++;
 				*(p++) = TEXT('\t');
 				break;
 
 			case TEXT('b'):
-				//�o�b�N�X�y�[�X
+				//バックスペース
 				r++;
 				*(p++) = TEXT('\b');
 				break;
@@ -538,7 +538,7 @@ BOOL conv_ctrl(TCHAR *buf)
 }
 
 /*
- * reconv_ctrl - ���䕶���𕶎��ɕϊ�
+ * reconv_ctrl - 制御文字を文字に変換
  */
 TCHAR *reconv_ctrl(TCHAR *buf)
 {
@@ -598,13 +598,13 @@ TCHAR *reconv_ctrl(TCHAR *buf)
 				break;
 
 			case TEXT('\t'):
-				//�^�u
+				//タブ
 				*(r++) = TEXT('\\');
 				*(r++) = TEXT('t');
 				break;
 
 			case TEXT('\b'):
-				//�o�b�N�X�y�[�X
+				//バックスペース
 				*(r++) = TEXT('\\');
 				*(r++) = TEXT('b');
 				break;
@@ -639,13 +639,13 @@ TCHAR *reconv_ctrl(TCHAR *buf)
 			break;
 
 		case TEXT('\t'):
-			//�^�u
+			//タブ
 			*(r++) = TEXT('\\');
 			*(r++) = TEXT('t');
 			break;
 
 		case TEXT('\b'):
-			//�o�b�N�X�y�[�X
+			//バックスペース
 			*(r++) = TEXT('\\');
 			*(r++) = TEXT('b');
 			break;
@@ -671,15 +671,15 @@ TCHAR *reconv_ctrl(TCHAR *buf)
 }
 
 /*
- * str_skip - ������̏I���ʒu�̎擾
+ * str_skip - 文字列の終わり位置の取得
  */
 TCHAR *str_skip(TCHAR *p, TCHAR end)
 {
-	//������̓X�L�b�v
+	//文字列はスキップ
 	for (p++; *p != TEXT('\0') && *p != end; p++) {
 #ifndef UNICODE
 		if (IsDBCSLeadByte((BYTE)*p) == TRUE && *(p + 1) != TEXT('\0')) {
-			//2�o�C�g�R�[�h���X�L�b�v
+			//2バイトコードをスキップ
 			p++;
 			if (*p == TEXT('\0')) break;
 			continue;
@@ -696,7 +696,7 @@ TCHAR *str_skip(TCHAR *p, TCHAR end)
 }
 
 /*
- * GetPairtBrace - �Ή����銇�ʂ��擾
+ * GetPairtBrace - 対応する括弧を取得
  */
 TCHAR *get_pair_brace(TCHAR *buf)
 {
@@ -724,7 +724,7 @@ TCHAR *get_pair_brace(TCHAR *buf)
 	for (buf++; *buf != TEXT('\0'); buf++) {
 #ifndef UNICODE
 		if (IsDBCSLeadByte((BYTE)*buf) == TRUE && *(buf + 1) != TEXT('\0')) {
-			//2�o�C�g�R�[�h���X�L�b�v
+			//2バイトコードをスキップ
 			buf++;
 			if (*buf == TEXT('\0')) {
 				break;
@@ -733,14 +733,14 @@ TCHAR *get_pair_brace(TCHAR *buf)
 		}
 #endif
 		if (*buf == TEXT('\"') || *buf == TEXT('\'')) {
-			//������̓X�L�b�v
+			//文字列はスキップ
 			buf = str_skip(buf, *buf);
 			if (*buf == TEXT('\0')) {
 				break;
 			}
 		}
 		if (*buf == TEXT('/') && *(buf + 1) == TEXT('/')) {
-			//�R�����g���X�L�b�v
+			//コメントをスキップ
 			for (; *buf != TEXT('\0') && *buf != TEXT('\r') && *buf != TEXT('\n'); buf++);
 			if (*buf == TEXT('\0')) {
 				break;
@@ -757,24 +757,24 @@ TCHAR *get_pair_brace(TCHAR *buf)
 }
 
 /*
- * str_trim - ������̑O��̋�, Tab����������
+ * str_trim - 文字列の前後の空白, Tabを除去する
  */
 BOOL str_trim(TCHAR *buf)
 {
 	TCHAR *p, *r;
 
-	//�O��̋󔒂��������|�C���^���擾
+	//前後の空白を除いたポインタを取得
 	for (p = buf; (*p == TEXT(' ') || *p == TEXT('\t')) && *p != TEXT('\0'); p++);
 	for (r = buf + lstrlen(buf) - 1; (*r == TEXT(' ') || *r == TEXT('\t')) && r > p; r--);
 	*(r + 1) = TEXT('\0');
 
-	//���̕�����ɃR�s�[���s��
+	//元の文字列にコピーを行う
 	lstrcpy(buf, p);
 	return TRUE;
 }
 
 /*
- * str_lower - ��������������ɕϊ�
+ * str_lower - 文字列を小文字に変換
  */
 void str_lower(TCHAR *p)
 {
@@ -784,7 +784,7 @@ void str_lower(TCHAR *p)
 }
 
 /*
- * str2hash - ������̃n�b�V���l���擾
+ * str2hash - 文字列のハッシュ値を取得
  */
 int str2hash(TCHAR *str)
 {

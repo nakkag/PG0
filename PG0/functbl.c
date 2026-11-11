@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  * PG0
  *
  * functbl.c
@@ -67,7 +67,7 @@ FUNCTBL ft[] = {
 };
 
 /*
- * InitFuncAddress - ŠÖ”ƒe[ƒuƒ‹‚Ì‰Šú‰»
+ * InitFuncAddress - é–¢æ•°ãƒ†ãƒ¼ãƒ–ãƒ«ã®åˆæœŸåŒ–
  */
 void InitFuncAddress()
 {
@@ -79,7 +79,7 @@ void InitFuncAddress()
 }
 
 /*
- * GetFuncAddress - ŠÖ”–¼‚©‚çƒAƒhƒŒƒX‚ğæ“¾
+ * GetFuncAddress - é–¢æ•°åã‹ã‚‰ã‚¢ãƒ‰ãƒ¬ã‚¹ã‚’å–å¾—
  */
 LIBFUNC GetFuncAddress(TCHAR *FuncName)
 {
