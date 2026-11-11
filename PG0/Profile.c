@@ -324,18 +324,22 @@ BOOL profile_initialize(const TCHAR *path, const BOOL ReadFlag)
 			}
 			if (*p == TEXT('#')) {
 				// コメント
-				for (s = tmp; p < r; p++, s++) {
-					*s = *p;
+				for (s = tmp; p < r; p++) {
+					if (s - tmp < BUF_SIZE - 1) {
+						*(s++) = *p;
+					}
 				}
 				*s = TEXT('\0');
 				key_add((section_info + section_count - 1), tmp, TEXT(""), TRUE);
 			} else {
 				// キーの追加
-				for (s = tmp; p < r; p++, s++) {
+				for (s = tmp; p < r; p++) {
 					if (*p == TEXT('=')) {
 						break;
 					}
-					*s = *p;
+					if (s - tmp < BUF_SIZE - 1) {
+						*(s++) = *p;
+					}
 				}
 				*s = TEXT('\0');
 				if (*p == TEXT('=')) {

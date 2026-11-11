@@ -173,12 +173,25 @@ static ONLINE_ITEM *item_copy(const ONLINE_ITEM *src)
 		return NULL;
 	}
 	CopyMemory(item, src, sizeof(ONLINE_ITEM));
+	// the strings of the copy are its own (NULL until they are copied, so that the item can be freed)
+	item->memo = NULL;
+	for (i = 0; i < item->tag_count; i++) {
+		item->tag_labels[i] = NULL;
+	}
 	item->name = alloc_copy((src->name != NULL) ? src->name : TEXT(""));
 	item->author = alloc_copy((src->author != NULL) ? src->author : TEXT(""));
-	item->memo = (src->memo != NULL) ? alloc_copy(src->memo) : NULL;
 	item->time = alloc_copy((src->time != NULL) ? src->time : TEXT(""));
+	if (item->name == NULL || item->author == NULL || item->time == NULL ||
+		(src->memo != NULL && (item->memo = alloc_copy(src->memo)) == NULL)) {
+		online_item_free(item);
+		return NULL;
+	}
 	for (i = 0; i < item->tag_count; i++) {
 		item->tag_labels[i] = alloc_copy((src->tag_labels[i] != NULL) ? src->tag_labels[i] : src->tags[i]);
+		if (item->tag_labels[i] == NULL) {
+			online_item_free(item);
+			return NULL;
+		}
 	}
 	return item;
 }

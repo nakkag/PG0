@@ -46,6 +46,7 @@ BOOL SetVariable(EXECINFO *ei, TCHAR *name, VALUE *v);
 int ExecSentense(EXECINFO *ei, TOKEN *cu_tk, VALUEINFO **retvi, VALUEINFO **retstack);
 SCRIPT_EXPORT VALUEINFO *ExecFunction(EXECINFO *ei, TCHAR *name, VALUEINFO *param);
 int ExecScript(SCRIPTINFO *sci, VALUEINFO *arg_vi, VALUEINFO **ret_vi);
+int NextExecSeq(void);
 
 //解析
 TOKEN *ParseVariable(EXECINFO *ei, TCHAR *buf);

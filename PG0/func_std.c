@@ -83,6 +83,9 @@ static VALUEINFO *StringToValueList(TCHAR *str)
 			return Top.next;
 		}
 		To->v->u.sValue = mem_alloc(sizeof(TCHAR) * 2);
+		if (To->v->u.sValue == NULL) {
+			return Top.next;
+		}
 		*(To->v->u.sValue) = *str;
 		*(To->v->u.sValue + 1) = TEXT('\0');
 		To->v->type = TYPE_STRING;
@@ -169,6 +172,9 @@ int SFUNC _lib_func_string(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR
 	} else {
 		ret->v->u.sValue = VariableToString(param);
 	}
+	if (ret->v->u.sValue == NULL) {
+		return -1;
+	}
 	ret->v->type = TYPE_STRING;
 	return 0;
 }
@@ -203,6 +209,9 @@ int SFUNC _lib_func_number(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR
 	switch (param->v->type) {
 	case TYPE_ARRAY:
 		buf = ValueListToString(param->v->u.array);
+		if (buf == NULL) {
+			return -1;
+		}
 		StringToNumber(buf, ret);
 		mem_free(&buf);
 		break;
@@ -234,6 +243,9 @@ int SFUNC _lib_func_int(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *E
 	switch (param->v->type) {
 	case TYPE_ARRAY:
 		buf = ValueListToString(param->v->u.array);
+		if (buf == NULL) {
+			return -1;
+		}
 		ret->v->u.iValue = _ttoi(buf);
 		mem_free(&buf);
 		break;
@@ -273,6 +285,9 @@ int SFUNC _lib_func_code(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *
 		switch (param->v->type) {
 		case TYPE_ARRAY:
 			buf = ValueListToString(param->v->u.array);
+			if (buf == NULL) {
+				return -1;
+			}
 			index = _ttoi(buf);
 			mem_free(&buf);
 			break;
@@ -287,6 +302,9 @@ int SFUNC _lib_func_code(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *
 	switch (vi->v->type) {
 	case TYPE_ARRAY:
 		buf = ValueListToString(vi->v->u.array);
+		if (buf == NULL) {
+			return -1;
+		}
 		ret->v->u.iValue = (int)*indexToChar(buf, index);
 		mem_free(&buf);
 		break;
@@ -317,6 +335,9 @@ int SFUNC _lib_func_char(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *
 	switch (param->v->type) {
 	case TYPE_ARRAY:
 		buf = ValueListToString(param->v->u.array);
+		if (buf == NULL) {
+			return -1;
+		}
 		code = _ttoi(buf);
 		mem_free(&buf);
 		break;
@@ -328,6 +349,9 @@ int SFUNC _lib_func_char(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *
 		break;
 	}
 	ret->v->u.sValue = mem_alloc(sizeof(TCHAR) * 2);
+	if (ret->v->u.sValue == NULL) {
+		return -1;
+	}
 	*(ret->v->u.sValue) = (TCHAR)code;
 	*(ret->v->u.sValue + 1) = TEXT('\0');
 	ret->v->type = TYPE_STRING;
@@ -357,6 +381,9 @@ int SFUNC _lib_func_getkey(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR
 		switch (param->v->type) {
 		case TYPE_ARRAY:
 			buf = ValueListToString(param->v->u.array);
+			if (buf == NULL) {
+				return -1;
+			}
 			index = _ttoi(buf);
 			mem_free(&buf);
 			break;
@@ -402,6 +429,9 @@ int SFUNC _lib_func_setkey(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR
 	switch (param->v->type) {
 	case TYPE_ARRAY:
 		buf = ValueListToString(param->v->u.array);
+		if (buf == NULL) {
+			return -1;
+		}
 		index = _ttoi(buf);
 		mem_free(&buf);
 		break;

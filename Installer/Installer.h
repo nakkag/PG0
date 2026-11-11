@@ -30,6 +30,8 @@
 #define UNINSTALL_EXE					TEXT("uninstall.exe")
 // list of the installed files
 #define UNINSTALL_LOG					TEXT("uninstall.dat")
+// prefix of the temporary folder the uninstaller runs from
+#define TEMP_DIR_PREFIX					TEXT("pg0_uninst_")
 // file list left by the previous installer (EXEpress)
 #define OLD_INSTALL_LOG					TEXT("install.DAT")
 

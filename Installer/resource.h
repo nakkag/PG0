@@ -55,5 +55,6 @@
 #define IDS_ERR_RUN						2032
 #define IDS_RUNNING						2033
 #define IDS_FILE_LOCKED					2034
+#define IDS_ERR_PATH_LONG				2035
 
 /* End of source */

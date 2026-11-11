@@ -22,6 +22,7 @@
 #define VALUE_EXT				TEXT(".dat")
 #define COMMON_ID				TEXT("common")
 #define NAME_ID					TEXT("name_")
+#define LIB_ERR_DEPTH			TEXT("Array nesting too deep")
 
 /* Struct */
 typedef struct _RECORD {
@@ -34,10 +35,22 @@ typedef struct _RECORD {
 #define MAX_DIGITS				9
 #define SHARE_RETRY				20
 #define SHARE_WAIT				25
+// room the path of a store must leave for the identifier of the script
+#define VALUE_ID_MIN			16
+
+#define HEADLESS_ENV			TEXT("PG0_SCREEN_HEADLESS")
+#define CLIPBOARD_TITLE			TEXT("PG0")
+// "This program wants to read the text on the clipboard.\nAllow it?"
+#define CLIPBOARD_ASK_JP		L"\u3053\u306e\u30d7\u30ed\u30b0\u30e9\u30e0\u304c\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u306e\u30c6\u30ad\u30b9\u30c8\u3092\u8aad\u307f\u53d6\u308d\u3046\u3068\u3057\u3066\u3044\u307e\u3059\u3002\n\u8a31\u53ef\u3057\u307e\u3059\u304b\uff1f"
+#define CLIPBOARD_ASK_EN		TEXT("This program wants to read the text on the clipboard.\nAllow it?")
 
 /* Global Variables */
 // the store could not be read because another instance holds it (saving must not overwrite it)
 static BOOL store_busy = FALSE;
+#ifndef PG0_STATIC_LIB
+// the user's answer about reading the clipboard in this run (0: not asked, 1: allowed, -1: refused)
+static int clipboard_answer = 0;
+#endif
 
 /* Local Function Prototypes */
 
@@ -51,6 +64,14 @@ BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID reserved)
 		DisableThreadLibraryCalls(hinst);
 	}
 	return TRUE;
+}
+
+/*
+ * _lib_unload - called by PG0 when the script ends: the next run asks about the clipboard again
+ */
+void SFUNC _lib_unload(void)
+{
+	clipboard_answer = 0;
 }
 #endif
 
@@ -147,14 +168,20 @@ static void get_io_id(EXECINFO *ei, TCHAR *id, int size)
 static BOOL get_store_path(EXECINFO *ei, TCHAR *path)
 {
 	TCHAR id[MAX_PATH];
+	int size;
 
 	if (!lib_get_app_data_dir(path, MAX_PATH + 1)) {
+		return FALSE;
+	}
+	// what is left of MAX_PATH for the identifier, after "\values\" and the extension
+	size = MAX_PATH - lstrlen(path) - lstrlen(VALUE_DIR) - lstrlen(VALUE_EXT) - 3;
+	if (size < VALUE_ID_MIN) {
 		return FALSE;
 	}
 	lstrcat(path, TEXT("\\"));
 	lstrcat(path, VALUE_DIR);
 	CreateDirectory(path, NULL);
-	get_io_id(ei, id, MAX_PATH - lstrlen(path) - lstrlen(VALUE_EXT) - 2);
+	get_io_id(ei, id, size);
 	lstrcat(path, TEXT("\\"));
 	lstrcat(path, id);
 	lstrcat(path, VALUE_EXT);
@@ -253,11 +280,11 @@ static void unescape(TCHAR *str)
 }
 
 /*
- * serialize - value to text
+ * serialize - value to text (FALSE: the arrays are nested deeper than MAX_DEPTH)
  *   i<int>;  f<float>;  s<len>:<chars>  a<count>:<elements>
  *   an element is an optional n<len>:<name> followed by a value
  */
-static void serialize(VALUEINFO *vi, TCHAR **buf, int *len, int *size);
+static BOOL serialize(VALUEINFO *vi, TCHAR **buf, int *len, int *size, const int depth);
 
 static void append_text(TCHAR **buf, int *len, int *size, const TCHAR *str)
 {
@@ -269,7 +296,7 @@ static void append_text(TCHAR **buf, int *len, int *size, const TCHAR *str)
 	*len += l;
 }
 
-static void serialize_list(VALUEINFO *list, TCHAR **buf, int *len, int *size)
+static BOOL serialize_list(VALUEINFO *list, TCHAR **buf, int *len, int *size, const int depth)
 {
 	VALUEINFO *vi;
 	TCHAR tmp[64];
@@ -287,22 +314,27 @@ static void serialize_list(VALUEINFO *list, TCHAR **buf, int *len, int *size)
 			append_text(buf, len, size, tmp);
 			append_text(buf, len, size, name);
 		}
-		serialize(vi, buf, len, size);
+		if (!serialize(vi, buf, len, size, depth + 1)) {
+			return FALSE;
+		}
 	}
+	return TRUE;
 }
 
-static void serialize(VALUEINFO *vi, TCHAR **buf, int *len, int *size)
+static BOOL serialize(VALUEINFO *vi, TCHAR **buf, int *len, int *size, const int depth)
 {
 	TCHAR tmp[FLOAT_LENGTH + 4];
 
+	if (depth > MAX_DEPTH) {
+		return FALSE;
+	}
 	if (vi == NULL || vi->v == NULL) {
 		append_text(buf, len, size, TEXT("i0;"));
-		return;
+		return TRUE;
 	}
 	switch (vi->v->type) {
 	case TYPE_ARRAY:
-		serialize_list(vi->v->u.array, buf, len, size);
-		break;
+		return serialize_list(vi->v->u.array, buf, len, size, depth);
 	case TYPE_STRING:
 		wsprintf(tmp, TEXT("s%d:"), lstrlen(vi->v->u.sValue));
 		append_text(buf, len, size, tmp);
@@ -317,6 +349,7 @@ static void serialize(VALUEINFO *vi, TCHAR **buf, int *len, int *size)
 		append_text(buf, len, size, tmp);
 		break;
 	}
+	return TRUE;
 }
 
 /*
@@ -652,8 +685,12 @@ int SFUNC _lib_func_savevalue(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TC
 		lstrcpy(ErrStr, TEXT("Storage error"));
 		return -1;
 	}
+	if (!serialize(param->next, &value, &len, &size, 0)) {
+		mem_free(&value);
+		lstrcpy(ErrStr, LIB_ERR_DEPTH);
+		return -1;
+	}
 	key = lib_to_display_string(param);
-	serialize(param->next, &value, &len, &size);
 	if (key == NULL || value == NULL) {
 		mem_free(&key);
 		mem_free(&value);
@@ -771,8 +808,30 @@ int SFUNC _lib_func_removevalue(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, 
 	return 0;
 }
 
+#ifndef PG0_STATIC_LIB
 /*
- * _lib_func_get_clipboard - text of the clipboard
+ * clipboard_allowed - the user lets the script read the clipboard: asked once in a run,
+ *                     refused without asking when nobody is there to answer (PG0_SCREEN_HEADLESS)
+ */
+static BOOL clipboard_allowed(void)
+{
+	const TCHAR *text;
+
+	if (clipboard_answer == 0) {
+		if (GetEnvironmentVariable(HEADLESS_ENV, NULL, 0) > 0) {
+			clipboard_answer = -1;
+		} else {
+			text = (PRIMARYLANGID(LANGIDFROMLCID(GetThreadLocale())) == LANG_JAPANESE) ? CLIPBOARD_ASK_JP : CLIPBOARD_ASK_EN;
+			clipboard_answer = (MessageBox(GetActiveWindow(), text, CLIPBOARD_TITLE,
+				MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING | MB_TASKMODAL | MB_SETFOREGROUND) == IDYES) ? 1 : -1;
+		}
+	}
+	return (clipboard_answer > 0);
+}
+#endif
+
+/*
+ * _lib_func_get_clipboard - text of the clipboard ("" when the user does not allow reading it)
  */
 int SFUNC _lib_func_get_clipboard(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *ErrStr)
 {
@@ -780,6 +839,11 @@ int SFUNC _lib_func_get_clipboard(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret
 	TCHAR *p;
 
 	lib_set_string(ret, TEXT(""));
+#ifndef PG0_STATIC_LIB
+	if (!clipboard_allowed()) {
+		return 0;
+	}
+#endif
 	if (!OpenClipboard(NULL)) {
 		return 0;
 	}

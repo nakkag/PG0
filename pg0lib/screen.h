@@ -29,6 +29,8 @@
 #define SC_PI					3.14159265358979323846
 #define SC_VK_INJECTED			0xFFFFFFFF		/* key pressed by _lib_screen_key(), not by the keyboard */
 #define SC_HEADLESS_ENV			TEXT("PG0_SCREEN_HEADLESS")
+/* notes of one playMusic()/bgm(); the rest is not played */
+#define SC_SOUND_NOTES_MAX		10000
 
 /* actions of _lib_screen_touch() */
 #define SC_TOUCH_MOVE			0

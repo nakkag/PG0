@@ -1445,7 +1445,7 @@ static SC_NOTE *build_notes(VALUEINFO *list, int *count)
 	double start = 0, base_volume = 1.0;
 	int cnt = 0, n = 0;
 
-	for (vi = list->v->u.array; vi != NULL; vi = vi->next) {
+	for (vi = list->v->u.array; vi != NULL && cnt < SC_SOUND_NOTES_MAX; vi = vi->next) {
 		cnt++;
 	}
 	notes = HeapAlloc(GetProcessHeap(), 0, sizeof(SC_NOTE) * (cnt + 1));
@@ -1453,7 +1453,7 @@ static SC_NOTE *build_notes(VALUEINFO *list, int *count)
 		*count = 0;
 		return NULL;
 	}
-	for (vi = list->v->u.array; vi != NULL; vi = vi->next) {
+	for (vi = list->v->u.array; vi != NULL && n < cnt; vi = vi->next) {
 		if (vi->v->type != TYPE_ARRAY) {
 			continue;
 		}

@@ -40,6 +40,8 @@
 #define LABEL_SIZE						64
 #define RES_BUF_SIZE					1024
 #define RES_BUF_COUNT					8
+// the latest time of a version (milliseconds since 1970) that is taken from the server
+#define TIME_MAX						1e15
 
 #define WM_HTTP_RESULT					(WM_APP + 60)
 
@@ -152,7 +154,7 @@ typedef struct _OPEN_DATA {
 	RECT search_frame;
 	int list_id;
 	int script_id;
-	int script_index;
+	double script_time;
 	int skip;
 	BOOL more;
 	BOOL closing;
@@ -301,7 +303,7 @@ static TCHAR *js_lower(const TCHAR *str)
 	int len = lstrlen(str);
 
 	if (!checked) {
-		HMODULE hIcu = LoadLibrary(TEXT("icu.dll"));
+		HMODULE hIcu = LoadLibraryEx(TEXT("icu.dll"), NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
 		if (hIcu != NULL) {
 			u_strToLower = (ICU_STRTOLOWER)GetProcAddress(hIcu, "u_strToLower");
 		}
@@ -489,6 +491,29 @@ static BOOL is_new_sort(void)
 }
 
 /*
+ * valid_cid - a cid is made of 0-9, A-Z, a-z and '-' (as in #import("cid:...")) and fits in ONLINE_CID_SIZE
+ */
+static BOOL valid_cid(const TCHAR *cid)
+{
+	const TCHAR *p;
+
+	if (cid == NULL) {
+		return FALSE;
+	}
+	for (p = cid; (*p >= TEXT('0') && *p <= TEXT('9')) || (*p >= TEXT('A') && *p <= TEXT('Z')) ||
+		(*p >= TEXT('a') && *p <= TEXT('z')) || *p == TEXT('-'); p++);
+	return (*p == TEXT('\0') && p != cid && p - cid < ONLINE_CID_SIZE);
+}
+
+/*
+ * valid_time - a time in milliseconds since 1970 is a number from 0 to TIME_MAX (not NaN or infinity)
+ */
+static BOOL valid_time(const double ms)
+{
+	return (ms >= 0 && ms <= TIME_MAX);
+}
+
+/*
  * make_url - URL on the server (free it with mem_free)
  */
 static TCHAR *make_url(const TCHAR *path)
@@ -516,6 +541,7 @@ static TCHAR *item_url(const TCHAR *cid, const TCHAR *path)
 }
 
 static INT_PTR CALLBACK input_proc(HWND hDlg, UINT msg, WPARAM wParam, LPARAM lParam);
+static INT_PTR dialog_box(const HWND hParent, const DWORD style, const DLGPROC proc, const LPARAM param);
 
 /*
  * ask_password - ask for the edit password of a private script (the one remembered from saving is offered); FALSE when none is given
@@ -820,22 +846,31 @@ static INT_PTR white_ctlcolor(const UINT msg, const WPARAM wParam)
 }
 
 /*
- * make_item - list item of a script in the response
+ * make_item - list item of a script in the response (FALSE when its cid or its time cannot be used;
+ *             the versions in a history are those of one script, so they need no cid)
  */
-static void make_item(const JSON *js, const BOOL history, const BOOL first, ONLINE_ITEM *item, TCHAR *time)
+static BOOL make_item(const JSON *js, const BOOL history, const BOOL first, ONLINE_ITEM *item, TCHAR *time)
 {
 	const TCHAR *str;
 	JSON *tags, *tag;
 
 	ZeroMemory(item, sizeof(ONLINE_ITEM));
 	if ((str = json_get_string(js, TEXT("cid"))) != NULL) {
+		if (!valid_cid(str)) {
+			return FALSE;
+		}
 		lstrcpyn(item->cid, str, ONLINE_CID_SIZE);
+	} else if (!history) {
+		return FALSE;
 	}
 	str = json_get_string(js, TEXT("name"));
 	item->name = (TCHAR *)((str != NULL) ? str : TEXT(""));
 	str = json_get_string(js, TEXT("author"));
 	item->author = (TCHAR *)((str != NULL) ? str : TEXT(""));
 	item->update_time = json_get_number(js, TEXT("updateTime"), 0);
+	if (!valid_time(item->update_time)) {
+		return FALSE;
+	}
 	format_time(item->update_time, time);
 	item->time = time;
 	item->private_mode = json_is_true(json_get(js, TEXT("private")));
@@ -844,7 +879,7 @@ static void make_item(const JSON *js, const BOOL history, const BOOL first, ONLI
 		item->memo = (TCHAR *)str;
 		item->current = first;
 		item->menu = TRUE;
-		return;
+		return TRUE;
 	}
 	item->menu = TRUE;
 	tags = json_get(js, TEXT("tags"));
@@ -860,6 +895,7 @@ static void make_item(const JSON *js, const BOOL history, const BOOL first, ONLI
 			item->tag_count++;
 		}
 	}
+	return TRUE;
 }
 
 /*
@@ -1006,7 +1042,9 @@ static void open_list_result(const HWND hDlg, OPEN_DATA *od, const HTTP_RESULT *
 		if (item->type != JSON_OBJECT) {
 			continue;
 		}
-		make_item(item, od->history, (SendMessage(od->hList, OLM_GETCOUNT, 0, 0) == 0), &oi, time);
+		if (make_item(item, od->history, (SendMessage(od->hList, OLM_GETCOUNT, 0, 0) == 0), &oi, time) == FALSE) {
+			continue;
+		}
 		// the first version has nothing to compare with, so its menu would be empty unless it is also the current one
 		if (od->history && !od->more && i == shown - 1 && !oi.current) {
 			oi.menu = FALSE;
@@ -1021,26 +1059,33 @@ static void open_list_result(const HWND hDlg, OPEN_DATA *od, const HTTP_RESULT *
 }
 
 /*
- * open_request_script - read a script (or a version of it) chosen in the list
+ * item_path - path of a script (time < 0), or of its version saved at the time
  */
-static void open_request_script(const HWND hDlg, OPEN_DATA *od, const int index)
+static BOOL item_path(const TCHAR *cid, const double time, TCHAR *path)
 {
-	ONLINE_ITEM *item = (ONLINE_ITEM *)SendMessage(od->hList, OLM_GETITEM, index, 0);
+	if (!valid_cid(cid)) {
+		return FALSE;
+	}
+	if (time < 0) {
+		wsprintf(path, TEXT("/api/script/item/%s"), cid);
+		return TRUE;
+	}
+	if (!valid_time(time)) {
+		return FALSE;
+	}
+	return (_sntprintf_s(path, BUF_SIZE, _TRUNCATE, TEXT("/api/script/item/%s/%.0f"), cid, time) > 0);
+}
+
+/*
+ * open_request_code - read the script od->cid (in the history, its version saved at od->script_time)
+ */
+static void open_request_code(const HWND hDlg, OPEN_DATA *od)
+{
 	TCHAR path[BUF_SIZE];
 	TCHAR *url;
 
-	// one script at a time
-	if (item == NULL || od->script_id != 0) {
-		return;
-	}
-	od->script_index = index;
-	if (od->history) {
-		_stprintf_s(path, BUF_SIZE, TEXT("/api/script/item/%s/%.0f"), od->cid, item->update_time);
-	} else {
-		wsprintf(path, TEXT("/api/script/item/%s"), item->cid);
-		lstrcpyn(od->cid, item->cid, ONLINE_CID_SIZE);
-	}
-	if ((url = item_url(od->cid, path)) == NULL) {
+	if (item_path(od->cid, (od->history) ? od->script_time : -1, path) == FALSE ||
+		(url = item_url(od->cid, path)) == NULL) {
 		return;
 	}
 	od->script_id = next_request_id();
@@ -1049,6 +1094,25 @@ static void open_request_script(const HWND hDlg, OPEN_DATA *od, const int index)
 		message(hDlg, res(IDS_STRING_ONLINE_ERROR_CONNECTION), MB_ICONEXCLAMATION);
 	}
 	mem_free(&url);
+}
+
+/*
+ * open_request_script - read a script (or a version of it) chosen in the list
+ */
+static void open_request_script(const HWND hDlg, OPEN_DATA *od, const int index)
+{
+	ONLINE_ITEM *item = (ONLINE_ITEM *)SendMessage(od->hList, OLM_GETITEM, index, 0);
+
+	// one script at a time
+	if (item == NULL || od->script_id != 0) {
+		return;
+	}
+	if (od->history) {
+		od->script_time = item->update_time;
+	} else {
+		lstrcpyn(od->cid, item->cid, ONLINE_CID_SIZE);
+	}
+	open_request_code(hDlg, od);
 }
 
 /*
@@ -1070,8 +1134,10 @@ static void open_script_result(const HWND hDlg, OPEN_DATA *od, const HTTP_RESULT
 		if (*unlock_cid != TEXT('\0') && lstrcmp(unlock_cid, od->cid) == 0) {
 			message(hDlg, res(IDS_STRING_ONLINE_ERROR_UNAUTHORIZED), MB_ICONEXCLAMATION);
 		}
-		if (ask_password(hDlg, od->cid) == TRUE) {
-			open_request_script(hDlg, od, od->script_index);
+		// (the list can change while the password is asked for, so the script is read again by
+		// its cid and time, not by its place in the list)
+		if (ask_password(hDlg, od->cid) == TRUE && od->script_id == 0) {
+			open_request_code(hDlg, od);
 		}
 		break;
 	case 404:
@@ -1268,8 +1334,7 @@ static BOOL diff_request_code(const HWND hDlg, DIFF_DATA *dd, const double time,
 	TCHAR *url;
 	BOOL ret;
 
-	_stprintf_s(path, BUF_SIZE, TEXT("/api/script/item/%s/%.0f"), dd->cid, time);
-	if ((url = item_url(dd->cid, path)) == NULL) {
+	if (item_path(dd->cid, time, path) == FALSE || (url = item_url(dd->cid, path)) == NULL) {
 		return FALSE;
 	}
 	*id = next_request_id();
@@ -1339,6 +1404,11 @@ static void diff_previous_result(const HWND hDlg, DIFF_DATA *dd, const HTTP_RESU
 	}
 	if (js->child != NULL && js->child->type == JSON_OBJECT) {
 		dd->prev_time = json_get_number(js->child, TEXT("updateTime"), 0);
+		if (!valid_time(dd->prev_time)) {
+			json_free(js);
+			diff_fail(hDlg, dd, NULL);
+			return;
+		}
 		dd->has_prev = TRUE;
 	}
 	json_free(js);
@@ -2183,7 +2253,7 @@ static void save_result(const HWND hDlg, SAVE_DATA *sd, const HTTP_RESULT *resul
 			// the new cid comes in the response; without it the save is not usable
 			*sd->content.cid = TEXT('\0');
 			if ((js = json_parse(result->body)) != NULL) {
-				if ((str = json_get_string(js, TEXT("cid"))) != NULL) {
+				if ((str = json_get_string(js, TEXT("cid"))) != NULL && valid_cid(str)) {
 					lstrcpyn(sd->content.cid, str, ONLINE_CID_SIZE);
 				}
 				json_free(js);
@@ -2386,6 +2456,7 @@ void online_put_ini(const TCHAR *ini_path)
 void online_clear(void)
 {
 	ZeroMemory(&current, sizeof(CONTENT));
+	SetEnvironmentVariable(ONLINE_PASSWORD_ENV, NULL);
 }
 
 /*

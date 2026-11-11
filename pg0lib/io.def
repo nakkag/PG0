@@ -1,4 +1,5 @@
 EXPORTS
+	_lib_unload
 	_lib_func_println
 	_lib_func_wait
 	_lib_func_savevalue

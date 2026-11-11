@@ -40,11 +40,11 @@ The libraries can be used with the same import statements as the web version.
 	#import("lib/net.pg0")
 #import searches in the following order.
 	1) Relative path from the directory of the script file
-	2) Relative path from the current directory
-	3) Relative path from the directory of pg0.exe
+	2) Relative path from the directory of pg0.exe
+	3) Relative path from the current directory
 	4) Load as a library (DLL)
-	   Libraries are searched in the directory of the importing script, the current directory,
-	   and the directory of pg0.exe, in that order.
+	   Libraries are searched in the lib folder of the directory of pg0.exe, then the directory of pg0.exe.
+	   A DLL in any other place is not loaded. (Specify the file name only)
 Both "/" and "\" can be used as path separators.
 If the extension is .dll, the file is loaded as a library without searching for a script.
 
@@ -487,6 +487,8 @@ playMusic(notes, option)
 				start: start position, if several sounds are played at the same time, set the start position to 0 and another sound.
 					Ex) playMusic({{"C4", 800}, {"start": 0}, {"E4", 800}, {"start": 0}, {"G4", 800}})
 				volume: Volumes after this.
+
+				Only the first 10000 notes are played.
 		option - Specify options as an associative array.
 					{"repeat": repetition flag(number)}
 	* Return Value
@@ -782,6 +784,7 @@ saveValue(key, value)
 		Saves values.
 		The value to be saved can be a number, a string or an array.
 		The value is saved in %LOCALAPPDATA%\pg0\values.
+		A value with arrays nested more than 64 levels deep is an error.
 			New file - Common area.
 			File - Saved separately for each file name.
 	* Parameters
@@ -809,6 +812,8 @@ removeValue(key)
 get_clipboard()
 	* Description
 		Get text from the clipboard.
+		In pg0.exe and pg0cmd.exe the first call in a run asks whether the program may read the clipboard.
+		When it is refused, and with --headless of pg0cmd.exe, an empty string is returned. A built program does not ask.
 	* Parameters
 		None
 	* Return Value

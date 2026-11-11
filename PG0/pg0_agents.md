@@ -199,6 +199,7 @@ PG0 は PG0.5 の一部だけを使う。型は整数だけ、文は代入と `i
 
 - `#import("lib/io.pg0")`: `println(v)`、`wait(ms)`、`saveValue(key, value)`、`loadValue(key)`、
   `removeValue(key)`、`get_clipboard()`、`set_clipboard(text)`
+  (`get_clipboard()` は最初の 1 回に確認のダイアログを出す。`--headless` では出さずに `""` を返す)
 - `#import("lib/math.pg0")`: `abs`、`sign`、`floor`、`ceil`、`round`、`sqrt`、`pow(base, exp)`、`exp`、`log`、
   `sin`、`cos`、`tan`、`atan`、`atan2(y, x)`、`hypot(x, y)`、`max(a, b, ...)`、`min(a, b, ...)`、
   `random()` (0 以上 1 未満。`random(seed)` で再現できる乱数列にする)

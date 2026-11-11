@@ -39,6 +39,7 @@ typedef enum {
 	ERR_FUNCTION,
 	ERR_FUNCTION_EXEC,
 	ERR_IMPORT_CIRCULAR,
+	ERR_NEST,
 } ERROR_CODE;
 
 // 戻り値タイプ
@@ -203,6 +204,8 @@ typedef struct _VALUE {
 	VALUE_TYPE type;
 	// 本体
 	struct _VALUEINFO *vi;
+	// 本体以外からの参照の数 (参照が残っている間は本体が解放されても値を残す)
+	int ref;
 } VALUE;
 
 // 値情報
@@ -316,6 +319,8 @@ typedef struct _SCRIPTINFO {
 	BOOL importing;
 	// a preprocessor line failed (a script of #import lines only has no tokens either way)
 	BOOL prep_error;
+	// the scripts are only parsed (an imported script is not run while it is read)
+	BOOL no_exec;
 } SCRIPTINFO;
 
 #endif

@@ -17,6 +17,7 @@
 #include <tchar.h>
 #include <math.h>
 #include <float.h>
+#include <limits.h>
 #include <winhttp.h>
 
 #include "lib_common.h"
@@ -44,9 +45,20 @@
 #define NET_TIMEOUT				10000
 // at the end of the script the thread of the connection is waited for this long at most
 #define NET_END_WAIT			2000
-// a message of the server larger than this is dropped
-#define NET_RECEIVE_MAX			(4 * 1024 * 1024)
+// a message of the server larger than this is dropped; a server that allows larger values
+// than NET_DEFAULT_BYTES raises it (see receive_max), up to NET_RECEIVE_LIMIT
+#define NET_RECEIVE_MAX			(256 * 1024)
+#define NET_RECEIVE_LIMIT		(4 * 1024 * 1024)
 #define NET_RECEIVE_BLOCK		4096
+// a value passed on by the server can be this many times the bytes it was sent with
+// (the server writes the numbers out: "1e20" comes as 21 digits)
+#define NET_RECEIVE_GROW		8
+// elements of the arrays in one received value, all levels together; the rest is left out
+#define NET_VALUES_MAX			10000
+// rooms in the list of netRooms(); the rest is left out
+#define NET_ROOMS_MAX			1000
+// players of a room; the rest is ignored
+#define NET_PLAYERS_MAX			256
 // the same notice at most once a second
 #define NET_NOTICE_INTERVAL		1000
 // limits until the server tells its own
@@ -96,6 +108,8 @@ typedef struct _NET_CONN {
 	int player_size;
 	int limit_bytes;
 	int limit_rate;
+	// the largest message of the server that is read (used by the thread only)
+	DWORD receive_max;
 	NET_VALUE *queue;
 	NET_VALUE *queue_last;
 	int queue_count;
@@ -243,6 +257,11 @@ static void text_add_n(NET_TEXT *t, const TCHAR *str, const int len)
 	int size;
 
 	if (t->error || len <= 0) {
+		return;
+	}
+	if (len > INT_MAX / 2 - 1 - t->len) {
+		// the size would not fit in an int
+		t->error = TRUE;
 		return;
 	}
 	if (t->len + len + 1 > t->size) {
@@ -414,8 +433,9 @@ static char *to_utf8(const TCHAR *str)
 /*
  * set_value - a value as the interpreter keeps it, rebuilt from whatever arrived
  *             (net.js: _netValue): anything else becomes 0, and nesting is bounded
+ *             (left: the array elements the value may still take, the rest is left out)
  */
-static void set_value(VALUEINFO *vi, const JSON *j, const int depth)
+static void set_value(VALUEINFO *vi, const JSON *j, const int depth, int *left)
 {
 	const JSON *m, *e;
 	VALUEINFO *top = NULL, *last = NULL, *ev;
@@ -445,13 +465,14 @@ static void set_value(VALUEINFO *vi, const JSON *j, const int depth)
 
 	case TYPE_ARRAY:
 		m = json_get(j, TEXT("array"));
-		for (e = (m != NULL && m->type == JSON_ARRAY) ? m->child : NULL; e != NULL; e = e->next) {
+		for (e = (m != NULL && m->type == JSON_ARRAY) ? m->child : NULL; e != NULL && *left > 0; e = e->next) {
 			if ((ev = AllocValue()) == NULL) {
 				break;
 			}
+			(*left)--;
 			if (e->type == JSON_OBJECT) {
 				lib_set_name(ev, json_get_string(e, TEXT("name")));
-				set_value(ev, json_get(e, TEXT("v")), depth + 1);
+				set_value(ev, json_get(e, TEXT("v")), depth + 1, left);
 			}
 			lib_list_append(&top, &last, ev);
 		}
@@ -595,7 +616,7 @@ static BOOL net_closed(NET_CONN *c)
 }
 
 /*
- * add_player - a player entered (the numbers are kept in order)
+ * add_player - a player entered (the numbers are kept in order, NET_PLAYERS_MAX at most)
  */
 static void add_player(NET_CONN *c, const int id)
 {
@@ -606,6 +627,9 @@ static void add_player(NET_CONN *c, const int id)
 		if (c->players[i] == id) {
 			return;
 		}
+	}
+	if (c->player_count >= NET_PLAYERS_MAX) {
+		return;
 	}
 	if (c->player_count >= c->player_size) {
 		np = (c->players == NULL) ? mem_alloc(sizeof(int) * (c->player_size + 8)) :
@@ -646,7 +670,7 @@ static NET_VALUE *remove_last(NET_CONN *c, const int from)
 }
 
 /*
- * on_joined - in the room
+ * on_joined - in the room (the answer to the join of this connection, once)
  */
 static void on_joined(NET_CONN *c, const JSON *js)
 {
@@ -655,6 +679,10 @@ static void on_joined(NET_CONN *c, const JSON *js)
 	int i;
 
 	EnterCriticalSection(&c->cs);
+	if (c->join == NULL || *c->result != TEXT('\0')) {
+		LeaveCriticalSection(&c->cs);
+		return;
+	}
 	c->id = to_int32(json_get_number(js, TEXT("id"), 0));
 	mem_free(&c->room);
 	room = json_get_string(js, TEXT("room"));
@@ -673,6 +701,12 @@ static void on_joined(NET_CONN *c, const JSON *js)
 	if (json_is_true(m)) {
 		c->limit_bytes = to_int32(json_get_number(m, TEXT("bytes"), 0));
 		c->limit_rate = to_int32(json_get_number(m, TEXT("rate"), 0));
+		// room for the largest value the server passes on
+		if (c->limit_bytes > (NET_RECEIVE_LIMIT - 1024) / NET_RECEIVE_GROW) {
+			c->receive_max = NET_RECEIVE_LIMIT;
+		} else if (c->limit_bytes * NET_RECEIVE_GROW + 1024 > NET_RECEIVE_MAX) {
+			c->receive_max = c->limit_bytes * NET_RECEIVE_GROW + 1024;
+		}
 	}
 	lstrcpy(c->result, TEXT("joined"));
 	LeaveCriticalSection(&c->cs);
@@ -699,12 +733,24 @@ static void on_exit(NET_CONN *c, const int id)
 }
 
 /*
- * on_message - a value from a player: the last one of the player, and in the queue
+ * on_message - a value from a player of the room: the last one of the player, and in the queue
  */
 static void on_message(NET_CONN *c, const JSON *js)
 {
 	NET_VALUE *nv, *lv, *old, *drop = NULL;
+	int from, i;
+	int left = NET_VALUES_MAX;
+	BOOL known;
 
+	// the server passes on the values of the players in the room only
+	from = to_int32(json_get_number(js, TEXT("from"), 0));
+	EnterCriticalSection(&c->cs);
+	for (i = 0; i < c->player_count && c->players[i] != from; i++);
+	known = (i < c->player_count);
+	LeaveCriticalSection(&c->cs);
+	if (!known) {
+		return;
+	}
 	nv = mem_calloc(sizeof(NET_VALUE));
 	lv = mem_calloc(sizeof(NET_VALUE));
 	if (nv == NULL || lv == NULL || (nv->v = AllocValue()) == NULL || (lv->v = AllocValue()) == NULL) {
@@ -712,8 +758,8 @@ static void on_message(NET_CONN *c, const JSON *js)
 		free_values(lv);
 		return;
 	}
-	nv->from = lv->from = to_int32(json_get_number(js, TEXT("from"), 0));
-	set_value(nv->v, json_get(js, TEXT("d")), 0);
+	nv->from = lv->from = from;
+	set_value(nv->v, json_get(js, TEXT("d")), 0, &left);
 	copy_value(lv->v, nv->v);
 
 	EnterCriticalSection(&c->cs);
@@ -785,10 +831,11 @@ static void on_rooms(NET_CONN *c, const JSON *js)
 	const JSON *m, *e;
 	VALUEINFO *top = NULL, *last = NULL, *old;
 	BOOL ok;
+	int count = 0;
 
 	m = json_get(js, TEXT("rooms"));
 	ok = (m != NULL && m->type == JSON_ARRAY);
-	for (e = (ok) ? m->child : NULL; e != NULL; e = e->next) {
+	for (e = (ok) ? m->child : NULL; e != NULL && count < NET_ROOMS_MAX; e = e->next) {
 		if (e->type != JSON_OBJECT && e->type != JSON_ARRAY) {
 			continue;
 		}
@@ -796,6 +843,7 @@ static void on_rooms(NET_CONN *c, const JSON *js)
 			ok = FALSE;
 			break;
 		}
+		count++;
 	}
 	if (!ok) {
 		FreeValueList(top);
@@ -859,7 +907,7 @@ static void receive_loop(NET_CONN *c, HINTERNET hWebSocket)
 	}
 	while (!net_closed(c)) {
 		if (size - len < NET_RECEIVE_BLOCK) {
-			if (size >= NET_RECEIVE_MAX) {
+			if (size >= c->receive_max) {
 				// too large: the rest of the message is read and dropped
 				drop = TRUE;
 				len = 0;
@@ -905,6 +953,8 @@ static DWORD WINAPI net_thread(LPVOID arg)
 #endif
 	HINTERNET hSession, hConnect = NULL, hRequest = NULL, hWebSocket = NULL;
 	DWORD status = 0, size = sizeof(DWORD);
+	// the upgrade to a WebSocket is answered by the server itself
+	DWORD redirect = WINHTTP_OPTION_REDIRECT_POLICY_NEVER;
 
 	hSession = WinHttpOpen(NET_USER_AGENT, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
 	if (hSession == NULL) {
@@ -920,6 +970,7 @@ static DWORD WINAPI net_thread(LPVOID arg)
 	}
 	if (hRequest != NULL && net_hold(c, &c->hRequest, hRequest)) {
 		if (WinHttpSetOption(hRequest, WINHTTP_OPTION_UPGRADE_TO_WEB_SOCKET, NULL, 0) &&
+			WinHttpSetOption(hRequest, WINHTTP_OPTION_REDIRECT_POLICY, &redirect, sizeof(DWORD)) &&
 			WinHttpSendRequest(hRequest, c->headers, (DWORD)-1L, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
 			WinHttpReceiveResponse(hRequest, NULL) &&
 			WinHttpQueryHeaders(hRequest, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX,
@@ -984,6 +1035,7 @@ static NET_CONN *net_new(const TCHAR *cid, const TCHAR *room, const int max)
 	c->refs = 1;
 	c->limit_bytes = NET_DEFAULT_BYTES;
 	c->limit_rate = NET_DEFAULT_RATE;
+	c->receive_max = NET_RECEIVE_MAX;
 
 	// the server pg0.exe uses for the online scripts
 	len = GetEnvironmentVariable(ONLINE_SERVER_ENV, server, NET_URL_SIZE);

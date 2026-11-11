@@ -19,8 +19,12 @@
 /* Define */
 
 /* Global Variables */
+// 配列の入れ子が上限を超えた
+static __declspec(thread) BOOL value_nest_error = FALSE;
 
 /* Local Function Prototypes */
+static void FreeValueData(VALUE *v);
+static VALUEINFO *CopyValueListDepth(VALUEINFO *From, int depth);
 
 /*
  * AllocValue - 変数の確保
@@ -53,14 +57,57 @@ void FreeValue(VALUEINFO *vi)
 	mem_free(&(vi->name));
 	mem_free(&(vi->org_name));
 	if (vi->v != NULL && vi->v->vi == vi) {
-		if (vi->v->type == TYPE_ARRAY) {
-			FreeValueList(vi->v->u.array);
-		} else if (vi->v->type == TYPE_STRING) {
-			mem_free(&(vi->v->u.sValue));
+		if (vi->v->ref > 0) {
+			// 参照が残っている値は最後の参照と一緒に解放する
+			vi->v->vi = NULL;
+		} else {
+			FreeValueData(vi->v);
 		}
-		mem_free(&(vi->v));
+	} else if (vi->v != NULL && vi->v->ref > 0) {
+		vi->v->ref--;
+		if (vi->v->ref == 0 && vi->v->vi == NULL) {
+			FreeValueData(vi->v);
+		}
 	}
 	mem_free(&vi);
+}
+
+/*
+ * FreeValueData - 値の解放
+ */
+static void FreeValueData(VALUE *v)
+{
+	if (v->type == TYPE_ARRAY) {
+		FreeValueList(v->u.array);
+	} else if (v->type == TYPE_STRING) {
+		mem_free(&(v->u.sValue));
+	}
+	mem_free(&v);
+}
+
+/*
+ * RefValue - 変数の値を別の変数の値への参照にする
+ */
+void RefValue(VALUEINFO *vi, VALUE *v)
+{
+	if (vi->v == v) {
+		return;
+	}
+	if (vi->v != NULL && vi->v->vi == vi) {
+		vi->v->vi = NULL;
+		if (vi->v->ref == 0) {
+			FreeValueData(vi->v);
+		}
+	} else if (vi->v != NULL && vi->v->ref > 0) {
+		vi->v->ref--;
+		if (vi->v->ref == 0 && vi->v->vi == NULL) {
+			FreeValueData(vi->v);
+		}
+	}
+	vi->v = v;
+	if (v != NULL) {
+		v->ref++;
+	}
 }
 
 /*
@@ -85,6 +132,25 @@ void FreeValueList(VALUEINFO *vi)
  */
 VALUEINFO *CopyValueList(VALUEINFO *From)
 {
+	return CopyValueListDepth(From, 1);
+}
+
+/*
+ * IsValueNestError - 配列の入れ子が上限を超えたか (呼び出すと元に戻る)
+ */
+BOOL IsValueNestError(void)
+{
+	BOOL ret = value_nest_error;
+
+	value_nest_error = FALSE;
+	return ret;
+}
+
+/*
+ * CopyValueListDepth - 変数リストのコピー (上限より深い配列は空にする)
+ */
+static VALUEINFO *CopyValueListDepth(VALUEINFO *From, int depth)
+{
 	VALUEINFO *To, Top;
 
 	To = &Top;
@@ -108,7 +174,11 @@ VALUEINFO *CopyValueList(VALUEINFO *From)
 #endif
 		switch (From->v->type) {
 		case TYPE_ARRAY:
-			To->v->u.array = CopyValueList(From->v->u.array);
+			if (depth >= VALUE_NEST_MAX) {
+				value_nest_error = TRUE;
+			} else {
+				To->v->u.array = CopyValueListDepth(From->v->u.array, depth + 1);
+			}
 			break;
 		case TYPE_STRING:
 			To->v->u.sValue = alloc_copy(From->v->u.sValue);
