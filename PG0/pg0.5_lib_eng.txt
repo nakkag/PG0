@@ -53,6 +53,7 @@ If the extension is .dll, the file is loaded as a library without searching for 
 	The screen window has the following buttons at the top right.
 		Sound         Turns sound on/off (the setting is saved)
 		Full screen   Switches to full screen. In full screen, a "restore" button is shown in the same place
+	The buttons can be hidden with the startScreen() option {"controls": 0}.
 	The F11 key also toggles full screen. The F11 key cannot be read with inKey().
 	Closing the window stops the running script.
 	The screen is displayed with Direct2D (GPU). If Direct2D is not available, GDI is used.
@@ -193,7 +194,12 @@ startScreen(width, height, option)
 		width - Screen width (number)
 		height - Screen height (number)
 		option - Specify options as an associative array.
-					{"color": Hexadecimal color code (string), "fit": Flag whether to adapt to screen size(number)}
+					{"color": Hexadecimal color code (string), "fit": Flag whether to adapt to screen size(number),
+					 "controls": Flag whether to show the sound and full screen buttons(number)}
+					"controls" is 1 to show them (default) or 0 to hide them. While they are hidden:
+					* Maximizing the window makes it full screen. It returns to its normal size
+					  when another window becomes active, for example with Alt+Tab.
+					* Sound is on, whatever the setting is.
 	* Return Value
 		0
 

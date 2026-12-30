@@ -420,7 +420,9 @@ BOOL sc_d2d_paint(HWND hWnd, const SC_PAINT_INFO *info)
 		RT(DrawBitmap)(d2d_target, d2d_bitmap, &dest, 1.0f,
 			(info->scale == 1.0) ? D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR : D2D1_BITMAP_INTERPOLATION_MODE_LINEAR, NULL);
 	}
-	draw_buttons(info);
+	if (info->controls) {
+		draw_buttons(info);
+	}
 	hr = RT(EndDraw)(d2d_target, NULL, NULL);
 	if (hr == D2DERR_RECREATE_TARGET) {
 		/* the device was lost: the next paint builds a new target and uploads again */

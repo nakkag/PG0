@@ -221,7 +221,7 @@ option は `{"color": "#ff0000", "fill": 1}` のようなキー付きの配列�
 
 | 関数 | 説明 |
 |---|---|
-| `startScreen(width, height, option)` | 画面を開始する (最初に呼ぶ)。option: `color` (背景色。既定は白)、`fit` |
+| `startScreen(width, height, option)` | 画面を開始する (最初に呼ぶ)。option: `color` (背景色。既定は白)、`fit`、`controls` (0 でサウンドと全画面のボタンを隠し、最大化で全画面にする。既定は 1) |
 | `sleep(ms)` | 待つ。アニメーションやゲームのループで毎回呼ぶ |
 | `time()` / `timeString(time, format)` | 1970 年からのミリ秒 (実数) / 日時の文字列 (`"YYYY/MM/DD hh:mm:ss"`) |
 | `startOffscreen()` / `endOffscreen()` | この間の描画をまとめて画面に出す (ちらつきを防ぐ) |

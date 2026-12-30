@@ -45,6 +45,7 @@ static void lib_attach(HINSTANCE hinst)
 	g_cs_init = TRUE;
 	g_sc.bg_color = 0xFFFFFFFF;
 	g_sc.fit = TRUE;
+	g_sc.controls = TRUE;
 	timeBeginPeriod(1);
 }
 
@@ -277,11 +278,11 @@ int SFUNC _lib_func_startscreen(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, 
 {
 	VALUEINFO *opts = NULL;
 	ARGB color = 0xFFFFFFFF;
-	double w = 1, h = 1, fit = 1;
+	double w = 1, h = 1, fit = 1, controls = 1;
 	int cnt = lib_param_count(param);
 
 	if (cnt >= 1 && param->v->type == TYPE_ARRAY) {
-		/* startScreen({"width": w, "height": h, "color": c, "fit": f}) */
+		/* startScreen({"width": w, "height": h, "color": c, "fit": f, "controls": b}) */
 		opts = param;
 		lib_opt_number(opts, TEXT("width"), &w);
 		lib_opt_number(opts, TEXT("height"), &h);
@@ -296,6 +297,7 @@ int SFUNC _lib_func_startscreen(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, 
 	if (opts != NULL) {
 		opt_color(opts, TEXT("color"), &color);
 		lib_opt_number(opts, TEXT("fit"), &fit);
+		lib_opt_number(opts, TEXT("controls"), &controls);
 	}
 	if (!(w >= 1)) w = 1;
 	if (!(h >= 1)) h = 1;
@@ -327,6 +329,7 @@ int SFUNC _lib_func_startscreen(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, 
 	g_sc.offscreen_pending = FALSE;
 	g_sc.bg_color = color;
 	g_sc.fit = (fit != 0);
+	g_sc.controls = (controls != 0);
 	sc_screen_dirty();
 	LeaveCriticalSection(&g_sc.screen_cs);
 	LeaveCriticalSection(&g_sc.cs);
@@ -1421,7 +1424,7 @@ int SFUNC _lib_func_playsound(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TC
 		return -2;
 	}
 	sc_settings_load();
-	if (g_sc.mute) {
+	if (sc_muted()) {
 		return 0;
 	}
 	note.freq = value_frequency(lib_param(param, 0));
@@ -1517,7 +1520,7 @@ int SFUNC _lib_func_playmusic(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TC
 		return -2;
 	}
 	sc_settings_load();
-	if (g_sc.mute) {
+	if (sc_muted()) {
 		return 0;
 	}
 	if (play_notes(param, FALSE, SOUND_GROUP_EFFECT) < 0) {
@@ -1546,7 +1549,7 @@ int SFUNC _lib_func_bgm(EXECINFO *ei, VALUEINFO *param, VALUEINFO *ret, TCHAR *E
 		return 0;
 	}
 	sc_settings_load();
-	if (g_sc.mute) {
+	if (sc_muted()) {
 		return 0;
 	}
 	if (play_notes(param, TRUE, SOUND_GROUP_BGM) < 0) {
