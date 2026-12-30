@@ -6,6 +6,8 @@
  * The screen window: runs on its own thread, shows the screen surface scaled to
  * the window, can be switched to full screen, and collects touch/key input.
  * Top right buttons: sound on/off, full screen/restore. Closing the window stops the script.
+ * Without the buttons (startScreen() option "controls": 0) maximizing the window makes it
+ * full screen, until another window becomes active.
  *
  * Repaints never hold the surface lock for long: the screen surface is copied
  * under the lock, then composited and stretched to the window outside it.
@@ -37,6 +39,8 @@
 #define WM_SC_SHOW				(WM_APP + 1)
 #define WM_SC_QUIT				(WM_APP + 2)
 #define WM_SC_PAINT				(WM_APP + 3)
+#define WM_SC_MAXIMIZED			(WM_APP + 4)
+#define WM_SC_DEACTIVATED		(WM_APP + 5)
 
 #define TIMER_PAINT				1
 #define MIN_PAINT_INTERVAL		5		/* ms between repaints (200 fps at most) */
@@ -156,6 +160,14 @@ static BOOL get_ini_path(TCHAR *path)
 BOOL sc_headless(void)
 {
 	return (GetEnvironmentVariable(SC_HEADLESS_ENV, NULL, 0) > 0);
+}
+
+/*
+ * sc_muted - no sound: the mute setting is used only while its button is shown
+ */
+BOOL sc_muted(void)
+{
+	return (g_sc.mute && (g_sc.controls || sc_headless()));
 }
 
 /*
@@ -279,6 +291,9 @@ static int button_hit(HWND hWnd, int x, int y)
 	RECT rc;
 	int i;
 
+	if (!g_sc.controls) {
+		return -1;
+	}
 	for (i = 0; i < BUTTON_COUNT; i++) {
 		button_rect(hWnd, i, &rc);
 		if (x >= rc.left && x < rc.right && y >= rc.top && y < rc.bottom) {
@@ -550,6 +565,7 @@ static void paint_window(HWND hWnd)
 		info.bg = g_sc.bg_color;
 		info.mute = g_sc.mute;
 		info.fullscreen = g_fullscreen;
+		info.controls = g_sc.controls;
 		for (i = 0; i < BUTTON_COUNT; i++) {
 			button_rect(hWnd, i, &info.button[i]);
 		}
@@ -612,7 +628,7 @@ static void paint_window(HWND hWnd)
 			StretchBlt(hdc, left, top, dw, dh, g_compdc, 0, 0, w, h, SRCCOPY);
 		}
 	}
-	if (GdipCreateFromHDC(hdc, &g) == GpOk) {
+	if (g_sc.controls && GdipCreateFromHDC(hdc, &g) == GpOk) {
 		GdipSetPixelOffsetMode(g, PixelOffsetModeHalf);
 		GdipSetSmoothingMode(g, SmoothingModeAntiAlias);
 		draw_buttons(hWnd, g);
@@ -703,11 +719,36 @@ static void set_fullscreen(HWND hWnd, BOOL on)
 				g_settings.rect.right, g_settings.rect.bottom, SWP_NOZORDER | SWP_NOOWNERZORDER);
 		}
 		SetWindowPos(hWnd, NULL, 0, 0, 0, 0,
-			SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+			SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 	}
 	g_settings.fullscreen = g_fullscreen;
 	sc_settings_save();
 	InvalidateRect(hWnd, NULL, FALSE);
+}
+
+/*
+ * maximized_to_fullscreen - a maximized window becomes full screen
+ */
+static void maximized_to_fullscreen(HWND hWnd)
+{
+	if (g_sc.controls || g_fullscreen || !IsZoomed(hWnd)) {
+		return;
+	}
+	ShowWindow(hWnd, SW_RESTORE);
+	set_fullscreen(hWnd, TRUE);
+}
+
+/*
+ * leave_fullscreen - back to the normal window behind the active one, or minimized when it is minimized
+ */
+static void leave_fullscreen(HWND hWnd)
+{
+	if (g_sc.controls || !g_fullscreen) {
+		return;
+	}
+	g_placement.flags = 0;
+	g_placement.showCmd = IsIconic(hWnd) ? SW_SHOWMINNOACTIVE : SW_SHOWNOACTIVATE;
+	set_fullscreen(hWnd, FALSE);
 }
 
 /*
@@ -1088,6 +1129,7 @@ static void show_window(HWND hWnd)
 			set_fullscreen(hWnd, TRUE);
 		}
 	}
+	maximized_to_fullscreen(hWnd);
 	update_view(hWnd);
 	ShowWindow(hWnd, SW_SHOW);
 	SetForegroundWindow(hWnd);
@@ -1137,7 +1179,24 @@ static LRESULT CALLBACK ScreenProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lP
 		paint_window(hWnd);
 		break;
 
+	case WM_SC_MAXIMIZED:
+		maximized_to_fullscreen(hWnd);
+		break;
+
+	case WM_SC_DEACTIVATED:
+		leave_fullscreen(hWnd);
+		break;
+
+	case WM_ACTIVATE:
+		if (LOWORD(wParam) == WA_INACTIVE && g_fullscreen && !g_sc.controls) {
+			PostMessage(hWnd, WM_SC_DEACTIVATED, 0, 0);
+		}
+		return DefWindowProc(hWnd, msg, wParam, lParam);
+
 	case WM_SIZE:
+		if (wParam == SIZE_MAXIMIZED && !g_fullscreen && !g_sc.controls) {
+			PostMessage(hWnd, WM_SC_MAXIMIZED, 0, 0);
+		}
 		update_view(hWnd);
 		save_window_rect(hWnd);
 		InvalidateRect(hWnd, NULL, FALSE);
@@ -1263,6 +1322,10 @@ static LRESULT CALLBACK ScreenProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lP
 
 	case WM_SYSCOMMAND:
 		if ((wParam & 0xFFF0) == SC_KEYMENU) {
+			return 0;
+		}
+		if ((wParam & 0xFFF0) == SC_MAXIMIZE && !g_sc.controls && !IsIconic(hWnd)) {
+			set_fullscreen(hWnd, TRUE);
 			return 0;
 		}
 		return DefWindowProc(hWnd, msg, wParam, lParam);

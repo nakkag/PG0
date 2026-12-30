@@ -98,6 +98,7 @@ typedef struct _SC_PAINT_INFO {
 	ARGB bg;
 	BOOL mute;
 	BOOL fullscreen;
+	BOOL controls;
 	RECT button[SC_BUTTON_COUNT];
 } SC_PAINT_INFO;
 
@@ -116,6 +117,7 @@ typedef struct _SC_STATE {
 	BOOL offscreen_pending;			/* startOffscreen() still has to copy the screen into the offscreen */
 	ARGB bg_color;
 	BOOL fit;
+	BOOL controls;						/* the buttons are shown; without them a maximized window is full screen */
 	LONG dirty;
 	SC_TOUCH touch;
 	SC_KEY keys[SC_MAX_KEYS];
@@ -161,6 +163,7 @@ BOOL sc_save_png(const DWORD *bits, int w, int h, const TCHAR *path);
 
 /* screen_window.c */
 BOOL sc_headless(void);
+BOOL sc_muted(void);
 BOOL sc_window_start(void);
 void sc_window_show(void);
 void sc_window_stop(void);
